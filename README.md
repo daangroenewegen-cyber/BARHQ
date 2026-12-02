@@ -29,7 +29,7 @@ Local HTTP traffic is not encrypted. Never expose port 3000 to the public intern
 - Equipment: save equipment, quantity, condition, location and replacement value; edit/search records.
 - Hourly rate: adjust income target, operating costs, billable time, tax reserve and margin, then save as your default rate.
 - Events: save a booking linked to a client and one featured cocktail, generate invoice/prep starting points. All planned drinks default to the featured cocktail; adjust manually if serving multiple recipes.
-- Subscription: trial limits are 3 invoices, 5 clients, 10 recipes, 10 equipment entries, 5 events. Trial is 14 days from account creation (server-side). Test activation removes current limits with no payment. No plan-specific access or team functionality yet.
+- Subscription: trial limits are 3 invoices, 5 clients, 100 recipes, 10 equipment entries, 5 events. Trial is 14 days from account creation (server-side). Test activation removes current limits with no payment. No plan-specific access or team functionality yet.
 - Export JSON from settings as a portable backup. Import and automated recovery are not implemented.
 
 ## Development and deployment
