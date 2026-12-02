@@ -55,3 +55,18 @@ test('Equipment availability checks overlapping dates at peak demand',()=>{
   assert.equal(availability(db,'glass',span).free,0);
   assert.equal(reservationConflict(null,{id:'three',date:'2026-12-10',equipment:[line]},db).free,8);
 });
+
+test('Event agenda keeps untimed notes and recognizes dated and overnight slots',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8');
+  const source=html.slice(html.indexOf('function agendaScheduleRows('),html.indexOf('function agendaSchedule(schedule)'));
+  const parse=new Function(source+'return agendaScheduleRows')();
+  assert.deepEqual(parse('16:00 Setup\r\n20.06  22:30  01:00 Service\nWait at the north entrance\n'),[
+    {day:undefined,start:'16:00',end:'',text:'Setup'},
+    {day:'20.06',start:'22:30',end:'01:00',text:'Service'},
+    {text:'Wait at the north entrance'}
+  ]);
+  assert.deepEqual(parse('2026-12-10, 9:00, 10:30, Crew call'),[
+    {day:'2026-12-10',start:'09:00',end:'10:30',text:'Crew call'}
+  ]);
+  assert.deepEqual(parse(''),[]);
+});
