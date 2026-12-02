@@ -70,3 +70,31 @@ test('Event agenda keeps untimed notes and recognizes dated and overnight slots'
   ]);
   assert.deepEqual(parse(''),[]);
 });
+
+test('Sample inventory and invoices can be added once without replacing a saved demo',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8');
+  const js=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>',html.indexOf('<script>'))).replace('boot();','');
+  const {workspace,again}=new Function(js+`
+    const workspace=fresh('My saved demo');
+    workspace.clients.push({id:'mine',name:'Existing client'});
+    workspace.recipes.push({id:'my-saint',name:'The Green Saint',notes:'My preferred recipe'});
+    workspace.invoices.push({id:'mine-invoice',number:'INV-0021',notes:'Existing invoice'});
+    addDemoExamples(workspace,'2026-12-02');
+    const before=JSON.stringify(workspace);
+    addDemoExamples(workspace,'2026-12-02');
+    return {workspace,again:JSON.stringify(workspace)===before};
+  `)();
+  assert.equal(again,true);
+  assert.equal(workspace.profile.name,'My saved demo');
+  assert.equal(workspace.clients[0].name,'Existing client');
+  assert.equal(workspace.invoices[0].notes,'Existing invoice');
+  assert.equal(workspace.recipes.filter(x=>x.name==='The Green Saint').length,1);
+  assert.equal(workspace.events[0].recipe,'my-saint');
+  assert.ok(workspace.events[0].menu.some(x=>x.recipeId==='my-saint'));
+  assert.ok(workspace.stock.some(x=>x.open===2&&x.bottleAmounts.length===2));
+  assert.ok(workspace.equipment.some(x=>x.condition==='Needs maintenance'));
+  assert.equal(new Set(workspace.invoices.map(x=>x.number)).size,4);
+  assert.equal(workspace.sequence,25);
+  assert.equal(workspace.invoices.filter(x=>x.status==='Paid').length,1);
+  assert.ok(workspace.invoices.some(x=>x.status==='Unpaid'&&x.due<'2026-12-02'));
+});
