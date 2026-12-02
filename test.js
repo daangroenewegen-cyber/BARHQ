@@ -98,3 +98,32 @@ test('Sample inventory and invoices can be added once without replacing a saved 
   assert.equal(workspace.invoices.filter(x=>x.status==='Paid').length,1);
   assert.ok(workspace.invoices.some(x=>x.status==='Unpaid'&&x.due<'2026-12-02'));
 });
+
+test('Stock and recipe category filters combine with search and preserve custom labels',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8');
+  const js=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>',html.indexOf('<script>'))).replace('boot();','');
+  const out=new Function(js+`
+    db=fresh();
+    db.profile.language='nl';
+    db.stock=[{name:'London gin',category:'Spirits'},{name:'Mint',category:'Fruit & vegetables'},{name:'Tonic',category:'Mixers'}];
+    db.recipes=[{name:'Daiquiri'},{name:'Mint syrup',category:'Syrup'},{name:'House blend',category:'Barrel & "Aged"'}];
+    categoryFilters.stock='Spirits';
+    categoryFilters.recipes='Syrup';
+    const stockButtons=categoryButtons('stock'),recipeButtons=categoryButtons('recipes');
+    search='mint';
+    const combined=[matched('stock').length,matched('recipes')[0].name];
+    categoryFilters.stock='';
+    const cleared=matched('stock')[0].name;
+    db.recipes=db.recipes.filter(x=>x.category!=='Syrup');
+    categoryButtons('recipes');
+    search='';
+    return {stockButtons,recipeButtons,combined,cleared,remaining:matched('recipes').map(x=>x.name)};
+  `)();
+  assert.match(out.stockButtons,/Alle categorieën/);
+  assert.match(out.stockButtons,/data-category="Spirits" aria-pressed="true"[^>]*>Gedistilleerd/);
+  assert.match(out.recipeButtons,/data-category="Cocktail"/);
+  assert.match(out.recipeButtons,/Barrel &amp; &quot;Aged&quot;/);
+  assert.deepEqual(out.combined,[0,'Mint syrup']);
+  assert.equal(out.cleared,'Mint');
+  assert.deepEqual(out.remaining,['Daiquiri','House blend']);
+});
