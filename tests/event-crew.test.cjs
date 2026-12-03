@@ -64,4 +64,15 @@ test('account API rejects invalid shift dates and exact overlap, but accepts dat
   saved.db.events.push(event('Old','2026-12-06',{endDate:'2026-12-07'},[{...alex,shiftDate:undefined}]));
   const recovered=await req('/api/workspace','PUT',{db:saved.db,version:saved.version});
   assert.equal(recovered.status,200);
+  recovered.db.events[0].staffingMode='solo';
+  const conflictingSolo=await req('/api/workspace','PUT',{db:recovered.db,version:recovered.version});
+  assert.equal(conflictingSolo.status,400);
+  assert.match(conflictingSolo.error,/solo booking cannot have assigned crew/);
+  recovered.db.events[0].staff=[];
+  const solo=await req('/api/workspace','PUT',{db:recovered.db,version:recovered.version});
+  assert.equal(solo.status,200);
+  assert.equal(solo.db.events[0].staffingMode,'solo');
+  const readBack=await req('/api/session','GET');
+  assert.equal(readBack.db.events[0].staffingMode,'solo');
+
 });

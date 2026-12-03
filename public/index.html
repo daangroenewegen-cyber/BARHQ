@@ -468,6 +468,11 @@ button.desk-secondary{border-color:#e4dbc2;background:#203229bc;color:#fff9ed}
 .desk-alerts{display:grid;gap:6px}
 .desk-alerts button{min-height:44px;width:100%;display:flex;align-items:center;gap:8px;background:#f8eddf;color:#6b3920;text-align:start;padding:7px 10px;border:1px solid #c6a785;border-radius:8px;font-weight:650;white-space:normal;overflow-wrap:anywhere}
 .desk-alerts button strong{display:grid;place-items:center;flex:0 0 auto;min-width:24px;padding:2px 4px;border-radius:4px;background:#efdbc4}
+.desk-alert-booking{min-width:0;display:grid;gap:2px}
+.desk-alert-booking b{font-weight:750;color:#39281e}
+.desk-alert-booking small{font-size:.77rem;line-height:1.35;color:#69412a}
+.desk-alert-more{margin-top:6px}
+.desk-alert-more summary{min-height:44px;display:list-item;padding:10px 0;cursor:pointer;color:var(--desk-forest);font-weight:700}
 .desk-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid var(--desk-rule);margin-top:12px;padding-top:12px}
 .desk-panel .desk-shortcuts button.desk-utility{background:#e8ede5;border:1px solid #87978b;border-radius:8px;padding:8px 10px;text-align:start;text-decoration:none;white-space:normal;overflow-wrap:anywhere;box-shadow:0 1px 1px #20322918}
 @media (hover:hover){.desk-panel .desk-shortcuts button.desk-utility:hover{background:#dce7dc;border-color:#516b58}.desk-alerts button:hover{background:#f2dfc8}}
@@ -933,8 +938,11 @@ function dashboardNextMove(event, gearShortages, prep, readiness=[]) {
   if (gearShortages>0||readiness.some(row=>row.id==='equipment'&&row.status==='blocked')) return 'gear';
   if (readiness.some(row=>['booking','crew'].includes(row.id)&&row.status==='blocked')) return 'readiness';
   if (readiness.some(row=>row.reason==='stockShortage')||prep?.items.some(row=>row.shortage>0)) return 'stock';
-  if (!(prep?.planned.some(row=>row.serves>0))) return 'menu';
-  if (prep?.issues.length) return 'stock';
+  if (prep?.issues.length||readiness.some(row=>row.id==='menu'&&row.status==='blocked')) return 'stock';
+  if (readiness.some(row=>row.id==='crew'&&row.status==='unconfirmed')) return 'crew';
+  if (readiness.some(row=>row.id==='schedule'&&row.status==='unconfirmed')) return 'schedule';
+  if (!(prep?.planned.some(row=>row.serves>0))||
+      readiness.some(row=>row.id==='menu'&&row.status==='unconfirmed')) return 'menu';
   return 'packing';
 }
 function dashboard() {
@@ -962,12 +970,14 @@ function dashboard() {
   const max=Math.max(1,...months.map(row=>row.total));
   const calls={
     create:[local('Create your first booking','Maak je eerste boeking'),local('Start with a date and guest count. Add the team, bar and menu when you’re ready.','Begin met een datum en gastenaantal. Voeg daarna de crew, bar en het menu toe.'),'newEvent()'],
-    gear:[local('Resolve equipment shortage','Los het materiaaltekort op'),local('Check the booked material before it goes on the packing list.','Controleer het geboekte materiaal voordat het op de paklijst komt.'),"edit('events',this.dataset.event)"],
+    gear:[nextShort?local('Resolve equipment shortage','Los het materiaaltekort op'):local('Review event equipment','Controleer het evenementmateriaal'),local('Check the reservation or pickup and return dates before packing.','Controleer de reservering of de ophaal- en retourdata voordat je inpakt.'),"openEventTask(this.dataset.event,'equipment')"],
+    crew:[readiness.some(row=>row.reason==='noShifts')?local('Plan crew or mark as solo','Plan crew of markeer als solo'):local('Review crew planning','Controleer de crewplanning'),local('Assign shifts, check any gaps, or mark the booking as solo if no extra crew is needed.','Plan diensten, controleer ontbrekende gegevens of markeer de boeking als solo als je geen extra crew nodig hebt.'),"openEventTask(this.dataset.event,'crew')"],
+    schedule:[readiness.some(row=>row.reason==='untimedRunSheet')?local('Add times to the run of show','Voeg tijden toe aan het draaiboek'):local('Add the run of show','Voeg het draaiboek toe'),local('Enter timed activities so the agenda is ready for service.','Vul activiteiten met tijden in, zodat de agenda klaar is voor de service.'),"openEventTask(this.dataset.event,'schedule')"],
     readiness:[local('Review what’s blocked','Bekijk wat er blokkeert'),local('Check the booking or crew conflict before preparing for service.','Controleer de boeking of het crewconflict voordat je de service voorbereidt.'),"viewEventReadiness(this.dataset.event)"],
     stock:[local('Review event prep','Controleer de preplijst'),ingredients
       ?local('Check the ingredients that are short against the planned menu.','Controleer welke ingrediënten ontbreken voor het geplande menu.')
       :local('Check recipes that could not be calculated.','Controleer recepten die niet konden worden doorgerekend.'),"eventPrep(this.dataset.event)"],
-    menu:[local('Plan the cocktail menu','Plan het cocktailmenu'),local('Set the planned servings so the prep list matches the booking.','Vul de geplande porties in zodat de preplijst bij de boeking past.'),"edit('events',this.dataset.event)"],
+    menu:[local('Plan the cocktail menu','Plan het cocktailmenu'),local('Set the planned servings so the prep list matches the booking.','Vul de geplande porties in zodat de preplijst bij de boeking past.'),"openEventTask(this.dataset.event,'menu')"],
     packing:[local('Open prep & packing sheet','Open de prep- en paklijst'),local('Review what to prep and what to pack for this booking.','Bekijk wat je voor deze boeking moet voorbereiden en inpakken.'),"showPackingSheet(this.dataset.event)"]
   };
   const move=calls[dashboardNextMove(next,nextShort,prep,readiness)];
@@ -977,6 +987,7 @@ function dashboard() {
     ['bulk','Batch calculator','Batchcalculator'],['team','Team','Team'],['clients','Clients','Klanten']
   ];
   const renderDate=event=>E(dateFmt(event.date))+(event.brief?.endDate&&event.brief.endDate!==event.date?' – '+E(dateFmt(event.brief.endDate)):'');
+  const equipmentAlerts=rows=>rows.map(({event,count})=>`<li><button type="button" data-event="${E(event.id)}" onclick="openEventTask(this.dataset.event,'equipment')"><strong aria-hidden="true">${count}</strong><span class="desk-alert-booking"><b>${E(event.name)}</b><small>${renderDate(event)} · ${count} ${copy(count===1?'equipment shortage':'equipment shortages',count===1?'materiaaltekort':'materiaaltekorten')}</small></span></button></li>`).join('');
   return `<div class="operations-dashboard premium-desk">
     <div class="desk-masthead">
       <span class="desk-identity">${E(p.name||ui('Your business'))}</span>
@@ -1012,9 +1023,10 @@ function dashboard() {
       <section class="card desk-panel" aria-labelledby="desk-attention-title">
         <div class="sectionhead"><h2 id="desk-attention-title">${copy('Needs attention','Vraagt aandacht')}</h2></div>
         ${problems.length||lowStock?`<ul class="desk-alerts">
-          ${problems.length?`<li><button type="button" data-event="${E(problems[0].event.id)}" onclick="edit('events',this.dataset.event)"><strong>${problems.length}</strong><span>${copy(problems.length===1?'Event with an equipment shortage':'Events with equipment shortages',problems.length===1?'Evenement met materiaaltekort':'Evenementen met materiaaltekort')}</span></button></li>`:''}
+          ${equipmentAlerts(problems.slice(0,3))}
           ${lowStock?`<li><button type="button" onclick="go('stock')"><strong>${lowStock}</strong><span>${copy(lowStock===1?'Item below minimum stock':'Items below minimum stock',lowStock===1?'Artikel onder minimumvoorraad':'Artikelen onder minimumvoorraad')}</span></button></li>`:''}
         </ul>`:`<p class="desk-empty">${copy('No equipment or minimum-stock alerts.','Geen meldingen over materiaal of minimumvoorraad.')}</p>`}
+        ${problems.length>3?`<details class="desk-alert-more"><summary>${copy('More bookings with equipment shortages','Meer boekingen met materiaaltekorten')} (${problems.length-3})</summary><ul class="desk-alerts">${equipmentAlerts(problems.slice(3))}</ul></details>`:''}
         <div class="desk-shortcuts" role="group" aria-label="${copy('Quick access','Snel naar')}">
           ${shortcuts.map(([route,en,nl])=>`<button type="button" class="desk-utility" onclick="go('${route}')">${copy(en,nl)}</button>`).join('')}
         </div>
@@ -1456,7 +1468,8 @@ const readinessCopy={
     noRunSheet:['Add the run of show.','Voeg het draaiboek toe.'],
     untimedRunSheet:['Notes are present; add times to the run of show.','Er staan notities; voeg tijden toe aan het draaiboek.'],
     timedRunSheet:['At least one timed activity is recorded.','Er staat minstens één activiteit met tijd in het draaiboek.'],
-    noShifts:['No shifts are listed. Check whether crew is needed.','Er staan geen diensten. Controleer of crew nodig is.'],
+    noShifts:['Assign crew shifts or mark this booking as solo.','Plan crewdiensten of markeer deze boeking als solo.'],
+    soloBooking:['Solo booking; no additional crew is planned.','Soloboeking; er is geen extra crew gepland.'],
     shiftOutsideDates:['A crew shift starts outside the event dates.','Een crewdienst start buiten de evenementdata.'],
     crewConflict:['At least one recorded shift overlaps.','Minstens één ingeplande dienst overlapt.'],
     possibleCrewConflict:['At least one shift may overlap. Verify the dates and times.','Minstens één dienst kan overlappen. Controleer data en tijden.'],
@@ -1556,16 +1569,18 @@ function openReadinessAction(button){
   const dialog=button.closest('#eventReadinessDialog');
   if(!dialog)return;
   const id=dialog.dataset.eventId,target=button.dataset.readyTarget;
+  if(target==='prep'){eventPrep(id);return;}
+  if(!canWrite())return;
+  dialog.remove();
+  openEventTask(id,target);
+}
+function openEventTask(id,target){
   const selectors={
     booking:'[name="date"]',contacts:'[name="brief_venueContact"]',schedule:'[name="brief_schedule"]',
-    crew:'#staffRows',equipment:'#equipmentBooking',menu:'#menuRows'
+    crew:'[name="staffingMode"]',equipment:'#equipmentBooking',menu:'#menuRows'
   };
-  if(target==='prep'){
-    eventPrep(id);
-    return;
-  }
-  if(!canWrite()||!Object.hasOwn(selectors,target))return;
-  dialog.remove();
+  if(!Object.hasOwn(selectors,target)||!db.events.some(event=>event.id===id))return;
+  if(!canWrite()){viewEventReadiness(id);return;}
   edit('events',id);
   const field=$('editor')?.querySelector(selectors[target]);
   if(!field)return;
@@ -1860,11 +1875,12 @@ const readDraft=key=>scopedDrafts().get(key);
 function clearDraft(key){if(scopedDrafts().delete(key))persistDrafts()}
 function clearAllDrafts(){scopedDrafts().clear();persistDrafts()}
 const draftRowContainers=['eventGearRows','menuRows','staffRows'];
-const draftControls=(root,excludeRows=false)=>[...root.querySelectorAll('input,select,textarea')].filter(el=>!excludeRows||!el.closest('#eventGearRows,#menuRows,#staffRows'));
+const draftControls=(root,excludeRows=false)=>[...root.querySelectorAll('input,select,textarea')].filter(el=>!excludeRows||(!el.closest('#eventGearRows,#menuRows,#staffRows')&&el.name!=='staffingMode'));
 const collectDraftValues=(root,excludeRows=false)=>draftControls(root,excludeRows).map(el=>el.type==='checkbox'?el.checked:el.value);
 function draftFields(form){
   return {
     base:collectDraftValues(form,true),
+    staffingMode:form.elements.namedItem('staffingMode')?.value,
     rows:Object.fromEntries(draftRowContainers.map(key=>[key,[...form.querySelector('#'+key).children].map(el=>collectDraftValues(el))]))
   };
 }
@@ -1894,6 +1910,8 @@ function applyDraftValues(root,values,excludeRows=false){
 }
 function applyEventDraft(form,draft){
   applyDraftValues(form,draft.base,true);
+  const staffing=form.elements.namedItem('staffingMode');
+  if(staffing&&['','solo'].includes(draft.staffingMode))staffing.value=draft.staffingMode;
   const old=find('events');
   const factories={
     eventGearRows:[equipmentBookingRow,old.equipment,'equipmentId'],
@@ -2266,6 +2284,8 @@ function eventEditor(event) {
     field('guests','Guest count',event.guests??100,'number','min="1" step="1" required oninput="eventCalc()"')+
     area('notes','Event details',event.notes);
   const crew = `<div class="wide">
+    ${select('staffingMode',reviewText('Staffing plan','Crewplanning'),[['',reviewText('Plan crew shifts','Crewdiensten plannen')],['solo',reviewText('Solo booking','Soloboeking')]],event.staffingMode||'')}
+    <p class="hint">${E(reviewText('Choose Solo booking if you are running this event without additional crew.','Kies Soloboeking als je dit evenement zonder extra crew draait.'))}</p>
     <p id="crewSaveFeedback" class="booking-feedback" role="status" tabindex="-1"></p>
     <div id="staffRows" class="stack">${(event.staff||[]).map(staffRow).join('')}</div>
     <p>${btn('+ Assign team member',"$('staffRows').insertAdjacentHTML('beforeend',staffRow());eventCalc()",'ghost small')}</p>
@@ -2354,7 +2374,12 @@ function eventCalc(){let el=$('eventEstimate'),f=$('editor')?.querySelector('for
     const picker=[...f.querySelectorAll('#equipmentBooking [name=gearId]')].find(input=>input.value===conflict.line.equipmentId);
     return reportGearProblem(f,conflict.line.name+' · '+reviewText('available: ','beschikbaar: ')+conflict.free,picker);
   }
-  if(r.brief.endDate&&r.brief.endDate<r.date)return toast('Last event date cannot precede event date.',true);r.guests=num(r.guests);r.drinks=num(r.drinks);r.hours=num(r.hours);r.staff=readStaff(f);if(blockCrewConflict(f))return;r.revenue=num(r.revenue);r.otherCosts=num(r.otherCosts);for(let k of ['memberId','start','end','breakMinutes','rate','shiftDate'])delete r[k];r.hours=num(f.querySelector('[name=hours]').value);upsert('events',r)}function eventInvoice(i,kind='standard'){
+  if(r.brief.endDate&&r.brief.endDate<r.date)return toast('Last event date cannot precede event date.',true);r.guests=num(r.guests);r.drinks=num(r.drinks);r.hours=num(r.hours);r.staff=readStaff(f);if(r.staffingMode!=='solo')delete r.staffingMode;
+  if(r.staffingMode==='solo'&&r.staff.length){
+    const feedback=$('crewSaveFeedback');feedback.textContent=reviewText('Remove assigned shifts or switch back to crew planning before saving.','Verwijder toegewezen diensten of kies weer voor crewplanning voordat je opslaat.');
+    feedback.closest('details').open=true;feedback.focus();return;
+  }
+  if(blockCrewConflict(f))return;r.revenue=num(r.revenue);r.otherCosts=num(r.otherCosts);for(let k of ['memberId','start','end','breakMinutes','rate','shiftDate'])delete r[k];r.hours=num(f.querySelector('[name=hours]').value);upsert('events',r)}function eventInvoice(i,kind='standard'){
   const event=db.events.find(x=>x.id===i);
   if(!event||!eventInvoices.kinds.includes(kind)||!db.clients.some(x=>x.id===event.client))return;
   invoicePrefill={...event,kind};
