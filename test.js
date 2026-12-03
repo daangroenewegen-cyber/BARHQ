@@ -211,3 +211,11 @@ test('Mobile menu defaults right, preserves left and presents both choices in Se
   assert.match(result.setting,/value="left" selected/);
   assert.match(result.setting,/value="right"/);
 });
+
+test('Mobile navigation card sits between Subscription and Your data',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8');
+  const js=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>',html.indexOf('<script>'))).replace('boot();','');
+  const rendered=new Function(js+`db=fresh(); mode='demo'; account={plan:'professional'}; return settings();`)();
+  const headings=[...rendered.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match=>match[1]);
+  assert.deepEqual(headings,['Business profile','Subscription','Mobile navigation','Your data']);
+});
