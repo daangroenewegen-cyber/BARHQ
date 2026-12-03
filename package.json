@@ -1,1 +1,1 @@
-{"name":"barhq-private-beta","version":"1.0.0","private":true,"scripts":{"start":"node server.js","test":"node --test test.js tests/booking-review.test.cjs"},"engines":{"node":">=22.13.0"},"license":"UNLICENSED"}
+{"name":"barhq-private-beta","version":"1.0.0","private":true,"scripts":{"start":"node server.js","test":"node --test test.js tests/*.test.cjs"},"engines":{"node":">=22.13.0"},"license":"UNLICENSED"}
