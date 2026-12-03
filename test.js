@@ -1,14 +1,10 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),{spawn}=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{DatabaseSync}=require('node:sqlite');
-test('Account isolation, login, persistence, trial limits, expiry and test plan',async()=>{let dir=fs.mkdtempSync(path.join(os.tmpdir(),'barhq-')),port=18765,child=spawn(process.execPath,['server.js'],{cwd:__dirname,env:{...process.env,PORT:String(port),DATA_DIR:dir},stdio:['ignore','pipe','pipe']});try{await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(Error('server startup timeout')),5000);child.stdout.once('data',()=>{clearTimeout(timer);resolve()});child.once('error',reject)});let base='http://127.0.0.1:'+port;async function call(route,method='GET',body,cookie=''){let r=await fetch(base+route,{method,headers:{'Content-Type':'application/json',Cookie:cookie},body:body===undefined?undefined:JSON.stringify(body)});return {status:r.status,...await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]||cookie}}let input={name:'Test Bartender',email:'first@example.test',password:'test-password-123',plan:'professional',country:'NL',language:'en'},a=await call('/api/register','POST',input);assert.equal(a.status,201);assert.equal(a.db.profile.tax,21);assert.ok(a.account.trialEnd>Date.now());let b=await call('/api/register','POST',{...input,email:'second@example.test',country:'DE'});assert.equal(b.db.profile.tax,19);let client=i=>({id:'c'+i,name:'Client '+i,address:'Example address',contact:'',email:'',vatId:'',notes:'',rate:30});let d=a.db;d.profile.address='Example business address';d.clients.push(client(1));let save=await call('/api/workspace','PUT',{db:d,version:a.version},a.cookie);assert.equal(save.status,200);assert.equal((await call('/api/session','GET',undefined,b.cookie)).db.clients.length,0);assert.equal((await call('/api/session','GET',undefined,a.cookie)).db.clients.length,1);d=save.db;d.stock.push({id:'gin',name:'Gin',category:'Spirits',closed:2,open:1,remaining:350,quantity:0,unitSize:700,cost:21,minimum:500,unit:'ml',supplier:'',location:'',expiry:'',notes:''});d.team.push({id:'staff',name:'Test member',role:'Bartender',email:'',phone:'',status:'Freelancer',notes:'',rate:30});d.events.push({id:'event',name:'Test event',date:'2026-12-10',guests:80,drinks:2,hours:5,client:'',recipe:'',location:'',notes:'',staff:[{memberId:'staff',name:'Test member',hours:6,rate:30,start:'22:00',end:'04:30',breakMinutes:30}],revenue:1000,otherCosts:150});d.recipes.push({id:'syrup',name:'Vanilla syrup',category:'Syrup',glass:'',method:'Mix',garnish:'',notes:'',servings:1,ingredients:[{name:'Water',qty:500,unit:'ml'}],preparation:{yield:1,unit:'l',cost:4,storage:'Refrigerated',shelfLife:'Record batch expiry'}});d.profile.logo='data:image/png;base64,AAAA';save=await call('/api/workspace','PUT',{db:d,version:save.version},a.cookie);assert.equal(save.status,200,save.error);assert.equal(save.db.stock[0].remaining,350);assert.equal(save.db.events[0].staff[0].hours,6);assert.equal(save.db.recipes[0].preparation.yield,1);assert.equal((await call('/api/session','GET',undefined,b.cookie)).db.team.length,0);let recipeLimitDb=JSON.parse(JSON.stringify(save.db));for(let i=1;i<100;i++)recipeLimitDb.recipes.push({id:'trialrecipe'+i,name:'Test recipe '+i,category:'Cocktail',glass:'Coupe',method:'Shake',garnish:'',notes:'',servings:1,ingredients:[{name:'Lime juice',qty:15,unit:'ml'}]});save=await call('/api/workspace','PUT',{db:recipeLimitDb,version:save.version},a.cookie);assert.equal(save.status,200,save.error);assert.equal(save.db.recipes.length,100);let overLimit=JSON.parse(JSON.stringify(save.db));overLimit.recipes.push({...overLimit.recipes[1],id:'trialrecipe100',name:'Test recipe 100'});let rejected=await call('/api/workspace','PUT',{db:overLimit,version:save.version},a.cookie);assert.equal(rejected.status,403);assert.equal((await call('/api/session','GET',undefined,a.cookie)).db.recipes.length,100);d=JSON.parse(JSON.stringify(save.db));d.stock[0].open=2;d.stock[0].remaining=650;d.stock[0].bottleAmounts=[150,500];save=await call('/api/workspace','PUT',{db:d,version:save.version},a.cookie);assert.equal(save.status,200,save.error);assert.deepEqual(save.db.stock[0].bottleAmounts,[150,500]);d=JSON.parse(JSON.stringify(save.db));d.stock[0].bottleAmounts=[150,701];assert.equal((await call('/api/workspace','PUT',{db:d,version:save.version},a.cookie)).status,400);d=JSON.parse(JSON.stringify(save.db));d.stock[0].open=1;d.stock[0].bottleAmounts=[650];save=await call('/api/workspace','PUT',{db:d,version:save.version},a.cookie);assert.equal(save.status,200,save.error);assert.equal(save.db.stock[0].remaining,650);assert.equal(save.db.stock[0].closed,2);d=JSON.parse(JSON.stringify(save.db));d.stock[0].remaining=701;assert.equal((await call('/api/workspace','PUT',{db:d,version:save.version},a.cookie)).status,400);d=JSON.parse(JSON.stringify(save.db));d.profile.logo='data:image/svg+xml;base64,AAAA';assert.equal((await call('/api/workspace','PUT',{db:d,version:save.version},a.cookie)).status,400);d=JSON.parse(JSON.stringify(save.db));let stale=await call('/api/workspace','PUT',{db:d,version:0},a.cookie);assert.equal(stale.status,409);let overClientLimit={...save.db,clients:Array.from({length:6},(_,i)=>client(i))};assert.equal((await call('/api/workspace','PUT',{db:overClientLimit,version:save.version},a.cookie)).status,403);d=save.db;d.invoices.unshift({id:'inv1',number:'INV-0001',client:d.clients[0],seller:d.profile,currency:'EUR',issue:'2026-12-01',due:'2026-12-15',service:'2026-12-01',reference:'',taxNote:'',notes:'',lines:[{description:'Bartending',quantity:8,rate:30,tax:21}],status:'Unpaid'});d.sequence=2;let inv=await call('/api/workspace','PUT',{db:d,version:save.version},a.cookie);assert.equal(inv.status,200,inv.error);d.invoices[0].status='Paid';let paid=await call('/api/workspace','PUT',{db:d,version:inv.version},a.cookie);assert.equal(paid.status,200,paid.error);d.invoices=[];assert.equal((await call('/api/workspace','PUT',{db:d,version:paid.version},a.cookie)).status,400);{
+test('Account isolation, login, persistence, trial limits, expiry and test plan',async()=>{let dir=fs.mkdtempSync(path.join(os.tmpdir(),'barhq-')),port=18765,child=spawn(process.execPath,['server.js'],{cwd:__dirname,env:{...process.env,PORT:String(port),DATA_DIR:dir},stdio:['ignore','pipe','pipe']});try{await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(Error('server startup timeout')),5000);child.stdout.once('data',()=>{clearTimeout(timer);resolve()});child.once('error',reject)});let base='http://127.0.0.1:'+port;async function call(route,method='GET',body,cookie=''){let r=await fetch(base+route,{method,headers:{'Content-Type':'application/json',Cookie:cookie},body:body===undefined?undefined:JSON.stringify(body)});return {status:r.status,...await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]||cookie}}let input={name:'Test Bartender',email:'first@example.test',password:'test-password-123',plan:'professional',country:'NL',language:'en'},a=await call('/api/register','POST',input);assert.equal(a.status,201);assert.equal(a.db.profile.tax,21);assert.ok(a.account.trialEnd>Date.now());let b=await call('/api/register','POST',{...input,email:'second@example.test',country:'DE'});assert.equal(b.db.profile.tax,19);let client=i=>({id:'c'+i,name:'Client '+i,address:'Example address',contact:'',email:'',vatId:'',notes:'',rate:30});let d=a.db;d.profile.address='Example business address';d.clients.push(client(1));let save=await call('/api/workspace','PUT',{db:d,version:a.version},a.cookie);assert.equal(save.status,200);assert.equal((await call('/api/session','GET',undefined,b.cookie)).db.clients.length,0);assert.equal((await call('/api/session','GET',undefined,a.cookie)).db.clients.length,1);d=save.db;d.stock.push({id:'gin',name:'Gin',category:'Spirits',closed:2,open:1,remaining:350,quantity:0,unitSize:700,cost:21,minimum:500,unit:'ml',supplier:'',location:'',expiry:'',notes:''});d.team.push({id:'staff',name:'Test member',role:'Bartender',email:'',phone:'',status:'Freelancer',notes:'',rate:30});d.events.push({id:'event',name:'Test event',date:'2026-12-10',guests:80,drinks:2,hours:5,client:'',recipe:'',location:'',notes:'',staff:[{memberId:'staff',name:'Test member',hours:6,rate:30,start:'22:00',end:'04:30',breakMinutes:30}],revenue:1000,otherCosts:150});d.recipes.push({id:'syrup',name:'Vanilla syrup',category:'Syrup',glass:'',method:'Mix',garnish:'',notes:'',servings:1,ingredients:[{name:'Water',qty:500,unit:'ml'}],preparation:{yield:1,unit:'l',cost:4,storage:'Refrigerated',shelfLife:'Record batch expiry'}});d.profile.logo='data:image/png;base64,AAAA';save=await call('/api/workspace','PUT',{db:d,version:save.version},a.cookie);assert.equal(save.status,200,save.error);assert.equal(save.db.stock[0].remaining,350);assert.equal(save.db.events[0].staff[0].hours,6);assert.equal(save.db.recipes[0].preparation.yield,1);assert.equal((await call('/api/session','GET',undefined,b.cookie)).db.team.length,0);let recipeLimitDb=JSON.parse(JSON.stringify(save.db));for(let i=1;i<100;i++)recipeLimitDb.recipes.push({id:'trialrecipe'+i,name:'Test recipe '+i,category:'Cocktail',glass:'Coupe',method:'Shake',garnish:'',notes:'',servings:1,ingredients:[{name:'Lime juice',qty:15,unit:'ml'}]});save=await call('/api/workspace','PUT',{db:recipeLimitDb,version:save.version},a.cookie);assert.equal(save.status,200,save.error);assert.equal(save.db.recipes.length,100);let overLimit=JSON.parse(JSON.stringify(save.db));overLimit.recipes.push({...overLimit.recipes[1],id:'trialrecipe100',name:'Test recipe 100'});let rejected=await call('/api/workspace','PUT',{db:overLimit,version:save.version},a.cookie);assert.equal(rejected.status,403);assert.equal((await call('/api/session','GET',undefined,a.cookie)).db.recipes.length,100);d=JSON.parse(JSON.stringify(save.db));d.stock[0].open=2;d.stock[0].remaining=650;d.stock[0].bottleAmounts=[150,500];d.stock[0].bottleShape='absolut';save=await call('/api/workspace','PUT',{db:d,version:save.version},a.cookie);assert.equal(save.status,200,save.error);assert.deepEqual(save.db.stock[0].bottleAmounts,[150,500]);d=JSON.parse(JSON.stringify(save.db));d.stock[0].bottleAmounts=[150,701];assert.equal((await call('/api/workspace','PUT',{db:d,version:save.version},a.cookie)).status,400);d=JSON.parse(JSON.stringify(save.db));d.stock[0].open=1;d.stock[0].bottleAmounts=[650];save=await call('/api/workspace','PUT',{db:d,version:save.version},a.cookie);assert.equal(save.status,200,save.error);assert.equal(save.db.stock[0].remaining,650);assert.equal(save.db.stock[0].closed,2);d=JSON.parse(JSON.stringify(save.db));d.stock[0].remaining=701;assert.equal((await call('/api/workspace','PUT',{db:d,version:save.version},a.cookie)).status,400);d=JSON.parse(JSON.stringify(save.db));d.profile.logo='data:image/svg+xml;base64,AAAA';assert.equal((await call('/api/workspace','PUT',{db:d,version:save.version},a.cookie)).status,400);d=JSON.parse(JSON.stringify(save.db));let stale=await call('/api/workspace','PUT',{db:d,version:0},a.cookie);assert.equal(stale.status,409);let overClientLimit={...save.db,clients:Array.from({length:6},(_,i)=>client(i))};assert.equal((await call('/api/workspace','PUT',{db:overClientLimit,version:save.version},a.cookie)).status,403);d=save.db;d.invoices.unshift({id:'inv1',number:'INV-0001',client:d.clients[0],seller:d.profile,currency:'EUR',issue:'2026-12-01',due:'2026-12-15',service:'2026-12-01',reference:'',taxNote:'',notes:'',lines:[{description:'Bartending',quantity:8,rate:30,tax:21}],status:'Unpaid'});d.sequence=2;let inv=await call('/api/workspace','PUT',{db:d,version:save.version},a.cookie);assert.equal(inv.status,200,inv.error);d.invoices[0].status='Paid';let paid=await call('/api/workspace','PUT',{db:d,version:inv.version},a.cookie);assert.equal(paid.status,200,paid.error);d.invoices=[];assert.equal((await call('/api/workspace','PUT',{db:d,version:paid.version},a.cookie)).status,400);{
   assert.ok(a.account.id);
   assert.notEqual(a.account.id,b.account.id);
   const servedScript=await fetch(base+'/booking-review.js');
   assert.equal(servedScript.status,200);
   assert.match(await servedScript.text(),/crewPlanKey/);
-  const prepScript=await fetch(base+'/menu-prep.js');
-  assert.equal(prepScript.status,200);
-  assert.match(prepScript.headers.get('content-type'),/text\/javascript/);
-  assert.match(await prepScript.text(),/estimatedServes/);
   const overnight=structuredClone(paid.db);
   const first=overnight.events[0];
   const next={...first,id:'night-crew-test',name:'Following morning',date:'2026-12-11',
@@ -61,69 +57,6 @@ test('Visual stocktake validates and preserves closed stock',()=>{let html=fs.re
 
 test('Recipe collection import skips existing names and validates quantities',()=>{let html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8'),code=html.slice(html.indexOf('function recipeKey('),html.indexOf('async function importRecipeFile(')),{prepareRecipeImport}=new Function(code+'return {prepareRecipeImport}')();let r={name:'Gin & Tonic',category:'Cocktail',glass:'Copa',method:'Build',garnish:'',notes:'',ice:'Cubed',servings:1,ingredients:[{name:'Gin',qty:50,unit:'ml'}]},data={format:'barhq-recipes-v1',recipes:[r,{...r,name:'Paloma'},{...r,name:'PALOMA'}]};let x=prepareRecipeImport(data,[{name:'Gin Tonic'}]);assert.equal(x.added.length,1);assert.equal(x.skipped,2);assert.equal(x.added[0].name,'Paloma');assert.throws(()=>prepareRecipeImport({...data,recipes:[{...r,ingredients:[{name:'Gin',qty:-1,unit:'ml'}]}]},[]))});
 test('Event menu counts are bounded and planned quantities stay unchanged',()=>{let html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8'),code=html.slice(html.indexOf('function menuTotals('),html.indexOf('async function countServe(')),{menuTotals,adjustServe}=new Function(code+'return {menuTotals,adjustServe}')();let m=[{recipeId:'a',planned:200,served:0},{recipeId:'b',planned:150,served:0}];assert.equal(adjustServe(m,'a',-1),false);assert.equal(adjustServe(m,'a',1),true);assert.deepEqual(menuTotals(m),{planned:350,served:1});assert.equal(adjustServe(m,'b',2),false);assert.equal(adjustServe(m,'a',-1),true);assert.equal(m[0].planned,200)});
-
-test('Event prep scales each menu recipe and combines compatible stock quantities',()=>{
-  const {build}=require('./public/menu-prep.js');
-  const ingredient={name:'Lemon juice',link:'stock:lemon',qty:20,unit:'ml'};
-  const workspace={
-    stock:[{id:'lemon',name:'Fresh lemon juice',unit:'l',unitSize:.5,closed:1,remaining:.22}],
-    recipes:[
-      {id:'saint',name:'Green Saint',servings:1,ingredients:[ingredient]},
-      {id:'collins',name:'Collins',servings:2,ingredients:[{...ingredient,qty:4,unit:'cl'}]}
-    ]
-  };
-  const event={recipe:'saint',guests:200,drinks:3,brief:{reserve:15},menu:[
-    {recipeId:'saint',planned:95,served:45},{recipeId:'collins',planned:65,served:70}
-  ]};
-  const before=structuredClone({workspace,event});
-  const amount=record=>record.closed*record.unitSize+record.remaining;
-  const plan=build(event,workspace,0,amount);
-  assert.equal(plan.planned,160);
-  assert.deepEqual(plan.menu.map(row=>[row.name,row.planned]),[['Green Saint',95],['Collins',65]]);
-  assert.deepEqual(plan.items,[{name:'Fresh lemon juice',unit:'ml',status:'stock',needed:3200,available:720,shortage:2480}]);
-  assert.ok(Math.abs(build(event,workspace,10,amount).items[0].needed-3520)<1e-8);
-  assert.deepEqual({workspace,event},before);
-});
-
-test('Event prep distinguishes unlinked ingredients, preparations and incompatible stock units',()=>{
-  const {build}=require('./public/menu-prep.js');
-  const stock=[{id:'syrup',name:'Syrup',unit:'ml',quantity:100},{id:'lime',name:'Lime',unit:'piece',quantity:14}];
-  const recipes=[
-    {id:'prep',name:'House syrup',preparation:{yield:1,unit:'l'}},
-    {id:'drink',name:'House drink',servings:1,ingredients:[
-      {name:'Syrup',link:'prep:prep',qty:1,unit:'cl'},
-      {name:'Syrup',link:'stock:syrup',qty:10,unit:'ml'},
-      {name:'syrup',qty:5,unit:'ml'},
-      {name:'Lime juice',link:'stock:lime',qty:2,unit:'cl'},
-      {name:'Bitters',link:'stock:removed',qty:1,unit:'dash'}
-    ]}
-  ];
-  const event={menu:[{recipeId:'drink',planned:10},{recipeId:'gone',name:'Deleted cocktail',planned:6}]};
-  const plan=build(event,{stock,recipes},0,record=>record.quantity);
-  assert.equal(plan.menu[1].missing,true);
-  assert.equal(plan.planned,16);
-  assert.deepEqual(plan.items.map(row=>[row.name,row.status,row.needed,row.available,row.shortage]),[
-    ['House syrup','prepare',100,null,null],
-    ['Syrup','stock',100,100,0],
-    ['syrup','unlinked',50,null,null],
-    ['Lime juice','check-unit',200,null,null],
-    ['Bitters','unavailable',10,null,null]
-  ]);
-});
-
-test('Only bookings without an explicit menu use the legacy serving estimate',()=>{
-  const {build}=require('./public/menu-prep.js');
-  const workspace={stock:[],recipes:[
-    {id:'featured',name:'Featured recipe',servings:1,ingredients:[{name:'Ice',qty:1,unit:'piece'}]}
-  ]};
-  const event={recipe:'featured',guests:11,drinks:1.5};
-  assert.equal(build(event,workspace,0,()=>0).planned,17);
-  assert.equal(build({...event,drinks:0},workspace,0,()=>0).items.length,0);
-  const explicit=build({...event,menu:[{recipeId:'featured',planned:0}]},workspace,0,()=>0);
-  assert.equal(explicit.usesMenu,true);
-  assert.equal(explicit.planned,0);
-  assert.equal(explicit.items.length,0);
-});
 
 test('Dutch labels, preserved custom choices, collapsible stock and scrollable recipes render',()=>{let html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8'),js=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>',html.indexOf('<script>'))).replace('boot();','');let r=new Function('equipmentPlanning',js+`db=fresh();db.profile.language='nl';account={trialEnd:Date.now()+86400000,plan:'professional',status:'trial'};db.stock=[{id:'sample',name:'Vodka',category:'Spirits',unit:'ml',unitSize:750,closed:1,open:2,remaining:650,bottleAmounts:[150,500],cost:20,minimum:0}];let calendar=events();eventFormOpen=true;let views={clients:clients(),events:events(),recipes:recipes(),stock:stock()};editId='sample';let editorStock=stock(),custom=choiceField('glass','Glassware',['Coupe'],'Custom glass');db.profile.language='en';return {views,calendar,editorStock,custom,english:clients()}`)(require('./public/equipment-planning.js'));assert.match(r.views.clients,/Bedrijfsnaam \/ klantnaam/);assert.match(r.calendar,/Nieuw evenement/);assert.doesNotMatch(r.calendar,/name="brief_environment"/);assert.match(r.views.events,/Binnen \/ buiten/);assert.match(r.views.recipes,/recipe-scroll/);assert.match(r.views.stock,/class="stock-details"/);assert.match(r.editorStock,/id="bclip-editor-0"/);assert.match(r.custom,/value="Custom glass"/);assert.match(r.english,/Company \/ client name/);assert.ok(Object.values(r.views).every(v=>!v.includes('${ui(')))});
 
@@ -214,4 +147,53 @@ test('Stock and recipe category filters combine with search and preserve custom 
   assert.deepEqual(out.combined,[0,'Mint syrup']);
   assert.equal(out.cleared,'Mint');
   assert.deepEqual(out.remaining,['Daiquiri','House blend']);
+});
+
+test('Recipe Book opens on its collection and import stays after the list',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8');
+  const js=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>',html.indexOf('<script>'))).replace('boot();','');
+  const out=new Function(js+`
+    db=fresh(); account={plan:'professional',trialEnd:Date.now()+86400000}; mode='demo';
+    const browse=recipes(); recipeFormOpen=true;
+    const editing=recipes(); db.profile.language='nl'; recipeFormOpen=false;
+    return {browse,editing,dutch:recipes()};
+  `)();
+  assert.match(out.browse,/class="small recipe-new"/);
+  assert.doesNotMatch(out.browse,/id="editor"/);
+  assert.ok(out.browse.indexOf('id="recordlist"')<out.browse.indexOf('Import recipe collection'));
+  assert.match(out.editing,/id="editor"/);
+  assert.match(out.dutch,/Nieuw recept/);
+});
+
+test('Briefing groups preserve every legacy draft control in order',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8');
+  const js=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>',html.indexOf('<script>'))).replace('boot();','');
+  const result=new Function(js+`db=fresh();return eventBriefFields({brief:{dressCode:'Own crew uniform'}});`)();
+  const names=[...result.matchAll(/(?:data-choice-name|name)="(brief_[A-Za-z]+)"/g)].map(m=>m[1]);
+  assert.deepEqual([...new Set(names)],[
+    'projectNumber','projectType','eventManager','venueContact','endDate','dressCode','crewMeals',
+    'environment','meetingPoint','transport','parking','barType','runners','mealAllowance',
+    'invoiceReference','paymentTerms','tipPolicy','reportDeadline','setup','teardown','schedule',
+    'serviceNotes','reserve'
+  ].map(k=>'brief_'+k));
+  assert.equal((result.match(/data-brief-group="/g)||[]).length,5);
+  assert.match(result,/value="Own crew uniform"/);
+});
+
+test('Branded bottles render distinct silhouettes without changing quantities or generic overrides',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8');
+  const js=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>',html.indexOf('<script>'))).replace('boot();','');
+  const out=new Function(js+`
+    let bottles=['Absolut Vodka 700 ml','Kahlúa Original','Angostura Aromatic Bitters'].map((name,i)=>({name,id:'brand'+i,unitSize:700}));
+    return {models:bottles.map(stockShape),graphics:bottles.map((r,i)=>bottleSvg(r,350,i,true)),
+      noWrongVariant:stockShape({name:'Absolut Citron'}),manual:stockShape({name:'Kahlúa',bottleShape:'square'}),
+      amount:levelFromFraction(0.5,700,'ml'),generic:bottleSvg({name:'Plain Gin',id:'plain',unitSize:700},0,0,false)};
+  `)();
+  assert.deepEqual(out.models,['absolut','kahlua','angostura']);
+  assert.equal(new Set(out.graphics.map(svg=>svg.match(/<path d="([^"]+)/)[1])).size,3);
+  assert.match(out.graphics[2],/data-fill-top="45"/);
+  assert.equal(out.noWrongVariant,'tall');
+  assert.equal(out.manual,'square');
+  assert.equal(out.amount,350);
+  assert.match(out.generic,/height="0"/);
 });

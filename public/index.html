@@ -171,7 +171,7 @@
 .brief-time small{width:100%;color:#596a60}
 .brief-timeline-note p{color:#53645a}
 .brief-crew li,.brief-equipment li{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-top:1px solid var(--agenda-line);overflow-wrap:anywhere}
-.brief-crew li{justify-content:space-between}
+.brief-crew li{justify-content:space-between}.brief-crew-day+.brief-crew-day{margin-top:12px}.brief-crew-day h4{margin:0 0 3px;color:var(--ink);font-size:.875rem}
 .brief-crew small,.brief-equipment small{display:block;color:#53645a;font-size:12px}
 .brief-shift{text-align:end;font-size:13px;flex:0 0 auto;font-variant-numeric:tabular-nums}
 .brief-quantity,.brief-warning{display:inline-flex;padding:2px 6px;border-radius:5px;background:#e8eee4;color:#244a38;font-weight:750;font-size:12px;flex-shrink:0}
@@ -202,6 +202,7 @@
   .agenda-dialog[open]{position:static;inset:auto;margin:0;width:100%;max-height:none;overflow:visible;border:0;border-radius:0;box-shadow:none;background:white}
   .agenda-dialog::backdrop{display:none;background:transparent}
   .agenda-dialog .no-print{display:none!important}
+  body:has(#eventPrepDialog[open]) #eventAgenda{display:none!important}
   .brief-cover{background:white;color:#193e31;border-bottom:2px solid #916b37;padding:0 0 14px;break-inside:avoid}
   .brief-cover h2{font-size:34pt;margin-block:8px 12px}
   .brief-cover .brief-brand,.brief-cover .brief-facts dt{color:#42574b}
@@ -328,30 +329,48 @@ button:focus-visible,a:focus-visible{outline:2px solid #af7535;outline-offset:3p
 .crew-warning[data-kind="possible"] {color:#76501e}
 .event-draft {border:1px solid var(--line);border-left:3px solid var(--green);border-radius:8px;padding:12px;margin:12px 0}
 .event-draft p {margin:0 0 8px;overflow-wrap:anywhere}
-.event-prep {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start;gap:16px}
-.event-prep > .card {min-width:0}
-.event-prep h2,.event-prep h3 {overflow-wrap:anywhere}
-.event-prep h2:focus {outline:0}
-.event-prep-controls {width:min(100%,240px);margin-top:16px}
-.event-prep-menu,.event-prep-items {list-style:none;padding:0;margin:0}
-.event-prep-menu li,.event-prep-item {border-top:1px solid var(--line);padding-block:12px}
-.event-prep-menu li {display:flex;justify-content:space-between;gap:12px}
-.event-prep-menu li span,.event-prep-item-name {min-width:0;overflow-wrap:anywhere}
-.event-prep-menu li strong {white-space:nowrap;font-variant-numeric:tabular-nums}
-.event-prep-item {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px 18px}
-.event-prep-item-name small {display:block;margin-top:3px}
-.event-prep-values {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0}
-.event-prep-values dt,.event-prep-item-name small {font-size:.875rem;color:var(--muted)}
-.event-prep-values dd {margin:2px 0 0;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.event-prep-values .prep-shortage dd {color:var(--red)}
-.event-prep .prep-menu-alert {color:var(--red)}
-.event-prep .hint {margin-block:8px}
-@media (max-width:980px) {.event-prep {grid-template-columns:minmax(0,1fr)}}
-@media (max-width:480px) {.event-prep-item {grid-template-columns:minmax(0,1fr)}}
+
+.recipe-workspace {display:grid;gap:14px;min-width:0}
+.recipe-workspace>.card,.recipe-workspace>#editor {min-width:0}
+.recipe-workspace .recipe-scroll {max-height:none;overflow:visible}
+.recipe-toolbar {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.recipe-toolbar .search {flex:1 1 11rem;min-width:0}
+.brief-groups {display:grid;gap:8px;min-width:0}
+.brief-group {border:1px solid var(--line);border-radius:8px;min-width:0}
+.brief-group>summary {cursor:pointer;padding:12px;min-height:44px;font-weight:650;overflow-wrap:anywhere}
+.brief-group[open]>summary {border-bottom:1px solid var(--line)}
+.brief-group>.formgrid {padding:12px}
+@media(min-width:1050px){
+  .recipe-workspace.is-editing {grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start}
+  .recipe-workspace.is-editing>.card:not(#editor) {grid-column:2;grid-row:1}
+  .recipe-workspace.is-editing>#editor {grid-column:1;grid-row:1}
+}
+
+.event-prep-dialog{width:min(740px,calc(100% - 32px));color:#182e27}
+.event-prep-dialog .prep-head{padding:12px clamp(14px,4vw,25px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.event-prep-dialog .prep-head h2{margin:0;font-size:clamp(1.25rem,4vw,1.8rem)}
+.event-prep-dialog .prep-close{flex:0 0 auto;min-height:44px}
+.event-prep-dialog .prep-body{padding:clamp(14px,4vw,25px)}
+.event-prep-dialog .prep-list{display:grid;gap:8px;list-style:none;padding:0;margin:0 0 16px}
+.event-prep-dialog .prep-row{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;border:1px solid #e4ddcf;background:#fffdf6;padding:10px 12px;border-radius:10px;overflow-wrap:anywhere}
+.event-prep-dialog .prep-row>span:last-child{font-variant-numeric:tabular-nums}
+.event-prep-dialog .prep-row>small{flex-basis:100%}
+.event-prep-dialog .prep-short{color:#8f2f28;font-weight:650}
+.event-prep-dialog .prep-issues{border-left:3px solid #af7656;padding-left:14px}
+.event-prep-dialog .prep-controls{display:flex;flex-wrap:wrap;align-items:end;gap:8px 14px;margin:12px 0 16px}
+.event-prep-dialog .prep-controls label{width:min(100%,13rem)}
+.event-prep-dialog .prep-controls button{min-height:44px}
+@media (max-width:720px){.event-prep-dialog{width:100%}}
+
+@media(max-width:680px){
+  .calendar-actions {gap:8px}
+  .calendar-actions button {min-height:44px;padding-inline:11px}
+}
 </style></head><body><div id="app"></div><div id="overlay"></div><div id="messages" aria-live="polite"></div>
 <script src="equipment-planning.js"></script>
 <script src="booking-review.js"></script>
-<script src="menu-prep.js"></script>
+<script src="event-invoices.js"></script>
+<script src="event-prep.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), num=x=>Number(x)||0, round=x=>Math.round((x+Number.EPSILON)*100)/100, today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}, plusDays=(s,n)=>{let d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}, id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), dateFmt=s=>s?new Date(s+'T12:00:00').toLocaleDateString(profile().language||'en',{day:'numeric',month:'short',year:'numeric'}):'—';
@@ -366,7 +385,8 @@ function toast(s,error=false){clearTimeout(toastTimer);$('messages').innerHTML=`
 async function api(url,method='GET',body){let res=await fetch(url,{method,headers:{'Content-Type':'application/json'},credentials:'same-origin',body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});let out=await res.json();if(!res.ok)throw Error(out.error||'Request failed');return out}
 function demoSave(){try{localStorage.setItem(localKey,JSON.stringify({db,account,version,sampleVersion:appliedDemoSampleVersion}))}catch{toast('Browser storage unavailable. Export a backup before leaving.',true)}}
 async function commit(next,msg='Saved'){if(busy)return false;if(!canWrite()){toast('Trial ended. Your data is read-only.',true);return false}busy=true;try{if(mode==='server'){let r=await api('/api/workspace','PUT',{db:next,version});db=r.db;version=r.version;account=r.account}else{db=next;version++;demoSave()}toast(msg);return true}catch(e){toast(e.message,true);return false}finally{busy=false}}
-const clone=()=>JSON.parse(JSON.stringify(db));function go(p,eventId=''){captureActiveDraft();bulkEventId=p==='bulk'?eventId:'';if(p!=='invoices')invoicePrefill=null;eventFormOpen=false;page=p;editId=null;search='';render();window.scrollTo(0,0)}function edit(k,i){captureActiveDraft();page=k;editId=i;eventFormOpen=k==='events';search='';render();document.getElementById('editor')?.scrollIntoView({block:'start',behavior:'smooth'})}function cancelEdit(){if(page==='events'){captureActiveDraft();if(readDraft(eventDraftId())&&!confirm(reviewText('Discard this event draft?','Dit evenementconcept weggooien?')))return;clearDraft(eventDraftId());}editId=null;eventFormOpen=false;render();if(page==='events')document.querySelector('.events-calendar button')?.focus()}function find(k){return db[k].find(r=>r.id===editId)||{}}
+let recipeFormOpen=false;
+const clone=()=>JSON.parse(JSON.stringify(db));function go(p){captureActiveDraft();eventCopyDraftKey='';if(p!=='invoices')invoicePrefill=null;eventFormOpen=false;recipeFormOpen=false;page=p;editId=null;search='';render();window.scrollTo(0,0)}function edit(k,i){captureActiveDraft();eventCopyDraftKey='';page=k;editId=i;eventFormOpen=k==='events';recipeFormOpen=k==='recipes';if(k!=='recipes')search='';render();document.getElementById('editor')?.scrollIntoView({block:'start',behavior:'smooth'})}function cancelEdit(){if(page==='events'){captureActiveDraft();if(readDraft(eventDraftId())&&!confirm(reviewText('Discard this event draft?','Dit evenementconcept weggooien?')))return;clearDraft(eventDraftId());eventCopyDraftKey='';}editId=null;eventFormOpen=false;recipeFormOpen=false;render();if(page==='events')document.querySelector('.events-calendar button')?.focus();if(page==='recipes')document.querySelector('.recipe-new')?.focus()}function find(k){return db[k].find(r=>r.id===editId)||{}}
 const categoryFilters={stock:'',recipes:''};
 
 function recordCategory(kind,record) {
@@ -406,42 +426,22 @@ function setSearch(value) {
   refreshRecordList();
 }
 
-async function upsert(k,r){let old=db[k].find(x=>x.id===editId);if(!old&&!canAdd(k)){toast(showLimit(k),true);return}let n=clone();if(old){r={...old,...r,id:old.id};n[k]=n[k].map(x=>x.id===r.id?r:x)}else n[k].unshift({...r,id:id()});if(await commit(n,old?'Changes saved':'Record added')){if(k==='events')clearDraft(old?.id||'new');editId=null;if(k==='events')eventFormOpen=false;render();if(k==='events')document.querySelector('.events-calendar button')?.focus()}}
-async function remove(k,i){if(!canWrite())return toast('Trial ended.',true);if(k==='invoices')return toast('Invoices cannot be deleted in this build.',true);if(!confirm('Delete this record?'))return;let n=clone();n[k]=n[k].filter(x=>x.id!==i);if(await commit(n,'Record removed')){if(k==='events')clearDraft(i);editId=null;if(k==='events')eventFormOpen=false;render()}}
+async function upsert(k,r){const savingEventDraft=k==='events'?eventDraftId():null;let old=db[k].find(x=>x.id===editId);if(!old&&!canAdd(k)){toast(showLimit(k),true);return}let n=clone();if(old){r={...old,...r,id:old.id};n[k]=n[k].map(x=>x.id===r.id?r:x)}else n[k].unshift({...r,id:id()});if(await commit(n,old?'Changes saved':'Record added')){if(savingEventDraft)clearDraft(savingEventDraft);editId=null;if(k==='events'){eventFormOpen=false;eventCopyDraftKey='';}if(k==='recipes'){recipeFormOpen=false;if(!old){search='';categoryFilters.recipes='';}}render();if(k==='events')document.querySelector('.events-calendar button')?.focus();if(k==='recipes'){window.scrollTo(0,0);document.querySelector('.recipe-new')?.focus()}}}
+async function remove(k,i){if(!canWrite())return toast('Trial ended.',true);if(k==='invoices')return toast('Invoices cannot be deleted in this build.',true);if(!confirm('Delete this record?'))return;let n=clone();n[k]=n[k].filter(x=>x.id!==i);if(await commit(n,'Record removed')){if(k==='events')clearDraft(i);editId=null;if(k==='events')eventFormOpen=false;if(k==='recipes')recipeFormOpen=false;render()}}
 const NL_UI={"Workspace totals":"Werkruimtetotalen","Local demo · Saved in this browser":"Lokale demo · Opgeslagen in deze browser","Invoice history appears here once you issue an invoice.":"Je factuurhistorie verschijnt hier zodra je een factuur uitgeeft.","Filter by category":"Filter op categorie","All categories":"Alle categorieën","Reset the demo to the original samples? This clears your demo edits.":"Demo herstellen naar de oorspronkelijke voorbeelden? Je wijzigingen in de demo worden gewist.","Sample workspace · no record limits":"Voorbeeldwerkruimte · geen recordlimieten","Add a serve":"Portie toevoegen","Subtract a serve":"Portie aftrekken","reserve serves (approval required)":"reserveporties (toestemming vereist)","served":"geserveerd","Shortage":"Tekort","Equipment packing list":"Paklijst materiaal","Contacts & arrival":"Contacten en aankomst","No run of show yet.":"Er is nog geen draaiboek.","Run of show":"Draaiboek","Open agenda":"Agenda openen","Agenda sections":"Agendaonderdelen","Event agenda":"Evenementagenda","Delete event":"Evenement verwijderen","Set a serving target for each recipe on the menu.":"Stel het geplande aantal porties per recept in.","Pickup and return both count toward availability.":"Ophaal- en retourdag tellen beide mee voor de beschikbaarheid.","Adjust pickup and return dates":"Ophaal- en retourdata aanpassen","Events with equipment shortages":"Evenementen met materiaaltekort","Add a booking to plan equipment, crew and drinks.":"Voeg een boeking toe om materiaal, personeel en drankjes te plannen.","No upcoming events":"Geen komende evenementen","guests":"gasten","View invoices":"Facturen bekijken","Save event":"Evenement opslaan","Briefing":"Briefing","Costs & profitability":"Kosten en resultaat","Cocktail menu":"Cocktailmenu","Mobile bars & equipment":"Mobiele bars en materiaal","Booking details":"Boekingsgegevens","New event":"Nieuw evenement","Open event":"Evenement openen","Overview":"Overzicht","Business":"Bedrijf","Bar operations":"Barbeheer","Workspace":"Werkruimte","YOUR WORKSPACE":"JOUW WERKRUIMTE","LOCAL TEST WORKSPACE":"LOKALE TESTWERKRUIMTE","THE BARTENDER'S WORKSPACE":"DE WERKRUIMTE VOOR BARTENDERS","Sign out":"Uitloggen","Exit demo":"Demo afsluiten","Local demo":"Lokale demo","Your business":"Je bedrijf","Test subscription":"Testabonnement","Trial ended":"Proefperiode afgelopen","Trial":"Proefperiode","Test active":"Test actief","Expired":"Verlopen","Unlimited":"Onbeperkt","Search records":"Zoeken","No matching records yet.":"Geen resultaten gevonden.","Edit":"Bewerken","Delete":"Verwijderen","Cancel":"Annuleren","Save record":"Opslaan","Save changes":"Wijzigingen opslaan","Add client":"Klant toevoegen","Add recipe":"Recept toevoegen","Add stock item":"Voorraadartikel toevoegen","Add team member":"Teamlid toevoegen","Add event":"Evenement toevoegen","Add equipment":"Materiaal toevoegen","Edit client":"Klant bewerken","Edit recipe":"Recept bewerken","Edit stock item":"Voorraadartikel bewerken","Edit team member":"Teamlid bewerken","Edit event":"Evenement bewerken","Edit equipment":"Materiaal bewerken","Address book":"Adresboek","Company / client name":"Bedrijfsnaam / klantnaam","Contact person":"Contactpersoon","Email":"E-mail","Email address":"E-mailadres","Client VAT / tax ID":"Btw-nummer klant","Billing address":"Factuuradres","Notes":"Notities","Agreed hourly rate":"Afgesproken uurtarief","Business name":"Bedrijfsnaam","Business email":"Zakelijk e-mailadres","Registered billing address":"Officieel factuuradres","Business registration / KVK":"KvK-nummer / registratie","VAT / tax ID":"Btw-nummer","Bank details / IBAN":"Bankgegevens / IBAN","Default hourly rate":"Standaard uurtarief","Payment terms (days)":"Betalingstermijn (dagen)","Preferred language":"Voorkeurstaal","Business registration country":"Land van registratie","Currency (ISO code)":"Valuta (ISO-code)","Default tax treatment":"Standaard btw-behandeling","Default tax %":"Standaard btw %","Standard / custom rate":"Standaard / aangepast tarief","Exempt / zero tax":"Vrijgesteld / nul procent","Reverse charge":"Btw verlegd","Business profile":"Bedrijfsprofiel","Used in invoices, rates and calculations.":"Gebruikt voor facturen, tarieven en berekeningen.","Business branding":"Huisstijl","Upload your logo (PNG, JPEG or WebP)":"Upload je logo (PNG, JPEG of WebP)","Remove logo":"Logo verwijderen","Save business profile":"Bedrijfsprofiel opslaan","Subscription":"Abonnement","Activate selected test plan":"Geselecteerd testabonnement activeren","Trial usage":"Gebruik proefperiode","Your data":"Jouw gegevens","Export a portable backup of your workspace.":"Exporteer een back-up van je werkruimte.","Export JSON":"JSON exporteren","Reset demo":"Demo herstellen","Product name":"Productnaam","Category":"Categorie","Counting unit":"Teleenheid","Bottle / pack size (0 for loose stock)":"Fles- / verpakkingsinhoud (0 voor losse voorraad)","Unopened bottles / packs":"Ongeopende flessen / verpakkingen","Opened bottles / packs":"Geopende flessen / verpakkingen","Bottle shape (visual estimate)":"Flesvorm (visuele schatting)","Automatic":"Automatisch","Tall round spirit bottle":"Hoge ronde fles","Square spirit bottle":"Vierkante fles","Rounded / wide bottle":"Ronde / brede fles","Wine bottle":"Wijnfles","Bitters bottle":"Bittersfles","Loose quantity (if pack size is 0)":"Losse hoeveelheid (bij verpakkingsinhoud 0)","Cost per pack or loose unit":"Inkoopprijs per verpakking of losse eenheid","Minimum stock in selected unit":"Minimumvoorraad in gekozen eenheid","Supplier":"Leverancier","Storage location":"Opslaglocatie","Earliest expiry":"Eerstvolgende houdbaarheidsdatum","Estimated stock value":"Geschatte voorraadwaarde","Unopened packs":"Ongeopende verpakkingen","Opened packs":"Geopende verpakkingen","Stock inventory":"Voorraad","Individual open bottle / pack levels":"Inhoud per geopende fles / verpakking","Total remaining: ":"Totaal resterend: ","Remaining":"Resterend","Save bottle levels":"Flesinhoud opslaan","Open one bottle":"Fles openen","Open one pack":"Verpakking openen","Combine bottles":"Flessen samenvoegen","Drag the liquid level on a bottle, use the slider, or enter an exact amount. Illustrations estimate volume, not calibrated height.":"Versleep het vloeistofniveau, gebruik de schuifregelaar of vul een exacte hoeveelheid in. De afbeelding is een schatting.","Spirits":"Gedistilleerd","Wine":"Wijn","Bitters":"Bitters","Fruit & vegetables":"Fruit en groenten","Mixers":"Frisdranken en mixers","Syrups":"Siropen","Infusions":"Infusies","Other":"Overig","piece":"stuk","bottle":"fles","can":"blik","Recipe / preparation name":"Naam recept / bereiding","Category / type":"Categorie / type","Glassware":"Glaswerk","Ice / presentation":"IJs / presentatie","Base recipe servings":"Aantal porties basisrecept","Ingredients":"Ingrediënten","Ingredient":"Ingrediënt","Amount":"Hoeveelheid","Unit":"Eenheid","Cost source":"Kostenbron","Manual / unlinked":"Handmatig / niet gekoppeld","Preparation method":"Bereidingswijze","Garnish":"Garnering","Production yield":"Opbrengst bereiding","Yield unit":"Eenheid opbrengst","Shelf life":"Houdbaarheid","Storage instructions":"Bewaarinstructies","Legacy manual preparation cost (not used for linked costing)":"Oude handmatige bereidingskosten (niet gebruikt bij gekoppelde kostprijs)","Recipe collection":"Receptenlijst","Import recipe collection":"Recepten importeren","Add a private BarHQ JSON collection to your Recipe Book. Existing names are skipped, not overwritten.":"Voeg een privé BarHQ JSON-collectie toe. Bestaande recepten worden niet overschreven.","Choose recipe JSON":"Kies receptenbestand","Recipe notes":"Receptnotities","Scale recipe":"Recept opschalen","+ Add ingredient":"+ Ingrediënt toevoegen","Cocktail":"Cocktail","Mocktail":"Mocktail","Syrup":"Siroop","Infusion":"Infusie","Cordial":"Cordial","Shrub":"Shrub","Purée":"Puree","Juice":"Sap","Foam":"Schuim","Other preparation":"Overige bereiding","Cubed":"IJsblokjes","Crushed":"Crushed ice","No ice":"Geen ijs","Large ice cube":"Groot ijsblok","Build":"Build","Shake":"Shake","Stir":"Stir","Muddle":"Muddle","Churn":"Churn","Blend":"Blend","Strain":"Strain","Custom / other":"Anders / zelf invullen","Choose an option":"Maak een keuze","Event name":"Naam evenement","Client":"Klant","Event date":"Datum evenement","Venue / address":"Locatie / adres","Guest count":"Aantal gasten","Cocktails per guest":"Cocktails per gast","Billable service hours":"Factureerbare uren","Featured cocktail":"Uitgelichte cocktail","Event details":"Evenementdetails","Expected net revenue":"Verwachte omzet excl. btw","Ingredients, transport & other costs":"Ingrediënten, transport en overige kosten","Project briefing & logistics":"Projectbriefing en logistiek","Project number":"Projectnummer","Project type":"Projecttype","Event manager / contact":"Eventmanager / contactpersoon","Venue contact / reporting instructions":"Contactpersoon locatie / aanmeldinstructies","Last event date":"Laatste evenementdag","Dress code":"Kledingvoorschrift","Crew meals":"Personeelscatering","Indoor / outdoor":"Binnen / buiten","Meeting point":"Verzamelpunt","Transport / vehicles":"Vervoer / voertuigen","Parking / reimbursement":"Parkeren / vergoeding","Bar configuration":"Baropstelling","Runners / glass collection":"Runners / glaswerk ophalen","Meal / day allowance":"Maaltijd- / dagvergoeding","Invoice reference":"Factuurreferentie","Payment terms":"Betalingstermijn","Tip policy":"Fooienbeleid","Evaluation / hours deadline":"Deadline evaluatie / urenregistratie","Setup instructions":"Opbouwinstructies","Teardown instructions":"Afbouwinstructies","Run sheet (date, start, end, activity)":"Draaiboek (datum, start, einde, activiteit)","Service instructions / special requirements":"Service-instructies / bijzonderheden","Emergency reserve serves (approval required)":"Reserveporties (toestemming vereist)","Recipe":"Recept","Choose recipe":"Kies recept","Planned serves":"Geplande porties","Remove":"Verwijderen","Event cocktail menu":"Cocktailmenu evenement","+ Add menu recipe":"+ Recept toevoegen aan menu","Assigned team":"Ingepland team","+ Assign team member":"+ Teamlid inplannen","Event calendar":"Evenementenkalender","Open briefing / drink counter":"Briefing / drankenteller openen","Create invoice":"Factuur maken","Prep featured recipe":"Uitgelicht recept voorbereiden","No client":"Geen klant","None":"Geen","Full name":"Volledige naam","Role":"Functie","Phone":"Telefoon","Engagement":"Dienstverband","Hourly cost":"Uurkosten","Availability / notes":"Beschikbaarheid / notities","Team directory":"Teamoverzicht","Team member":"Teamlid","Select team member":"Kies teamlid","Start":"Start","End (next day if earlier)":"Einde (volgende dag indien eerder)","Unpaid break (minutes)":"Onbetaalde pauze (minuten)","Hours if no times":"Uren zonder tijdregistratie","Remove assignment":"Inplanning verwijderen","Freelancer":"Zelfstandige","Employee":"Medewerker","Bartender":"Bartender","Barback":"Barback","Logistics":"Logistiek","Event manager":"Eventmanager","Runner":"Runner","Equipment name":"Naam materiaal","Quantity":"Aantal","Condition":"Staat","Good":"Goed","Needs maintenance":"Onderhoud nodig","Damaged":"Beschadigd","Missing":"Vermist","Total replacement value":"Totale vervangingswaarde","Equipment inventory":"Materiaaloverzicht","Description":"Omschrijving","Qty / hours":"Aantal / uren","Unit rate":"Tarief per eenheid","Tax %":"Btw %","Bill to":"Factureren aan","Booking reference":"Boekingsreferentie","Invoice date":"Factuurdatum","Due date":"Vervaldatum","Service date":"Servicedatum","Tax note (if applicable)":"Btw-opmerking (indien van toepassing)","Payment instructions / notes":"Betaalinstructies / notities","Invoice items":"Factuurregels","Invoice register":"Factuuroverzicht","Subtotal (excl. tax)":"Subtotaal excl. btw","Tax":"Btw","Total invoice":"Factuurtotaal","View / PDF":"Bekijken / PDF","Mark unpaid":"Markeer onbetaald","Mark paid":"Markeer betaald","Paid":"Betaald","Unpaid":"Onbetaald","Overdue":"Te laat","Print / Save PDF":"Afdrukken / opslaan als PDF","Close":"Sluiten","INVOICE":"FACTUUR","FROM":"VAN","BILL TO":"AAN","Qty":"Aantal","Rate":"Tarief","Net":"Netto","Subtotal":"Subtotaal","Amount due":"Te betalen","Batch builder":"Batchcalculator","Scale a recipe for your next service.":"Schaal een recept voor je volgende evenement.","Target servings":"Gewenste porties","Extra / wastage allowance %":"Extra / verliesmarge %","Added water % of liquid mix":"Toegevoegd water % van vloeistofmix","Bottle / container capacity (ml)":"Inhoud fles / container (ml)","Prep sheet":"Voorbereidingslijst","Required quantity":"Benodigde hoeveelheid","Total liquid volume":"Totaal vloeistofvolume","Annual business expenses":"Jaarlijkse bedrijfskosten","Income tax / reserve %":"Inkomstenbelasting / reserve %","Working weeks per year":"Werkweken per jaar","Working hours per week":"Werkuren per week","Billable percentage":"Factureerbaar percentage","Profit / buffer % of revenue":"Winst / buffer % van omzet","What should you charge?":"Wat moet je vragen?","Calculate a sustainable freelance hourly rate.":"Bereken een duurzaam zelfstandig uurtarief.","Your recommended rate":"Jouw aanbevolen tarief","Minimum target hourly rate, excluding VAT":"Minimaal gewenst uurtarief excl. btw","Annual billable hours":"Jaarlijkse factureerbare uren","Required annual revenue":"Benodigde jaaromzet","Current default rate":"Huidig standaardtarief","BUILT FOR THE BUSINESS BEHIND THE BAR":"VOOR HET BEDRIJF ACHTER DE BAR","From the first pour to the final invoice.":"Van de eerste cocktail tot de laatste factuur.","Invoiced this month":"Deze maand gefactureerd","Outstanding":"Openstaand","Upcoming events":"Komende evenementen","Saved recipes":"Opgeslagen recepten","Excluding tax":"Excl. btw","Including tax":"Incl. btw","From today":"Vanaf vandaag","Cocktails and house preparations":"Cocktails en eigen bereidingen","Below minimum stock":"Onder minimumvoorraad","Team members":"Teamleden","Revenue overview":"Omzetoverzicht","Invoiced net amounts · last six months":"Gefactureerde netto bedragen · laatste zes maanden","Only invoices in the current workspace currency are included; no conversion.":"Alleen facturen in de huidige werkruimtevaluta; geen omrekening.","Quick actions":"Snelacties","Save recipe":"Recept opslaan","Scale a batch":"Batch opschalen","Check equipment":"Materiaal controleren","Manage stock":"Voorraad beheren","Manage team":"Team beheren","View all":"Alles bekijken","Your subscription":"Jouw abonnement","Manage subscription":"Abonnement beheren","No contact":"Geen contactpersoon","No location":"Geen locatie","Any glass":"Elk glas","EVENT PROFITABILITY · EXCL. TAX":"RESULTAAT EVENEMENT · EXCL. BTW","Contribution before overhead and owner pay":"Bijdrage vóór overhead en ondernemersloon","Net revenue":"Netto omzet","Staff costs":"Personeelskosten","Other costs":"Overige kosten","Total costs":"Totale kosten","Contribution margin":"Bijdragemarge","Cost per guest":"Kosten per gast","Cost per planned drink":"Kosten per geplande cocktail","Planned drinks":"Geplande cocktails","Cocktail menu & service count":"Cocktailmenu en drankenteller","No team assigned.":"Geen team ingepland.","Recipe removed from book.":"Recept verwijderd uit het boek.","+1 serve":"+1 drankje","Indoor":"Binnen","Outdoor":"Buiten","Both":"Binnen en buiten","Yes":"Ja","No":"Nee","To be confirmed":"Nog te bevestigen","Not applicable":"Niet van toepassing","Direct to venue":"Direct naar locatie","Via warehouse":"Via de loods","Own transport":"Eigen vervoer","Company vehicle":"Bedrijfsvoertuig","Public transport":"Openbaar vervoer","Reimbursed":"Vergoed","Not reimbursed":"Niet vergoed","By agreement":"In overleg","Cocktail catering":"Cocktailcatering","Brand activation":"Merkactivatie","Private party":"Privéfeest","Corporate event":"Bedrijfsevenement","Festival":"Festival","Wedding":"Bruiloft","Workshop":"Workshop","White shirt, black trousers, black shoes":"Wit overhemd, zwarte broek, zwarte schoenen","All black":"Volledig zwart","Provided uniform":"Uniform verzorgd","Smart casual":"Smart casual","Formal":"Formeel","Crew meal provided":"Personeelsmaaltijd aanwezig","Bring own meal":"Eigen maaltijd meenemen","By venue":"Door locatie","By own team":"Door eigen team","Shared responsibility":"Gedeelde verantwoordelijkheid","Mobile bar":"Mobiele bar","Existing venue bar":"Bestaande bar op locatie","Backbar":"Backbar","Multiple stations":"Meerdere stations","14 days after invoice":"14 dagen na factuur","30 days after invoice":"30 dagen na factuur","30 days after approval":"30 dagen na goedkeuring","48 hours after event":"48 uur na evenement","24 hours after event":"24 uur na evenement","Report all tips":"Alle fooien melden","Split among crew":"Verdelen onder team","No tips":"Geen fooien","Show stock details":"Voorraaddetails bekijken","Select or enter a value":"Kies of vul zelf in","Bottle / pack":"Fles / verpakking","Bottle levels saved":"Flesinhoud opgeslagen","Changes saved":"Wijzigingen opgeslagen","Record added":"Toegevoegd","Record removed":"Verwijderd","Delete this record?":"Dit item verwijderen?","Sign in to continue.":"Log opnieuw in om verder te gaan.","Recipe collection is too large.":"Receptenbestand is te groot.","No new recipes.":"Geen nieuwe recepten.","Trial ended. Your data is read-only.":"Proefperiode afgelopen. Je gegevens zijn alleen-lezen.","Trial ended.":"Proefperiode afgelopen.","Your logo is saved immediately and included on newly issued invoices. Save other profile edits separately.":"Je logo wordt meteen opgeslagen en gebruikt op nieuwe facturen. Sla andere profielwijzigingen apart op.","No real charges. Test activation unlocks all current tools; plan-specific feature entitlements and team accounts are not implemented.":"Geen echte kosten. Testactivatie ontgrendelt de huidige functies; abonnementsspecifieke functies en teamaccounts zijn nog niet beschikbaar.","Set shift times or enter hours manually. Earlier end time means next day.":"Stel werktijden in of vul uren handmatig in. Een eerdere eindtijd betekent de volgende dag.","Select several recipes with individual serving targets. The featured cocktail remains available for the original batch tool.":"Selecteer meerdere recepten met een eigen portiedoel. Het uitgelichte recept blijft beschikbaar voor de batchcalculator.","Invoice records are saved with a snapshot of your billing details. Verify all amounts before sending.":"Facturen bewaren een momentopname van je factuurgegevens. Controleer bedragen vóór verzending.","Check bottle fill level and actual yield. Add carbonated mixers at service if appropriate.":"Controleer flesinhoud en werkelijke opbrengst. Voeg bruisende mixers zo nodig pas bij service toe.","Country sets the suggested currency and standard VAT where verified (selected EU countries and UK). The actual rate depends on your business, service and client. Other countries require a manual tax rate. English and Dutch interface labels are supported; other languages currently change navigation and formatting only.":"Het land bepaalt de voorgestelde valuta en het standaard btw-tarief waar geverifieerd. Het werkelijke tarief hangt af van je bedrijf, dienst en klant. Voor andere landen voer je zelf het tarief in. Nederlands en Engels worden ondersteund in de interface; andere talen wijzigen voorlopig alleen de navigatie en opmaak.","Select recipe":"Kies recept","Copy list":"Lijst kopiëren","Use as my default rate":"Als standaardtarief gebruiken","Core tools":"Basisfuncties","Full solo workspace":"Volledige zelfstandigenwerkruimte","Team tier preview":"Voorbeeld teamabonnement","No upcoming events. Plan your next booking in Events.":"Geen komende evenementen. Plan je volgende boeking onder Evenementen.","Simulated plan, no billing.":"Testabonnement, geen facturering.","Known ingredient cost (partial)":"Bekende ingrediëntkosten (gedeeltelijk)","Estimated batch cost":"Geschatte batchkosten","Save or select a recipe to begin.":"Sla een recept op of selecteer een recept.","Enter valid positive servings and bottle capacity.":"Vul een geldig positief aantal porties en flesinhoud in.","Enter valid positive working time and percentages.":"Vul geldige positieve werktijden en percentages in.","Opened volume: ":"Geopend volume: ","Unsaved opened volume: ":"Niet-opgeslagen geopend volume: ","Enter valid bottle levels":"Vul geldige flesinhoud in","Select a client":"Kies klant","Select a client.":"Kies een klant.","Unavailable linked item":"Gekoppeld artikel niet beschikbaar","Stock":"Voorraad","Preparation":"Bereiding","Wine glass":"Wijnglas","Cubed for shaking only":"IJsblokjes alleen voor shaken","Storage":"Opslag","Warehouse":"Magazijn","Fridge":"Koelkast","Freezer":"Vriezer","Business profile saved":"Bedrijfsprofiel opgeslagen","Default rate updated":"Standaardtarief bijgewerkt","Event notes":"Evenementnotities","Bottle opened":"Fles geopend","Pack opened":"Verpakking geopend","Serve count updated":"Drankenteller bijgewerkt","Test subscription activated":"Testabonnement geactiveerd","Dilution is added to the total liquid volume, including mixers in the recipe. Set 0% for sparkling drinks and drinks diluted during service. Mass, dashes and garnish are not included in liquid volume.":"Verdunning wordt toegevoegd aan het totale vloeistofvolume, inclusief mixers. Gebruik 0% voor bruisende dranken of verdunning tijdens service. Gewicht, dashes en garnering tellen niet mee.","A planning estimate, not tax advice. Personal income is grossed up using the reserve percentage; business expenses are added, and the margin is reserved from revenue. VAT is excluded.":"Een planningsschatting, geen belastingadvies. Het persoonlijke inkomen wordt verhoogd met de belastingreserve, bedrijfskosten worden toegevoegd en marge wordt gereserveerd uit omzet. Excl. btw.","Data is stored on the server and associated with your test account. Keep backups. Production security review still required.":"Gegevens staan op de server bij je testaccount. Bewaar back-ups. Beveiligingscontrole voor productie is nog nodig.","Data remains in this browser. Clearing site data removes it. No sync.":"Gegevens blijven in deze browser. Wissen van sitegegevens verwijdert ze. Geen synchronisatie.","Demo mode · Stored on this browser only · No real payment":"Demomodus · Alleen opgeslagen in deze browser · Geen echte betaling","Add item":"+ Regel toevoegen","Date":"Datum","Number":"Nummer","Total":"Totaal","Saved":"Opgeslagen"};
-Object.assign(NL_UI, {
-  'Prep list': 'Voorbereidingslijst',
-  'Single-recipe batch': 'Eén recept schalen',
-  'Copy prep list': 'Kopieer voorbereidingslijst',
-  'Planned servings': 'Geplande porties',
-  'Ingredients and stock': 'Ingrediënten en voorraad',
-  'Add a serving target to the event menu.': 'Stel het aantal porties in bij het evenementmenu.',
-  'From guest count × drinks per guest.': 'Op basis van het aantal gasten × cocktails per gast.',
-  'Reserve servings outside this calculation': 'Reserveporties buiten deze berekening',
-  'Recipe unavailable. Restore or replace it to complete this list.': 'Recept ontbreekt. Herstel of vervang het recept voor een volledige lijst.',
-  'Removed recipe': 'Verwijderd recept',
-  'Needed': 'Nodig',
-  'On hand': 'Op voorraad',
-  'Short by': 'Tekort',
-  'Unlinked ingredient': 'Ingrediënt zonder koppeling',
-  'Linked item unavailable': 'Gekoppeld item ontbreekt',
-  'Check linked units': 'Controleer de gekoppelde eenheden',
-  'Prepare separately': 'Apart bereiden',
-  'Stock is based on your recorded counts.': 'De voorraad is gebaseerd op je geregistreerde telling.',
-  'Enter an extra allowance between 0 and 100%.': 'Vul een extra marge in tussen 0 en 100%.',
-  'No ingredients to calculate.': 'Er zijn geen ingrediënten om door te rekenen.'
-});
+Object.assign(NL_UI,{'New recipe':'Nieuw recept','Project & contacts':'Project en contacten','Crew & arrival':'Crew en aankomst','Transport & bar setup':'Vervoer en baropstelling','Invoicing & follow-up':'Facturatie en opvolging','Run sheet & service':'Draaiboek en service'});
+Object.assign(NL_UI,{'Shift date':'Dienstdatum','Day not assigned':'Geen dag gekozen'});
 function ui(s){return profile().language==='nl'?(NL_UI[s]??s):s}
 function uiLabel(s){if(profile().language!=='nl')return s;return NL_UI[s]??s.replace(/^Agreed hourly rate /,'Afgesproken uurtarief ').replace(/^Replacement cost per item /,'Vervangingskosten per item ').replace(/^Target annual personal income /,'Gewenst jaarlijks persoonlijk inkomen ')}
-const field=(name,label,value='',type='text',extra='')=>`<label>${E(uiLabel(label))}<input name="${name}" type="${type}" value="${E(value)}" ${extra}></label>`,area=(name,label,value='')=>`<label class="wide">${E(uiLabel(label))}<textarea name="${name}">${E(value)}</textarea></label>`,opts=(values,current)=>values.map(([k,v])=>`<option value="${E(k)}" ${String(current)===String(k)?'selected':''}>${E(v)}</option>`).join(''),select=(name,label,values,current,extra='')=>`<label>${E(uiLabel(label))}<select name="${name}" ${extra}>${opts(values.map(([k,v])=>[k,k===v||["","standard","exempt","reverse","tall","square","round","wine","bitters"].includes(k)?ui(v):v]),current)}</select></label>`,countryOptions=()=>Object.entries(COUNTRIES).map(([k,v])=>[k,v[0]]),langOptions=()=>Object.entries(LANG),formData=f=>Object.fromEntries(new FormData(f)),btn=(s,fn,cls='secondary')=>`<button type="button" class="${cls}" onclick="${fn}">${E(ui(s))}</button>`,empty=s=>`<div class="empty">${E(ui(s))}</div>`,notice=s=>s?`<div class="notice">${E(ui(s))}</div>`:'',searchBox=()=>`<input class="search" type="search" placeholder="${E(ui('Search records'))}" aria-label="${E(ui('Search records'))}" value="${E(search)}" oninput="setSearch(this.value)">`,actions=(k,r)=>`<div class="row">${btn('Edit',`edit('${k}','${r.id}')`,'ghost small')}${btn('Delete',`remove('${k}','${r.id}')`,'danger small')}</div>`,editor=(k,body,save)=>`<section class="card" id="editor"><div class="sectionhead"><h2>${E(ui((editId?'Edit':'Add')+' '+{clients:'client',recipes:'recipe',equipment:'equipment',events:'event',stock:'stock item',team:'team member'}[k]))}</h2><div class="row">${k==='events'&&editId?btn('Agenda',`viewEventBrief('${editId}')`,'ghost small'):''}${editId||k==='events'?btn('Cancel','cancelEdit()','ghost small'):''}</div></div>${notice(editId?(!canWrite()?'Trial ended.':''):showLimit(k))}<form class="formgrid" onsubmit="event.preventDefault();${save}(this)">${body}<div class="wide ${k==='events'?'event-save-bar':''}">${k==='events'&&editId&&canWrite()?btn('Delete event',`remove('events','${editId}')`,'ghost small event-delete'):''}<button ${(!canWrite()||(!editId&&!canAdd(k)))?'disabled':''}>${ui(editId?'Save changes':k==='events'?'Save event':'Save record')}</button></div></form></section>`,recordsPanel=(k,title)=>`<section class="card"><div class="sectionhead"><div><h2>${E(ui(title))}</h2><p>${db[k].length}${Number.isFinite(limit(k))?` / ${limit(k)}`:''} ${profile().language==='nl'?'items':'records'}</p></div>${searchBox()}</div>${categoryButtons(k)}<div class="records ${k==='recipes'?'recipe-scroll':''}" id="recordlist" ${k==='recipes'?'tabindex="0" role="region" aria-label="'+E(ui(title))+'"':''}>${listFor(k)}</div>${k==='recipes'?recipeImportPanel():''}</section>`;
-function render(){db.stock??=[];db.team??=[];if(!account){renderAuth();return}let p=profile();document.documentElement.lang=p.language||'en';const trial=mode==='demo'?ui('Local demo'):active()?ui('Test subscription'):daysLeft()?(p.language==='nl'?`${daysLeft()} dagen proefperiode over`:`${daysLeft()} days left in trial`):ui('Trial ended');const nav=[['Overview',['dashboard']],['Business',['events','clients','invoices','rate','team']],['Bar operations',['stock','recipes','bulk','equipment']],['Workspace',['settings']]].map(([label,keys])=>`<div class="navgroup"><div class="navlabel">${ui(label)}</div>${keys.map(k=>{let i=NAV.find(x=>x[0]===k)[2];return `<button class="${page===k?'active':''}" ${page===k?'aria-current="page"':''} onclick="go('${k}')">${icon(i)}${E(navName(k))}</button>`}).join('')}</div>`).join('');const mobile=['dashboard','events','invoices','stock','recipes'].map(k=>`<button class="${page===k?'active':''}" ${page===k?'aria-current="page"':''} onclick="go('${k}')">${icon(NAV.find(x=>x[0]===k)[2])}${E(navName(k))}</button>`).join('');$('app').innerHTML=`<div class="mobilehead"><div class="brand">BAR<span>HQ.</span></div><button onclick="$('sidebar').classList.toggle('open')" aria-label="Open menu">${icon('menu')}</button></div><div class="shell"><aside id="sidebar"><div class="brand">BAR<span>HQ.</span></div><div class="brand-rule" aria-hidden="true"></div><div class="nav">${nav}</div><div class="sidefoot">${p.logo?`<div class="sidebrand">${logoMarkup(p.logo)}</div>`:""}<strong>${E(p.name||'Your business')}</strong><br><small>${mode==='demo'?ui('Local demo'):E(account.email)}</small><button onclick="signOut()">${ui(mode==='demo'?'Exit demo':'Sign out')}</button></div></aside><main class="main"><header class="top"><h1>${E(navName(page))}</h1>${mode==='demo'?`<span class="workspace-note">${ui('Local demo · Saved in this browser')}</span>`:`<span class="pill ${active()?'':daysLeft()?'warn':'red'}">${trial}</span>`}</header>${({dashboard,invoices,clients,recipes,bulk,equipment,rate,events,settings,stock,team}[page]||dashboard)()}</main></div><nav class="mobilebar" aria-label="Main navigation">${mobile}</nav>`;if(page==='invoices')invoiceCalc();if(page==='bulk'){if(bulkEventId)refreshEventPrep();else bulkCalc()}if(page==='rate')rateCalc();if(page==='events'){
+const field=(name,label,value='',type='text',extra='')=>`<label>${E(uiLabel(label))}<input name="${name}" type="${type}" value="${E(value)}" ${extra}></label>`,area=(name,label,value='')=>`<label class="wide">${E(uiLabel(label))}<textarea name="${name}">${E(value)}</textarea></label>`,opts=(values,current)=>values.map(([k,v])=>`<option value="${E(k)}" ${String(current)===String(k)?'selected':''}>${E(v)}</option>`).join(''),select=(name,label,values,current,extra='')=>`<label>${E(uiLabel(label))}<select name="${name}" ${extra}>${opts(values.map(([k,v])=>[k,k===v||["","standard","exempt","reverse","tall","square","round","wine","bitters"].includes(k)?ui(v):v]),current)}</select></label>`,countryOptions=()=>Object.entries(COUNTRIES).map(([k,v])=>[k,v[0]]),langOptions=()=>Object.entries(LANG),formData=f=>Object.fromEntries(new FormData(f)),btn=(s,fn,cls='secondary')=>`<button type="button" class="${cls}" onclick="${fn}">${E(ui(s))}</button>`,empty=s=>`<div class="empty">${E(ui(s))}</div>`,notice=s=>s?`<div class="notice">${E(ui(s))}</div>`:'',searchBox=()=>`<input class="search" type="search" placeholder="${E(ui('Search records'))}" aria-label="${E(ui('Search records'))}" value="${E(search)}" oninput="setSearch(this.value)">`,actions=(k,r)=>`<div class="row">${btn('Edit',`edit('${k}','${r.id}')`,'ghost small')}${btn('Delete',`remove('${k}','${r.id}')`,'danger small')}</div>`,editor=(k,body,save)=>`<section class="card" id="editor"><div class="sectionhead"><h2>${E(ui((editId?'Edit':'Add')+' '+{clients:'client',recipes:'recipe',equipment:'equipment',events:'event',stock:'stock item',team:'team member'}[k]))}</h2><div class="row">${k==='events'&&editId?btn('Agenda',`viewEventBrief('${editId}')`,'ghost small'):''}${editId||k==='events'||k==='recipes'?btn('Cancel','cancelEdit()','ghost small'):''}</div></div>${notice(editId?(!canWrite()?'Trial ended.':''):showLimit(k))}<form class="formgrid" onsubmit="event.preventDefault();${save}(this)">${body}<div class="wide ${k==='events'?'event-save-bar':''}">${k==='events'&&editId&&canWrite()?btn('Delete event',`remove('events','${editId}')`,'ghost small event-delete'):''}<button ${(!canWrite()||(!editId&&!canAdd(k)))?'disabled':''}>${ui(editId?'Save changes':k==='events'?'Save event':'Save record')}</button></div></form></section>`,recordsPanel=(k,title,toolbar='')=>`<section class="card"><div class="sectionhead"><div><h2>${E(ui(title))}</h2><p>${db[k].length}${Number.isFinite(limit(k))?` / ${limit(k)}`:''} ${profile().language==='nl'?'items':'records'}</p></div>${toolbar||searchBox()}</div>${categoryButtons(k)}<div class="records ${k==='recipes'?'recipe-scroll':''}" id="recordlist" ${k==='recipes'?'tabindex="0" role="region" aria-label="'+E(ui(title))+'"':''}>${listFor(k)}</div>${k==='recipes'?recipeImportPanel():''}</section>`;
+function render(){db.stock??=[];db.team??=[];if(!account){renderAuth();return}let p=profile();document.documentElement.lang=p.language||'en';const trial=mode==='demo'?ui('Local demo'):active()?ui('Test subscription'):daysLeft()?(p.language==='nl'?`${daysLeft()} dagen proefperiode over`:`${daysLeft()} days left in trial`):ui('Trial ended');const nav=[['Overview',['dashboard']],['Business',['events','clients','invoices','rate','team']],['Bar operations',['stock','recipes','bulk','equipment']],['Workspace',['settings']]].map(([label,keys])=>`<div class="navgroup"><div class="navlabel">${ui(label)}</div>${keys.map(k=>{let i=NAV.find(x=>x[0]===k)[2];return `<button class="${page===k?'active':''}" ${page===k?'aria-current="page"':''} onclick="go('${k}')">${icon(i)}${E(navName(k))}</button>`}).join('')}</div>`).join('');const mobile=['dashboard','events','invoices','stock','recipes'].map(k=>`<button class="${page===k?'active':''}" ${page===k?'aria-current="page"':''} onclick="go('${k}')">${icon(NAV.find(x=>x[0]===k)[2])}${E(navName(k))}</button>`).join('');$('app').innerHTML=`<div class="mobilehead"><div class="brand">BAR<span>HQ.</span></div><button onclick="$('sidebar').classList.toggle('open')" aria-label="Open menu">${icon('menu')}</button></div><div class="shell"><aside id="sidebar"><div class="brand">BAR<span>HQ.</span></div><div class="brand-rule" aria-hidden="true"></div><div class="nav">${nav}</div><div class="sidefoot">${p.logo?`<div class="sidebrand">${logoMarkup(p.logo)}</div>`:""}<strong>${E(p.name||'Your business')}</strong><br><small>${mode==='demo'?ui('Local demo'):E(account.email)}</small><button onclick="signOut()">${ui(mode==='demo'?'Exit demo':'Sign out')}</button></div></aside><main class="main"><header class="top"><h1>${E(navName(page))}</h1>${mode==='demo'?`<span class="workspace-note">${ui('Local demo · Saved in this browser')}</span>`:`<span class="pill ${active()?'':daysLeft()?'warn':'red'}">${trial}</span>`}</header>${({dashboard,invoices,clients,recipes,bulk,equipment,rate,events,settings,stock,team}[page]||dashboard)()}</main></div><nav class="mobilebar" aria-label="Main navigation">${mobile}</nav>`;if(page==='invoices')invoiceCalc();if(page==='bulk')bulkCalc();if(page==='rate')rateCalc();if(page==='events'){
   const eventForm=$('editor')?.querySelector('form');
   if(eventForm) wireBookingReview(eventForm);
 }if(page==='stock')updateBottleTotal()}
 function renderAuth(){document.documentElement.lang='en';let signup=authTab==='signup';$('app').innerHTML=`<div class="auth"><section class="authvisual"><div class="brand">BAR<span>HQ.</span></div><div><h1>Run your bar business.</h1><p>Plan your events, track what’s on the bar, and invoice your clients.</p></div></section><main class="authbody"><div class="brand">BAR<span>HQ.</span></div><div class="eyebrow">PRIVATE BETA · V1.2</div><h1>${signup?'Your business starts here.':'Welcome back.'}</h1><p class="muted">${mode==='server'?'Create a real test account on this server.':'Try the functional demo without a server or password.'}</p>${mode==='server'?`<div class="row" style="margin-top:15px">${btn('Create account',"authTab='signup';renderAuth()",signup?'secondary':'ghost')}${btn('Sign in',"authTab='login';renderAuth()",signup?'ghost':'secondary')}</div><form class="stack" onsubmit="event.preventDefault();authenticate(this)">${signup?field('name','Business name','','text','required maxlength="120"'):''}${field('email','Email address','','email','required autocomplete="email"')}${field('password','Password','','password',`required minlength="10" autocomplete="${signup?'new-password':'current-password'}"`)}${signup?`<div class="formgrid">${select('language','Preferred language',langOptions(),'en')}${select('country','Business registration country',countryOptions(),'NL')}</div>${planChoices('professional')}<p class="hint">14 days free. Limited records. No card or charges in this beta.</p>`:''}<button>${signup?'Create test account':'Sign in'}</button></form><div class="line"></div>`:''}<button class="${mode==='server'?'ghost':'secondary'}" onclick="startDemo()">${mode==='server'?'Try local demo instead':'Open interactive demo'}</button><p class="hint authfooter">The demo is not a secure account or cloud service. Use fictional data only.</p></main></div>`}
 function planChoices(chosen){return `<div class="stack">${Object.entries(PLANS).map(([k,[name,price]])=>`<label class="planopt"><input type="radio" name="plan" value="${k}" ${chosen===k?'checked':''}><span class="desc"><strong>${name}</strong><br><small>${ui(k==='essential'?'Core tools':k==='professional'?'Full solo workspace':'Team tier preview')}</small></span><strong>€${price.toFixed(2)}/mo</strong></label>`).join('')}</div>`}
 async function authenticate(f){if(busy)return;busy=true;try{let r=await api(authTab==='signup'?'/api/register':'/api/login','POST',formData(f));account=r.account;db=r.db;version=r.version;mode='server';go('dashboard')}catch(e){toast(e.message,true)}finally{busy=false}}
-const DEMO_SAMPLE_VERSION = 1;
+const DEMO_SAMPLE_VERSION = 2;
 let appliedDemoSampleVersion = 0;
 
 function startDemo(reset = false) {
@@ -485,6 +485,9 @@ function addDemoExamples(workspace,day) {
     remaining:0,bottleAmounts:[],quantity,cost,minimum,location:'Fridge',supplier:'Sample produce supplier',expiry,notes:''
   });
   const stock = [
+    pack('absolut','Absolut Vodka','Spirits',700,1,[350],19,500,'Backbar','absolut'),
+    pack('kahlua','Kahlúa Original','Spirits',700,1,[220],23,500,'Backbar','kahlua'),
+    pack('angostura','Angostura Aromatic Bitters','Bitters',200,1,[85],14,80,'Bar kit','angostura'),
     pack('gin','London dry gin','Spirits',700,4,[180,420],22,1400,'Backbar','tall'),
     pack('rum','White rum','Spirits',700,0,[160],17,700,'Backbar','square'),
     pack('elderflower','Elderflower liqueur','Spirits',700,1,[260],23,500,'Backbar','round'),
@@ -579,7 +582,7 @@ function addDemoExamples(workspace,day) {
   for (const example of invoiceExamples.sort((a,b)=>a.issue-b.issue)) {
     if (invoices.some(invoice=>invoice.id===example.id)) continue;
     newInvoices.push({
-      id:example.id,number:`INV-${String(sequence++).padStart(4,'0')}`,
+      id:example.id,number:`INV-${String(sequence++).padStart(4,'0')}`,eventId:example.event.id,eventInvoiceKind:invoiceEventTypeForExample(example.id),
       client:{...example.client},seller:{...seller},currency:'EUR',
       issue:offset(example.issue),due:offset(example.due),service:example.event.date,reference:example.event.name,
       taxNote:'',notes:'Fictional demo invoice.',status:example.status,
@@ -687,7 +690,20 @@ function recipeImportPanel(){
 function choiceField(name,label,choices,current='',customArea=false){let value=String(current??''),known=choices.includes(value),custom=!!value&&!known;let values=[['',ui('Choose an option')],...choices.map(v=>[v,ui(v)]),['__custom__',ui('Custom / other')]];return `<div class="choice-field"><label>${E(uiLabel(label))}<select data-choice-name="${E(name)}" ${custom?'':'name="'+E(name)+'"'} onchange="choiceChanged(this)">${opts(values,custom?'__custom__':value)}</select></label><div class="choice-custom" ${custom?'':'hidden'}>${customArea?`<textarea aria-label="${E(uiLabel(label))}" ${custom?'name="'+E(name)+'"':'disabled'}>${E(custom?value:'')}</textarea>`:`<input type="text" aria-label="${E(uiLabel(label))}" ${custom?'name="'+E(name)+'"':'disabled'} value="${E(custom?value:'')}">`}</div></div>`}
 function choiceChanged(el,focusCustom=true){let holder=el.closest('.choice-field'),box=holder.querySelector('.choice-custom'),input=box.querySelector('input,textarea'),custom=el.value==='__custom__',name=el.dataset.choiceName;box.hidden=!custom;input.disabled=!custom;if(custom){el.removeAttribute('name');input.name=name;if(focusCustom)input.focus()}else{input.removeAttribute('name');el.name=name}}
 function suggestedField(name,label,current,values,extra=''){let key='suggest-'+name,items=[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b));return `<label>${E(uiLabel(label))}<input name="${E(name)}" value="${E(current)}" list="${key}" ${extra}><datalist id="${key}">${items.map(v=>`<option value="${E(v)}"></option>`).join('')}</datalist></label>`}
-function recipes(){let r=find('recipes');return `<div class="grid">${editor('recipes',field('name','Recipe / preparation name',r.name,'text','required')+choiceField('category','Category / type',['Cocktail','Mocktail','Syrup','Infusion','Cordial','Shrub','Purée','Juice','Garnish','Foam','Other preparation'],r.category||'Cocktail')+choiceField('glass','Glassware',['Coupe','Highball','Lowball','Rocks','Copa','Wine glass','Martini','Collins','Shot','Flute','Tumbler'],r.glass)+choiceField('ice','Ice / presentation',['Cubed','Crushed','No ice','Large ice cube','Cubed for shaking only'],r.ice||'')+field('servings','Base recipe servings',r.servings??1,'number','min="1" step="1" required')+`<div class="wide"><h3>${ui("Ingredients")}</h3><datalist id="ingredientSuggestions">${[...new Set([...db.stock.map(x=>x.name),...db.recipes.flatMap(x=>x.ingredients.map(i=>i.name))])].sort().map(v=>`<option value="${E(v)}"></option>`).join('')}</datalist><div class="ingredients" id="ingredientRows">${(r.ingredients?.length?r.ingredients:[{}]).map(ingredientRow).join('')}</div><p>${btn('+ Add ingredient',"$('ingredientRows').insertAdjacentHTML('beforeend',ingredientRow())",'ghost small')}</p></div>`+choiceField('method','Preparation method',['Build','Shake','Shaken','Stir','Stirred','Muddle','Churn','Blend','Build + churn','Build / layer'],r.method,true)+suggestedField('garnish','Garnish',r.garnish,['Lime wheel','Lemon wheel','Orange zest','Mint sprig','Grapefruit wedge','Coffee beans',...db.recipes.map(x=>x.garnish)])+area('notes','Notes',r.notes)+field('prepYield','Production yield',r.preparation?.yield??0,'number','min="0" step="any"')+choiceField('prepUnit','Yield unit',['ml','l','g','kg','piece'],r.preparation?.unit||'ml')+suggestedField('prepShelf','Shelf life',r.preparation?.shelfLife,db.recipes.map(x=>x.preparation?.shelfLife))+choiceField('prepStorage','Storage instructions',['Refrigerated','Frozen','Cool and dry','Room temperature'],r.preparation?.storage,true)+field('prepCost','Legacy manual preparation cost (not used for linked costing)',r.preparation?.cost??0,'number','min="0" step="any"'),'saveRecipe')}<div class="stack">${recordsPanel('recipes','Recipe collection')}</div></div>`}function saveRecipe(f){let r=formData(f);let rows=[...f.querySelectorAll('.ingredient')];r.ingredients=rows.map(x=>({name:x.querySelector('[name=ingName]').value.trim(),qty:num(x.querySelector('[name=ingQty]').value),unit:x.querySelector('[name=ingUnit]').value,link:x.querySelector('[name=ingLink]').value}));delete r.ingName;delete r.ingQty;delete r.ingUnit;delete r.ingLink;r.servings=num(r.servings);r.preparation={yield:num(r.prepYield),unit:r.prepUnit,shelfLife:r.prepShelf,storage:r.prepStorage,cost:num(r.prepCost)};for(let k of ['prepYield','prepUnit','prepShelf','prepStorage','prepCost'])delete r[k];upsert('recipes',r)}
+function newRecipe(){
+  if(!canAdd('recipes'))return toast(showLimit('recipes'),true);
+  editId=null;
+  recipeFormOpen=true;
+  render();
+  $('editor')?.scrollIntoView({block:'start'});
+  $('editor')?.querySelector('[name=name]')?.focus({preventScroll:true});
+}
+function recipes(){
+  const active=recipeFormOpen||Boolean(editId);
+  const toolbar=`<div class="recipe-toolbar">${searchBox()}${btn('New recipe','newRecipe()','small recipe-new')}</div>`;
+  const collection=recordsPanel('recipes','Recipe collection',toolbar);
+  let r=find('recipes');
+  return `<div class="recipe-workspace ${active?'is-editing':''}">${active?editor('recipes',field('name','Recipe / preparation name',r.name,'text','required')+choiceField('category','Category / type',['Cocktail','Mocktail','Syrup','Infusion','Cordial','Shrub','Purée','Juice','Garnish','Foam','Other preparation'],r.category||'Cocktail')+choiceField('glass','Glassware',['Coupe','Highball','Lowball','Rocks','Copa','Wine glass','Martini','Collins','Shot','Flute','Tumbler'],r.glass)+choiceField('ice','Ice / presentation',['Cubed','Crushed','No ice','Large ice cube','Cubed for shaking only'],r.ice||'')+field('servings','Base recipe servings',r.servings??1,'number','min="1" step="1" required')+`<div class="wide"><h3>${ui("Ingredients")}</h3><datalist id="ingredientSuggestions">${[...new Set([...db.stock.map(x=>x.name),...db.recipes.flatMap(x=>x.ingredients.map(i=>i.name))])].sort().map(v=>`<option value="${E(v)}"></option>`).join('')}</datalist><div class="ingredients" id="ingredientRows">${(r.ingredients?.length?r.ingredients:[{}]).map(ingredientRow).join('')}</div><p>${btn('+ Add ingredient',"$('ingredientRows').insertAdjacentHTML('beforeend',ingredientRow())",'ghost small')}</p></div>`+choiceField('method','Preparation method',['Build','Shake','Shaken','Stir','Stirred','Muddle','Churn','Blend','Build + churn','Build / layer'],r.method,true)+suggestedField('garnish','Garnish',r.garnish,['Lime wheel','Lemon wheel','Orange zest','Mint sprig','Grapefruit wedge','Coffee beans',...db.recipes.map(x=>x.garnish)])+area('notes','Notes',r.notes)+field('prepYield','Production yield',r.preparation?.yield??0,'number','min="0" step="any"')+choiceField('prepUnit','Yield unit',['ml','l','g','kg','piece'],r.preparation?.unit||'ml')+suggestedField('prepShelf','Shelf life',r.preparation?.shelfLife,db.recipes.map(x=>x.preparation?.shelfLife))+choiceField('prepStorage','Storage instructions',['Refrigerated','Frozen','Cool and dry','Room temperature'],r.preparation?.storage,true)+field('prepCost','Legacy manual preparation cost (not used for linked costing)',r.preparation?.cost??0,'number','min="0" step="any"'),'saveRecipe'):''}${collection}</div>`}function saveRecipe(f){let r=formData(f);let rows=[...f.querySelectorAll('.ingredient')];r.ingredients=rows.map(x=>({name:x.querySelector('[name=ingName]').value.trim(),qty:num(x.querySelector('[name=ingQty]').value),unit:x.querySelector('[name=ingUnit]').value,link:x.querySelector('[name=ingLink]').value}));delete r.ingName;delete r.ingQty;delete r.ingUnit;delete r.ingLink;r.servings=num(r.servings);r.preparation={yield:num(r.prepYield),unit:r.prepUnit,shelfLife:r.prepShelf,storage:r.prepStorage,cost:num(r.prepCost)};for(let k of ['prepYield','prepUnit','prepShelf','prepStorage','prepCost'])delete r[k];upsert('recipes',r)}
 function equipment(){let r=find('equipment');return `<div class="grid">${editor('equipment',field('name','Equipment name',r.name,'text','required')+choiceField('category','Category',['Bar tools','Glassware','Mobile bar','Electrical','Cooling','Transport','Cleaning','Other'],r.category||'Bar tools')+field('quantity','Quantity',r.quantity??1,'number','min="0" step="1" required')+field('value',`Replacement cost per item (${profile().currency})`,r.value??0,'number','min="0" step="0.01"')+select('condition','Condition',[['Good','Good'],['Needs maintenance','Needs maintenance'],['Damaged','Damaged'],['Missing','Missing']],r.condition||'Good')+suggestedField('location','Storage location',r.location,['Bar','Backbar','Storage','Warehouse','Fridge','Freezer',...db.stock.map(x=>x.location)])+area('notes','Notes',r.notes),'saveEquipment')}<div class="stack"><section class="card"><small>${ui("Total replacement value")}</small><h2>${money(db.equipment.reduce((s,x)=>s+x.quantity*x.value,0))}</h2><p class="muted">${db.equipment.reduce((s,x)=>s+x.quantity,0)} individual items</p><div class="line"></div>${field('equipmentDay',profile().language==='nl'?'Beschikbaarheid op datum':'Availability on date',gearCalendarDate||today(),'date','onchange="gearCalendarDate=this.value;$(\'recordlist\').innerHTML=listFor(\'equipment\')"')}</section>${recordsPanel('equipment','Equipment inventory')}</div></div>`}function saveEquipment(f){let r=formData(f);r.quantity=num(r.quantity);r.value=num(r.value);upsert('equipment',r)}
 const openStockDetails=new Set();
 function stockDetailsToggle(el){if(el.open)openStockDetails.add(el.dataset.stockId);else openStockDetails.delete(el.dataset.stockId)}
@@ -695,111 +711,78 @@ function listFor(k){let a=matched(k);if(k==='events')return eventCalendarCards(a
 function invoiceRow(r={}){return `<div class="invoice-line">${field('description','Description',r.description||'Bartending services','text','required')}${field('quantity','Qty / hours',r.quantity??1,'number','min="0.01" step="any" required oninput="invoiceCalc()"')}${field('rate','Unit rate',r.rate??profile().rate,'number','min="0" step="0.01" required oninput="invoiceCalc()"')}${field('tax','Tax %',r.tax??(profile().taxMode==='standard'?profile().tax:0),'number','min="0" max="100" step="0.01" required oninput="invoiceCalc()"')}<button class="danger" type="button" aria-label="Remove invoice line" onclick="removeRow(this,'.invoice-line')">×</button></div>`}
 const lineTotals=l=>{let net=round(num(l.quantity)*num(l.rate));return {net,tax:round(net*num(l.tax)/100)}};function invoiceTotals(r){let t=r.lines.reduce((a,l)=>{let b=lineTotals(l);return {net:round(a.net+b.net),tax:round(a.tax+b.tax)}},{net:0,tax:0});return {...t,gross:round(t.net+t.tax)}}function getInvoiceLines(){return [...document.querySelectorAll('#invoiceRows .invoice-line')].map(x=>({description:x.querySelector('[name=description]').value,quantity:num(x.querySelector('[name=quantity]').value),rate:num(x.querySelector('[name=rate]').value),tax:num(x.querySelector('[name=tax]').value)}))}
 function invoiceCalc(){if(!$('invoiceTotal'))return;let t=invoiceTotals({lines:getInvoiceLines()});$('invoiceTotal').innerHTML=`<div class="row spread"><span>${ui("Subtotal (excl. tax)")}</span><b>${money(t.net)}</b></div><div class="row spread"><span>${ui("Tax")}</span><b>${money(t.tax)}</b></div><div class="line"></div><div class="row spread"><span>${ui("Total invoice")}</span><strong>${money(t.gross)}</strong></div>`}
-function invoiceClientChanged(s){let c=db.clients.find(x=>x.id===s.value);if(!c)return;let r=$('invoiceRows').querySelector('[name=rate]');r.value=c.rate;invoiceCalc()}
-let invoicePrefill=null;function invoices(){let p=profile(),pref=invoicePrefill;let number=`INV-${String(db.sequence).padStart(4,'0')}`;return `<div class="grid"><section class="card"><div class="sectionhead"><div><h2>${ui("Create invoice")}</h2><p>Number ${number} · ${E(p.currency)}</p></div></div>${notice(showLimit('invoices'))}${!p.address||!p.name?notice('Complete your business name and address in Settings before issuing a real invoice.'):''}${p.taxMode==='standard'&&p.tax===''?notice('No verified tax rate for your country. Enter the applicable tax on each line.'):''}${db.clients.length?'':notice('Add a client in the address book before creating an invoice.') }<form class="formgrid" id="invoiceForm" onsubmit="event.preventDefault();saveInvoice(this)">${select('client','Bill to',[['','Select a client'],...db.clients.map(x=>[x.id,x.name])],pref?.client||'','required onchange="invoiceClientChanged(this)"')}${field('reference','Booking reference',pref?.name||'')}${field('issue','Invoice date',today(),'date','required onchange="this.form.due.value=plusDays(this.value,num(profile().terms))"')}${field('due','Due date',plusDays(today(),num(p.terms)),'date','required')}${field('service','Service date',pref?.date||today(),'date','required')}${field('taxNote','Tax note (if applicable)',p.taxMode==='standard'?'':p.taxMode==='exempt'?'Tax exemption — confirm legal wording':'Reverse charge — confirm legal wording')}<div class="wide"><h3>${ui("Invoice items")}</h3><div class="ingredients" id="invoiceRows">${invoiceRow(pref?{description:pref.name||'Bartending services',quantity:pref.hours||1,rate:db.clients.find(x=>x.id===pref.client)?.rate??p.rate}: {})}</div><p>${btn('+ Add item',"$('invoiceRows').insertAdjacentHTML('beforeend',invoiceRow({description:''}));invoiceCalc()",'ghost small')}</p></div>${area('notes','Payment instructions / notes','')}<div class="wide totalbox" id="invoiceTotal"></div><div class="wide"><button ${!canAdd('invoices')||!db.clients.length?'disabled':''}>${ui("Create invoice")}</button><p class="hint">${ui("Invoice records are saved with a snapshot of your billing details. Verify all amounts before sending.")}</p></div></form></section>${recordsPanel('invoices','Invoice register')}</div>`}
-async function saveInvoice(f){if(!canAdd('invoices'))return toast(showLimit('invoices'),true);let r=formData(f),c=db.clients.find(x=>x.id===r.client),p=profile();if(!c)return toast('Select a client.',true);if(r.due<r.issue)return toast('Due date cannot precede issue date.',true);if(!p.name.trim()||!p.address.trim()||!c.address?.trim())return toast('Add your business address and client billing address first.',true);let n=clone();n.invoices.unshift({id:id(),number:`INV-${String(n.sequence++).padStart(4,'0')}`,client:{...c},seller:{...p},currency:p.currency,issue:r.issue,due:r.due,service:r.service,reference:r.reference,taxNote:r.taxNote,notes:r.notes,lines:getInvoiceLines(),status:'Unpaid'});if(await commit(n,'Invoice created')){invoicePrefill=null;render();viewInvoice(n.invoices[0].id)}}
-async function togglePaid(i){let n=clone(),r=n.invoices.find(x=>x.id===i);if(!r)return;r.status=r.status==='Paid'?'Unpaid':'Paid';if(await commit(n,'Payment status updated'))render()}
-function viewInvoice(i){let r=db.invoices.find(x=>x.id===i);if(!r)return;let t=invoiceTotals(r),s=r.seller,c=r.client,m=x=>money(x,r.currency);$('overlay').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Invoice preview"><div class="modalbox"><div class="row spread" style="margin-bottom:14px"><button onclick="window.print()">${ui("Print / Save PDF")}</button>${btn('Close',"$('overlay').innerHTML=''",'ghost')}</div><div class="invoicepaper">${mode==='demo'?'<p style="color:#96382e;font-weight:bold;margin-bottom:12px">DEMO INVOICE · NOT FOR ISSUE</p>':''}<div class="row spread"><div>${logoMarkup(s.logo)}<div class="eyebrow">${ui("INVOICE")}</div><h1>${E(r.number)}</h1><p>${E(s.name)}</p></div><div style="text-align:right"><p>Issued: ${E(r.issue)}</p><p>Due: ${E(r.due)}</p><p>Service: ${E(r.service)}</p></div></div><div class="line"></div><div class="grid"><div><small>${ui("FROM")}</small><h3>${E(s.name)}</h3><address>${E(s.address)}</address><p>${E(s.email)}</p><p>${s.registration?'Registration: '+E(s.registration):''}</p><p>${s.vatId?'VAT ID: '+E(s.vatId):''}</p></div><div><small>${ui("BILL TO")}</small><h3>${E(c.name)}</h3><address>${E(c.address)}</address><p>${E(c.email)}</p><p>${c.vatId?'VAT ID: '+E(c.vatId):''}</p></div></div>${r.reference?`<p style="margin-top:16px">Reference: ${E(r.reference)}</p>`:''}<div class="tablewrap" style="margin-top:20px"><table><thead><tr><th>${ui("Description")}</th><th>${ui("Qty")}</th><th>${ui("Rate")}</th><th>${ui("Tax")}</th><th>${ui("Net")}</th></tr></thead><tbody>${r.lines.map(l=>`<tr><td>${E(l.description)}</td><td>${l.quantity}</td><td>${m(l.rate)}</td><td>${l.tax}%</td><td>${m(lineTotals(l).net)}</td></tr>`).join('')}</tbody></table></div><div class="totalbox"><div class="row spread"><span>${ui("Subtotal")}</span><b>${m(t.net)}</b></div>${Object.entries(r.lines.reduce((a,l)=>{a[l.tax]=round((a[l.tax]||0)+lineTotals(l).tax);return a},{})).map(([rate,tax])=>`<div class="row spread"><span>Tax ${E(rate)}%</span><b>${m(tax)}</b></div>`).join('')}<div class="line"></div><div class="row spread"><span>${ui("Amount due")}</span><strong>${m(t.gross)}</strong></div></div><p style="white-space:pre-wrap;margin-top:18px">${E(r.taxNote)}</p><p style="white-space:pre-wrap">${E(r.notes)}</p>${s.iban?`<p>Bank / IBAN: ${E(s.iban)}</p>`:''}<p>Please quote invoice ${E(r.number)} with your payment.</p></div></div></div>`}
-let bulkSelection='';function openBulk(i){bulkSelection=i;go('bulk')}function bulk(){const event=db.events.find(item=>item.id===bulkEventId);if(event)return eventPrepPage(event);return `<div class="grid"><section class="card"><div class="sectionhead"><div><h2>${ui("Batch builder")}</h2><p>${ui("Scale a recipe for your next service.")}</p></div></div><form class="formgrid" id="bulkForm" oninput="bulkCalc()" onchange="bulkCalc()" onsubmit="event.preventDefault();bulkCalc()">${select('recipe','Recipe',[['','Select recipe'],...db.recipes.map(x=>[x.id,x.name])],bulkSelection||db.recipes[0]?.id||'','onchange="bulkSelection=this.value"')}${field('servings','Target servings',100,'number','min="1" max="100000" step="1"')}${field('waste','Extra / wastage allowance %',5,'number','min="0" max="100" step="any"')}${field('dilution','Added water % of liquid mix',0,'number','min="0" max="100" step="any"')}${field('bottle','Bottle / container capacity (ml)',750,'number','min="1" step="any"')}<div class="wide"><p class="hint">Dilution is added to the total liquid volume, including mixers in the recipe. Set 0% for sparkling drinks and drinks diluted during service. Mass, dashes and garnish are not included in liquid volume.</p></div></form></section><section class="card"><div class="sectionhead"><h2>${ui("Prep sheet")}</h2>${btn('Copy list','copyPrep()','ghost small')}</div><div id="bulkResult"></div></section></div>`}
-const liquid={ml:1,cl:10,l:1000,'fl oz':29.5735295625},mass={g:1,kg:1000,oz:28.349523125,lb:453.59237};let prepText='';function bulkCalc(){let f=$('bulkForm');if(!f)return;let v=formData(f),r=db.recipes.find(x=>x.id===v.recipe);if(!r){$('bulkResult').innerHTML=empty('Save or select a recipe to begin.');prepText='';return}if(!f.checkValidity()||num(v.servings)<=0||num(v.bottle)<=0){$('bulkResult').innerHTML=notice('Enter valid positive servings and bottle capacity.');prepText='';return}let factor=num(v.servings)/r.servings*(1+num(v.waste)/100),volume=0;let items=r.ingredients.map(x=>{let qty=x.qty*factor,unit=x.unit;if(liquid[unit]){let ml=qty*liquid[unit];volume+=ml;qty=ml>=1000?ml/1000:ml;unit=ml>=1000?'L':'ml'}else if(mass[unit]){let g=qty*mass[unit];qty=g>=1000?g/1000:g;unit=g>=1000?'kg':'g'}else if(unit==='piece')qty=Math.ceil(qty);return {name:x.name,qty:round(qty),unit}});let water=volume*num(v.dilution)/100,total=volume+water;if(water)items.push({name:'Added dilution water',qty:round(water>=1000?water/1000:water),unit:water>=1000?'L':'ml'});let bottles=Math.ceil(total/num(v.bottle));prepText=`${r.name} — ${v.servings} servings\n${items.map(x=>`${x.name}: ${x.qty} ${x.unit}`).join('\n')}\nTotal liquid: ${round(total/1000)} L\nContainers: ${bottles} × ${v.bottle} ml`;let fmt=x=>new Intl.NumberFormat(profile().language,{maximumFractionDigits:2}).format(x);$('bulkResult').innerHTML=`<div class="eyebrow">${E(r.name)} · ${v.servings} servings</div><div class="tablewrap"><table><thead><tr><th>${ui("Ingredient")}</th><th>${ui("Required quantity")}</th></tr></thead><tbody>${items.map(x=>`<tr><td>${E(x.name)}</td><td><b>${fmt(x.qty)} ${E(x.unit)}</b></td></tr>`).join('')}</tbody></table></div><div class="totalbox" style="margin-top:14px"><small>${ui("Total liquid volume")}</small><br><strong>${fmt(total/1000)} L</strong><p>${bottles} × ${E(v.bottle)} ml containers (rounded up)</p></div><p class="hint">${ui("Check bottle fill level and actual yield. Add carbonated mixers at service if appropriate.")}</p>`}
-async function copyPrep(){if(!prepText)return;try{await navigator.clipboard.writeText(prepText);toast('Prep list copied')}catch{prompt('Copy your prep sheet:',prepText)}}
-
-let bulkEventId = '';
-function eventPrepPage(event) {
-  return `<div class="event-prep">
-    <section class="card">
-      <div class="sectionhead"><div>
-        <h2 tabindex="-1" id="event-prep-title">${E(event.name)}</h2>
-        <p>${E(dateFmt(event.date))}</p>
-      </div>${btn('Edit event',`edit('events','${event.id}')`,'ghost small')}</div>
-      <div class="row spread"><h3>${ui('Planned servings')}</h3><strong id="event-prep-total"></strong></div>
-      <div id="event-prep-menu"></div>
-      <form class="event-prep-controls" id="eventPrepForm" oninput="refreshEventPrep()" onsubmit="event.preventDefault()">
-        ${field('extra','Extra / wastage allowance %',0,'number','min="0" max="100" step="any"')}
-      </form>
-      <p>${btn('Single-recipe batch',"go('bulk')",'ghost small')}</p>
-    </section>
-    <section class="card">
-      <div class="sectionhead">
-        <h2>${ui('Ingredients and stock')}</h2>
-        <button type="button" class="ghost small" id="copy-event-prep" onclick="copyPrep()" disabled>${ui('Copy prep list')}</button>
-      </div>
-      <p class="hint">${ui('Stock is based on your recorded counts.')}</p>
-      <div id="event-prep-items"></div>
-    </section>
+function invoiceClientChanged(s){if(invoicePrefill&&invoicePrefill.kind!=='standard'){invoiceCalc();return}let c=db.clients.find(x=>x.id===s.value);if(!c)return;let r=$('invoiceRows').querySelector('[name=rate]');r.value=c.rate;invoiceCalc()}
+const eventInvoiceLabels={standard:['Full invoice','Volledige factuur'],deposit:['Deposit','Aanbetaling'],balance:['Balance','Restbedrag']};
+function eventInvoiceLabel(kind){const labels=eventInvoiceLabels[kind];return labels?reviewText(...labels):reviewText('Invoice','Factuur')}
+function invoiceEventTypeForExample(id){return id==='sample-invoice-paid'?'standard':'deposit'}
+function eventInvoicePanel(event){
+  const issued=eventInvoices.linked(db.invoices,event.id);
+  const hasClient=db.clients.some(client=>client.id===event.client);
+  if(!issued.length&&!hasClient)return '';
+  return `<details class="event-invoice-panel">
+    <summary>${E(reviewText('Event invoices','Eventfacturen'))} · ${issued.length}</summary>
+    ${issued.length?`<ul class="stack">${issued.map(invoice=>`<li>${btn(invoice.number,`viewInvoice('${invoice.id}')`,'ghost small')} · ${E(eventInvoiceLabel(invoice.eventInvoiceKind))} · ${E(money(invoiceTotals(invoice).gross,invoice.currency))} · ${E(ui(invoice.status))}</li>`).join('')}</ul>`:
+    `<p class="hint">${E(reviewText('No linked invoices yet.','Nog geen gekoppelde facturen.'))}</p>`}
+    ${hasClient?`<div class="row">${eventInvoices.kinds.map(kind=>
+      btn(reviewText('Draft ','Concept: ')+eventInvoiceLabel(kind),`eventInvoice('${event.id}','${kind}')`,'ghost small')
+    ).join('')}</div>`:`<p class="hint">${E(reviewText('Choose an active client before creating a new linked invoice.','Kies een actieve klant voordat je een gekoppelde factuur maakt.'))}</p>`}
+  </details>`;
+}
+function invoiceEventNotice(pref){
+  if(!pref)return '';
+  const duplicates=eventInvoices.repeated(db.invoices,pref.id,pref.kind);
+  return `<div class="wide notice"><strong>${E(eventInvoiceLabel(pref.kind))} · ${E(pref.name)}</strong>
+    <p>${E(reviewText('Draft only. Nothing is issued until you confirm the form.','Alleen concept. Er wordt niets uitgegeven tot je het formulier bevestigt.'))}</p>
+    ${pref.kind!=='standard'?`<p>${E(reviewText('Enter the agreed net amount. The app does not calculate the payment schedule.','Vul het afgesproken nettobedrag in. BarHQ berekent de termijnbedragen niet automatisch.'))}</p>`:''}
+    ${duplicates.length?`<p class="warn">${E(reviewText('This event already has this invoice type: ','Dit evenement heeft al dit factuurtype: ')+duplicates.map(item=>item.number).join(', '))}</p>
+      <label><input type="checkbox" name="confirmRepeatedInvoice" required> ${E(reviewText('I checked the existing invoices and want another of this type.','Ik heb de bestaande facturen gecontroleerd en wil nog een van dit type.'))}</label>`:''}
   </div>`;
 }
-
-function refreshEventPrep() {
-  const form=$('eventPrepForm');
-  const event=db.events.find(item=>item.id===bulkEventId);
-  if (!form||!event) return;
-  prepText='';
-  $('copy-event-prep').disabled=true;
-  const extra=num(form.elements.extra.value);
-  const valid=form.checkValidity();
-  const plan=menuPrep.build(event,db,valid?extra:0,stockAmount);
-  const whole=new Intl.NumberFormat(profile().language);
-  $('event-prep-total').textContent=whole.format(plan.planned);
-  const decimal=new Intl.NumberFormat(profile().language,{maximumFractionDigits:3});
-  const reserve=event.brief?.reserve||0;
-  const reserveNote=reserve?`${ui('Reserve servings outside this calculation')} · ${whole.format(reserve)}`:'';
-  const names=plan.menu.map(row=>row.name||ui('Removed recipe'));
-  $('event-prep-menu').innerHTML=plan.planned?`
-    ${!plan.usesMenu?`<p class="hint">${ui('From guest count × drinks per guest.')}</p>`:''}
-    <ul class="event-prep-menu">${plan.menu.map((row,index)=>`<li>
-      <span class="${row.missing?'prep-menu-alert':''}">${E(names[index])}
-        ${row.missing?`<br><small>${ui('Recipe unavailable. Restore or replace it to complete this list.')}</small>`:''}
-      </span><strong>${whole.format(row.planned)}</strong>
-    </li>`).join('')}</ul>
-    `:empty('Add a serving target to the event menu.');
-  if (reserveNote) $('event-prep-menu').insertAdjacentHTML('beforeend',`<p class="hint">${E(reserveNote)}</p>`);
-  if (!valid||!plan.items.length) {
-    $('event-prep-items').innerHTML=empty(valid?'No ingredients to calculate.':'Enter an extra allowance between 0 and 100%.');
-    return;
-  }
-
-  const descriptions={
-    unlinked: 'Unlinked ingredient',
-    unavailable: 'Linked item unavailable',
-    'check-unit': 'Check linked units',
-    prepare: 'Prepare separately'
-  };
-  const rows=plan.items.map(item=>{
-    const scaled=item.needed>=1000&&(item.unit==='ml'||item.unit==='g');
-    const label=scaled?(item.unit==='ml'?'L':'kg'):item.unit;
-    const measure=amount=>{
-      const value=scaled?amount/1000:amount;
-      return (value>0&&value<.001?'<'+decimal.format(.001):decimal.format(value))+' '+label;
-    };
-    const values=[['Needed',measure(item.needed)]];
-    if (item.available!==null) {
-      values.push(['On hand',measure(item.available)]);
-      if (item.shortage>0) values.push(['Short by',measure(item.shortage)]);
-    }
-    return {...item,values,description:ui(descriptions[item.status]||'')};
-  }).sort((a,b)=>Number(b.shortage>0)-Number(a.shortage>0)||a.name.localeCompare(b.name,profile().language));
-  $('event-prep-items').innerHTML=`<ul class="event-prep-items">${rows.map(row=>`<li class="event-prep-item">
-    <div class="event-prep-item-name"><strong>${E(row.name)}</strong>${row.description?`<small>${E(row.description)}</small>`:''}</div>
-    <dl class="event-prep-values">${row.values.map(([label,value])=>
-      `<div class="${label==='Short by'?'prep-shortage':''}"><dt>${ui(label)}</dt><dd>${E(value)}</dd></div>`).join('')}</dl>
-  </li>`).join('')}</ul>`;
-  prepText=[
-    `${event.name} · ${dateFmt(event.date)}`,
-    ...plan.menu.map((row,index)=>`${names[index]} · ${whole.format(row.planned)}${row.missing?' · '+ui('Recipe unavailable. Restore or replace it to complete this list.'):''}`),
-    reserveNote,
-    extra?`${ui('Extra / wastage allowance %')} · ${decimal.format(extra)}%`:'',
-    ui('Ingredients and stock'),
-    ...rows.map(row=>[row.name,...row.values.map(([label,value])=>`${ui(label)} ${value}`),row.description].filter(Boolean).join(' · '))
-  ].filter(Boolean).join('\n');
-  $('copy-event-prep').disabled=false;
+let invoicePrefill=null;function invoices(){let p=profile(),pref=invoicePrefill;let number=`INV-${String(db.sequence).padStart(4,'0')}`;return `<div class="grid"><section class="card"><div class="sectionhead"><div><h2>${ui("Create invoice")}</h2><p>Number ${number} · ${E(p.currency)}</p></div></div>${notice(showLimit('invoices'))}${!p.address||!p.name?notice('Complete your business name and address in Settings before issuing a real invoice.'):''}${p.taxMode==='standard'&&p.tax===''?notice('No verified tax rate for your country. Enter the applicable tax on each line.'):''}${db.clients.length?'':notice('Add a client in the address book before creating an invoice.') }<form class="formgrid" id="invoiceForm" onsubmit="event.preventDefault();saveInvoice(this)">${invoiceEventNotice(pref)}${select('client','Bill to',[['','Select a client'],...db.clients.filter(x=>!pref||x.id===pref.client).map(x=>[x.id,x.name])],pref?.client||'','required onchange="invoiceClientChanged(this)"')}${field('reference','Booking reference',pref?eventInvoices.reference(pref):'')}${field('issue','Invoice date',today(),'date','required onchange="this.form.due.value=plusDays(this.value,num(profile().terms))"')}${field('due','Due date',plusDays(today(),num(p.terms)),'date','required')}${field('service','Service date',pref?.date||today(),'date','required')}${field('taxNote','Tax note (if applicable)',p.taxMode==='standard'?'':p.taxMode==='exempt'?'Tax exemption — confirm legal wording':'Reverse charge — confirm legal wording')}<div class="wide"><h3>${ui("Invoice items")}</h3><div class="ingredients" id="invoiceRows">${invoiceRow(pref?pref.kind==='standard'
+      ? {description:pref.name||'Bartending services',quantity:pref.hours||1,rate:db.clients.find(x=>x.id===pref.client)?.rate??p.rate}
+      : {description:eventInvoiceLabel(pref.kind)+' · '+pref.name,quantity:1,rate:''}
+      : {})}</div><p>${btn('+ Add item',"$('invoiceRows').insertAdjacentHTML('beforeend',invoiceRow({description:''}));invoiceCalc()",'ghost small')}</p></div>${area('notes','Payment instructions / notes','')}<div class="wide totalbox" id="invoiceTotal"></div><div class="wide"><button ${!canAdd('invoices')||!db.clients.length?'disabled':''}>${pref?E(reviewText('Issue invoice','Factuur uitgeven')):ui("Create invoice")}</button><p class="hint">${ui("Invoice records are saved with a snapshot of your billing details. Verify all amounts before sending.")}</p></div></form></section>${recordsPanel('invoices','Invoice register')}</div>`}
+async function saveInvoice(f){if(!canAdd('invoices'))return toast(showLimit('invoices'),true);let r=formData(f),c=db.clients.find(x=>x.id===r.client),p=profile();if(!c)return toast('Select a client.',true);const pref=invoicePrefill;
+  const invoiceLink=pref?{eventId:pref.id,eventInvoiceKind:pref.kind}:{};
+  if(pref&&!eventInvoices.validLink({...invoiceLink,client:c},db.events,db.clients))return toast(reviewText('The event or its client changed. Reopen this draft from the calendar.','Het evenement of de klant is gewijzigd. Open een nieuw concept vanuit de agenda.'),true);
+  if(pref&&eventInvoices.repeated(db.invoices,pref.id,pref.kind).length&&!r.confirmRepeatedInvoice)return toast(reviewText('Check the existing invoices before issuing another.','Controleer de bestaande facturen voordat je er nog een uitgeeft.'),true);
+  const lines=getInvoiceLines();
+  if(pref&&pref.kind!=='standard'&&!lines.some(line=>lineTotals(line).net>0))return toast(reviewText('Enter the agreed net amount.','Vul het afgesproken nettobedrag in.'),true);
+  if(r.due<r.issue)return toast('Due date cannot precede issue date.',true);if(!p.name.trim()||!p.address.trim()||!c.address?.trim())return toast('Add your business address and client billing address first.',true);let n=clone();n.invoices.unshift({id:id(),number:`INV-${String(n.sequence++).padStart(4,'0')}`,client:{...c},seller:{...p},currency:p.currency,issue:r.issue,due:r.due,service:r.service,reference:r.reference,taxNote:r.taxNote,notes:r.notes,lines,status:'Unpaid',...invoiceLink});if(await commit(n,'Invoice created')){invoicePrefill=null;render();viewInvoice(n.invoices[0].id)}}
+async function togglePaid(i){let n=clone(),r=n.invoices.find(x=>x.id===i);if(!r)return;r.status=r.status==='Paid'?'Unpaid':'Paid';if(await commit(n,'Payment status updated'))render()}
+function viewInvoice(i){let r=db.invoices.find(x=>x.id===i);if(!r)return;let t=invoiceTotals(r),s=r.seller,c=r.client,m=x=>money(x,r.currency);$('overlay').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Invoice preview"><div class="modalbox"><div class="row spread" style="margin-bottom:14px"><button onclick="window.print()">${ui("Print / Save PDF")}</button>${btn('Close',"$('overlay').innerHTML=''",'ghost')}</div><div class="invoicepaper">${mode==='demo'?'<p style="color:#96382e;font-weight:bold;margin-bottom:12px">DEMO INVOICE · NOT FOR ISSUE</p>':''}<div class="row spread"><div>${logoMarkup(s.logo)}<div class="eyebrow">${ui("INVOICE")}</div><h1>${E(r.number)}</h1><p>${E(s.name)}</p></div><div style="text-align:right"><p>Issued: ${E(r.issue)}</p><p>Due: ${E(r.due)}</p><p>Service: ${E(r.service)}</p></div></div><div class="line"></div><div class="grid"><div><small>${ui("FROM")}</small><h3>${E(s.name)}</h3><address>${E(s.address)}</address><p>${E(s.email)}</p><p>${s.registration?'Registration: '+E(s.registration):''}</p><p>${s.vatId?'VAT ID: '+E(s.vatId):''}</p></div><div><small>${ui("BILL TO")}</small><h3>${E(c.name)}</h3><address>${E(c.address)}</address><p>${E(c.email)}</p><p>${c.vatId?'VAT ID: '+E(c.vatId):''}</p></div></div>${r.reference?`<p style="margin-top:16px">Reference: ${E(r.reference)}</p>`:''}<div class="tablewrap" style="margin-top:20px"><table><thead><tr><th>${ui("Description")}</th><th>${ui("Qty")}</th><th>${ui("Rate")}</th><th>${ui("Tax")}</th><th>${ui("Net")}</th></tr></thead><tbody>${r.lines.map(l=>`<tr><td>${E(l.description)}</td><td>${l.quantity}</td><td>${m(l.rate)}</td><td>${l.tax}%</td><td>${m(lineTotals(l).net)}</td></tr>`).join('')}</tbody></table></div><div class="totalbox"><div class="row spread"><span>${ui("Subtotal")}</span><b>${m(t.net)}</b></div>${Object.entries(r.lines.reduce((a,l)=>{a[l.tax]=round((a[l.tax]||0)+lineTotals(l).tax);return a},{})).map(([rate,tax])=>`<div class="row spread"><span>Tax ${E(rate)}%</span><b>${m(tax)}</b></div>`).join('')}<div class="line"></div><div class="row spread"><span>${ui("Amount due")}</span><strong>${m(t.gross)}</strong></div></div><p style="white-space:pre-wrap;margin-top:18px">${E(r.taxNote)}</p><p style="white-space:pre-wrap">${E(r.notes)}</p>${s.iban?`<p>Bank / IBAN: ${E(s.iban)}</p>`:''}<p>Please quote invoice ${E(r.number)} with your payment.</p></div></div></div>`}
+let bulkSelection='';function openBulk(i){bulkSelection=i;go('bulk')}function bulk(){return `<div class="grid"><section class="card"><div class="sectionhead"><div><h2>${ui("Batch builder")}</h2><p>${ui("Scale a recipe for your next service.")}</p></div></div><form class="formgrid" id="bulkForm" oninput="bulkCalc()" onchange="bulkCalc()" onsubmit="event.preventDefault();bulkCalc()">${select('recipe','Recipe',[['','Select recipe'],...db.recipes.map(x=>[x.id,x.name])],bulkSelection||db.recipes[0]?.id||'','onchange="bulkSelection=this.value"')}${field('servings','Target servings',100,'number','min="1" max="100000" step="1"')}${field('waste','Extra / wastage allowance %',5,'number','min="0" max="100" step="any"')}${field('dilution','Added water % of liquid mix',0,'number','min="0" max="100" step="any"')}${field('bottle','Bottle / container capacity (ml)',750,'number','min="1" step="any"')}<div class="wide"><p class="hint">Dilution is added to the total liquid volume, including mixers in the recipe. Set 0% for sparkling drinks and drinks diluted during service. Mass, dashes and garnish are not included in liquid volume.</p></div></form></section><section class="card"><div class="sectionhead"><h2>${ui("Prep sheet")}</h2>${btn('Copy list','copyPrep()','ghost small')}</div><div id="bulkResult"></div></section></div>`}
+const liquid={ml:1,cl:10,l:1000,'fl oz':29.5735295625},mass={g:1,kg:1000,oz:28.349523125,lb:453.59237};let prepText='';function bulkCalc(){let f=$('bulkForm');if(!f)return;let v=formData(f),r=db.recipes.find(x=>x.id===v.recipe);if(!r){$('bulkResult').innerHTML=empty('Save or select a recipe to begin.');prepText='';return}if(!f.checkValidity()||num(v.servings)<=0||num(v.bottle)<=0){$('bulkResult').innerHTML=notice('Enter valid positive servings and bottle capacity.');prepText='';return}let factor=num(v.servings)/r.servings*(1+num(v.waste)/100),volume=0;let items=r.ingredients.map(x=>{let qty=x.qty*factor,unit=x.unit;if(liquid[unit]){let ml=qty*liquid[unit];volume+=ml;qty=ml>=1000?ml/1000:ml;unit=ml>=1000?'L':'ml'}else if(mass[unit]){let g=qty*mass[unit];qty=g>=1000?g/1000:g;unit=g>=1000?'kg':'g'}else if(unit==='piece')qty=Math.ceil(qty);return {name:x.name,qty:round(qty),unit}});let water=volume*num(v.dilution)/100,total=volume+water;if(water)items.push({name:'Added dilution water',qty:round(water>=1000?water/1000:water),unit:water>=1000?'L':'ml'});let bottles=Math.ceil(total/num(v.bottle));prepText=`${r.name} — ${v.servings} servings\n${items.map(x=>`${x.name}: ${x.qty} ${x.unit}`).join('\n')}\nTotal liquid: ${round(total/1000)} L\nContainers: ${bottles} × ${v.bottle} ml`;let fmt=x=>new Intl.NumberFormat(profile().language,{maximumFractionDigits:2}).format(x);$('bulkResult').innerHTML=`<div class="eyebrow">${E(r.name)} · ${v.servings} servings</div><div class="tablewrap"><table><thead><tr><th>${ui("Ingredient")}</th><th>${ui("Required quantity")}</th></tr></thead><tbody>${items.map(x=>`<tr><td>${E(x.name)}</td><td><b>${fmt(x.qty)} ${E(x.unit)}</b></td></tr>`).join('')}</tbody></table></div><div class="totalbox" style="margin-top:14px"><small>${ui("Total liquid volume")}</small><br><strong>${fmt(total/1000)} L</strong><p>${bottles} × ${E(v.bottle)} ml containers (rounded up)</p></div><p class="hint">${ui("Check bottle fill level and actual yield. Add carbonated mixers at service if appropriate.")}</p>`}
+async function copyPrep(text=prepText){
+  if(!text)return;
+  try{await navigator.clipboard.writeText(text);toast(reviewText('Prep list copied','Voorbereidingslijst gekopieerd'))}
+  catch{prompt(reviewText('Copy your prep sheet','Kopieer je voorbereidingslijst'),text)}
 }
 function rate(){return `<div class="grid"><section class="card"><div class="sectionhead"><div><h2>${ui("What should you charge?")}</h2><p>${ui("Calculate a sustainable freelance hourly rate.")}</p></div></div><form class="formgrid" id="rateForm" oninput="rateCalc()" onchange="rateCalc()" onsubmit="event.preventDefault();rateCalc()">${field('income',`Target annual personal income (${profile().currency})`,36000,'number','min="0" step="100"')}${field('costs','Annual business expenses',6000,'number','min="0" step="100"')}${field('reserve','Income tax / reserve %',30,'number','min="0" max="95" step="1"')}${field('weeks','Working weeks per year',46,'number','min="1" max="52" step="1"')}${field('hours','Working hours per week',25,'number','min="1" max="168" step="0.5"')}${field('billable','Billable percentage',70,'number','min="1" max="100" step="1"')}${field('margin','Profit / buffer % of revenue',10,'number','min="0" max="95" step="1"')}<div class="wide"><p class="hint">A planning estimate, not tax advice. Personal income is grossed up using the reserve percentage; business expenses are added, and the margin is reserved from revenue. VAT is excluded.</p></div></form></section><section class="card"><h2>${ui("Your recommended rate")}</h2><div id="rateResult" style="margin-top:15px"></div></section></div>`}
 let recommendedRate=0;function rateCalc(){let f=$('rateForm');if(!f)return;if(!f.checkValidity()){$('rateResult').innerHTML=notice('Enter valid positive working time and percentages.');return}let v=formData(f),bill=num(v.weeks)*num(v.hours)*num(v.billable)/100,required=(num(v.income)/(1-num(v.reserve)/100)+num(v.costs))/(1-num(v.margin)/100);recommendedRate=Math.ceil(required/bill*100)/100;$('rateResult').innerHTML=`<div class="totalbox"><small>${ui("Minimum target hourly rate, excluding VAT")}</small><br><strong>${money(recommendedRate)}/h</strong></div><div class="line"></div><div class="row spread"><span>${ui("Annual billable hours")}</span><b>${round(bill)}</b></div><div class="row spread"><span>${ui("Required annual revenue")}</span><b>${money(required)}</b></div><div class="row spread"><span>${ui("Current default rate")}</span><b>${money(profile().rate)}/h</b></div><div class="line"></div>${btn('Use as my default rate','saveRate()','')}`}
 async function saveRate(){let n=clone();n.profile.rate=recommendedRate;if(await commit(n,'Default rate updated'))render()}
 const briefFields=[['projectNumber','Project number'],['projectType','Project type'],['eventManager','Event manager / contact'],['venueContact','Venue contact / reporting instructions'],['endDate','Last event date'],['dressCode','Dress code'],['crewMeals','Crew meals'],['environment','Indoor / outdoor'],['meetingPoint','Meeting point'],['transport','Transport / vehicles'],['parking','Parking / reimbursement'],['barType','Bar configuration'],['runners','Runners / glass collection'],['mealAllowance','Meal / day allowance'],['invoiceReference','Invoice reference'],['paymentTerms','Payment terms'],['tipPolicy','Tip policy'],['reportDeadline','Evaluation / hours deadline'],['setup','Setup instructions'],['teardown','Teardown instructions'],['schedule','Run sheet (date, start, end, activity)'],['serviceNotes','Service instructions / special requirements']];
 const briefChoices={projectType:['Cocktail catering','Brand activation','Private party','Corporate event','Festival','Wedding','Workshop'],dressCode:['White shirt, black trousers, black shoes','All black','Provided uniform','Smart casual','Formal'],crewMeals:['Crew meal provided','Bring own meal','To be confirmed','Not applicable'],environment:['Indoor','Outdoor','Both'],meetingPoint:['Direct to venue','Via warehouse'],transport:['Own transport','Company vehicle','Public transport','By agreement'],parking:['Reimbursed','Not reimbursed','By agreement','Not applicable'],barType:['Mobile bar','Existing venue bar','Backbar','Multiple stations'],runners:['By venue','By own team','Shared responsibility','Not applicable'],mealAllowance:['Reimbursed','Not reimbursed','By agreement','Not applicable'],paymentTerms:['14 days after invoice','30 days after invoice','30 days after approval','By agreement'],tipPolicy:['Report all tips','Split among crew','No tips','By agreement'],reportDeadline:['24 hours after event','48 hours after event','By agreement']};
-function eventBriefFields(r){let b=r.brief||{};return `<details class="wide event-section"><summary><strong>${ui("Project briefing & logistics")}</strong></summary><div class="formgrid event-section-content">${briefFields.map(([key,label])=>['setup','teardown','schedule','serviceNotes'].includes(key)?area('brief_'+key,label,b[key]||''):briefChoices[key]?choiceField('brief_'+key,label,briefChoices[key],b[key]||''):['eventManager','venueContact'].includes(key)?suggestedField('brief_'+key,label,b[key]||'',[...db.clients.map(x=>x.contact),...db.events.map(x=>x.brief?.[key])]):field('brief_'+key,label,b[key]||'',key==='endDate'?'date':'text',key==='endDate'?'onchange="refreshEquipmentBooking()"':'')).join('')}${field('brief_reserve','Emergency reserve serves (approval required)',b.reserve??0,'number','min="0" max="1000000" step="1"')}</div></details>`}
+// Keep the control order unchanged so PR #13's existing positional drafts still restore.
+const briefingGroups=[
+  ['project','Project & contacts',0,5],
+  ['arrival','Crew & arrival',5,9],
+  ['logistics','Transport & bar setup',9,14],
+  ['admin','Invoicing & follow-up',14,18],
+  ['service','Run sheet & service',18,22]
+];
+function eventBriefFields(r){
+  const b=r.brief||{};
+  function renderField([key,label]){
+    if(['setup','teardown','schedule','serviceNotes'].includes(key))return area('brief_'+key,label,b[key]||'');
+    if(briefChoices[key])return choiceField('brief_'+key,label,briefChoices[key],b[key]||'');
+    if(['eventManager','venueContact'].includes(key))return suggestedField('brief_'+key,label,b[key]||'',[...db.clients.map(x=>x.contact),...db.events.map(x=>x.brief?.[key])]);
+    return field('brief_'+key,label,b[key]||'',key==='endDate'?'date':'text',key==='endDate'?'onchange="refreshEquipmentBooking()"':'');
+  }
+  const reserve=field('brief_reserve','Emergency reserve serves (approval required)',b.reserve??0,'number','min="0" max="1000000" step="1"');
+  return `<details class="wide event-section"><summary><strong>${ui("Project briefing & logistics")}</strong></summary><div class="event-section-content brief-groups">${briefingGroups.map(([key,title,from,to])=>`<details class="brief-group" data-brief-group="${key}"><summary>${E(ui(title))}</summary><div class="formgrid">${briefFields.slice(from,to).map(renderField).join('')}${key==='service'?reserve:''}</div></details>`).join('')}</div></details>`;
+}
+
 function menuRow(x={}){return `<div class="menuline formgrid" style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px">${select('menuRecipe','Recipe',[['','Choose recipe'],...db.recipes.map(r=>[r.id,r.name]),...(x.recipeId&&!db.recipes.some(r=>r.id===x.recipeId)?[[x.recipeId,x.name+' (removed)']]:[])],x.recipeId||'','required')}${field('menuPlanned','Planned serves',x.planned??0,'number','min="0" max="1000000" step="1" required')}<div class="wide row"><small>Served: ${x.served??0}</small><button type="button" class="ghost small" onclick="this.closest('.menuline').remove();eventCalc()">${ui("Remove")}</button></div></div>`}
 function eventMenuFields(r){return `<div class="wide brandpanel"><p class="hint">${ui("Set a serving target for each recipe on the menu.")}</p><div id="menuRows" oninput="eventCalc()" onchange="eventCalc()">${(r.menu||[]).map(menuRow).join('')}</div>${btn('+ Add menu recipe',"$('menuRows').insertAdjacentHTML('beforeend',menuRow())",'ghost small')}</div>`}
 function eventMenuRead(f,old){let rows=[...f.querySelectorAll('.menuline')],seen=new Set();return rows.map(row=>{let recipeId=row.querySelector('[name=menuRecipe]').value,planned=Number(row.querySelector('[name=menuPlanned]').value),prev=old.find(x=>x.recipeId===recipeId),recipe=db.recipes.find(x=>x.id===recipeId);if(!recipeId||seen.has(recipeId)||(!recipe&&!prev)||!Number.isInteger(planned)||planned<0||planned>1000000)throw Error('Select unique recipes with valid serve counts.');seen.add(recipeId);return {recipeId,name:recipe?.name||prev.name,planned,served:prev?.served||0}})}
@@ -844,13 +827,23 @@ function agendaFacts(entries) {
     `<div><dt>${E(uiLabel(label))}</dt><dd>${E(ui(value))}</dd></div>`).join('')}</dl>`;
 }
 function agendaCrew(event) {
-  const crew = event.staff||[];
-  if (!crew.length) return `<p class="agenda-muted">${ui('No team assigned.')}</p>`;
-  return `<ul class="brief-crew">${crew.map(shift=>{
-    const member = db.team.find(person=>person.id===shift.memberId);
-    const time = [shift.start,shift.end].filter(Boolean).join(' – ');
-    return `<li><div><strong>${E(shift.name)}</strong>${member?.role?`<small>${E(ui(member.role))}</small>`:''}</div><div class="brief-shift">${time?`<strong>${E(time)}</strong>`:''}<small>${E(shift.hours)} h</small></div></li>`;
-  }).join('')}</ul>`;
+  const crew=event.staff||[];
+  if(!crew.length)return `<p class="agenda-muted">${ui('No team assigned.')}</p>`;
+  const multi=Boolean(event.brief?.endDate&&event.brief.endDate!==event.date);
+  const groups=new Map();
+  for(const shift of crew){
+    const date=shift.shiftDate||(multi?'':event.date);
+    if(!groups.has(date))groups.set(date,[]);
+    groups.get(date).push(shift);
+  }
+  return [...groups].sort(([a],[b])=>(!a)-(!b)||a.localeCompare(b)).map(([date,shifts])=>
+    `<div class="brief-crew-day"><h4>${E(date?dateFmt(date):ui('Day not assigned'))}</h4>
+    <ul class="brief-crew">${[...shifts].sort((a,b)=>(!a.start)-(!b.start)||(a.start||'').localeCompare(b.start||'')).map(shift=>{
+      const member=db.team.find(person=>person.id===shift.memberId);
+      const time=[shift.start,shift.end].filter(Boolean).join(' – ');
+      const overnight=shift.start&&shift.end&&shift.end<shift.start?reviewText(' (+1 day)',' (+1 dag)'):'';
+      return `<li><div><strong>${E(shift.name)}</strong>${member?.role?`<small>${E(ui(member.role))}</small>`:''}</div><div class="brief-shift">${time?`<strong>${E(time+overnight)}</strong>`:''}<small>${E(shift.hours)} h</small></div></li>`;
+    }).join('')}</ul></div>`).join('');
 }
 function agendaEquipment(event) {
   const lines=event.equipment||[];
@@ -878,7 +871,7 @@ function agendaMenu(event) {
       ${menu.length?`<p class="brief-service-total"><strong id="agenda-served-total" aria-live="polite">${total.served}</strong> / ${total.planned} ${ui('served')}</p>`:''}
     </div>
     ${event.brief?.reserve?`<p class="agenda-muted">${event.brief.reserve} ${ui('reserve serves (approval required)')}</p>`:''}
-    ${(menu.length||featured)?`<p class="no-print">${btn('Prep list',`eventPrep('${event.id}')`,'ghost small')}</p>`:''}
+    ${(menu.length||featured)?`<p class="no-print">${btn(reviewText('Prep event menu','Eventmenu voorbereiden'),`eventPrep('${event.id}')`,'ghost small')}</p>`:''}
     <div class="brief-recipes">${rows.map(row=>{
       const recipe=db.recipes.find(item=>item.id===row.recipeId);
       const hasCount=row.planned!==undefined;
@@ -1028,6 +1021,11 @@ function refreshEquipmentBooking() {
   const status = $('equipmentBookingWindow');
   status.parentElement.dataset.state=gearDatesValid(event)?'available':'shortage';
   if (!gearDatesValid(event)) {
+    if(!event.date){
+      status.textContent=reviewText('Select an event date to check availability.','Kies een evenementdatum om de beschikbaarheid te controleren.');
+      rows.querySelectorAll('.gear-status').forEach(label=>label.textContent='');
+      return;
+    }
     status.textContent = nl?'Ophalen en retourneren moeten de evenementdagen omvatten.':'Pickup and return must cover the event dates.';
     rows.querySelectorAll('.gear-status').forEach(label=>label.textContent='');
     return;
@@ -1099,7 +1097,10 @@ function equipmentCalendarSummary(item) {
 }
 
 const reviewText=(en,nl)=>profile().language==='nl'?nl:en;
-const eventDraftId=()=>editId||'new';
+let eventCopyDraftKey='';
+let eventCopySeed=null;
+const isEventCopyDraft=key=>typeof key==='string'&&key.startsWith('event-copy:');
+const eventDraftId=()=>editId||eventCopyDraftKey||'new';
 const draftMemory=new Map();
 function draftStore(){
   const scope=mode==='server'&&account?.id?'account:'+account.id:mode==='demo'?'demo':null;
@@ -1143,13 +1144,13 @@ function draftFields(form){
   };
 }
 function activeDraftFields(form,fields){
-  return {...fields,name:form.elements.namedItem('name')?.value?.trim()||'',open:[...form.querySelectorAll('details')].map(el=>el.open)};
+  return {...fields,name:form.elements.namedItem('name')?.value?.trim()||'',open:[...form.querySelectorAll('details:not([data-brief-group])')].map(el=>el.open),briefOpen:[...form.querySelectorAll('[data-brief-group][open]')].map(el=>el.dataset.briefGroup)};
 }
 function captureActiveDraft(form=document.querySelector('#editor form')){
   if(!draftStore()||page!=='events'||!form?.isConnected||!form.reviewDraftState)return;
   const {key,initial}=form.reviewDraftState;
   const fields=draftFields(form);
-  if(JSON.stringify(fields)===initial){clearDraft(key);return}
+  if(JSON.stringify(fields)===initial&&!isEventCopyDraft(key)){clearDraft(key);return}
   const draft=activeDraftFields(form,fields);
   if(JSON.stringify(readDraft(key))!==JSON.stringify(draft)){
     scopedDrafts().set(key,draft);
@@ -1186,17 +1187,19 @@ function applyEventDraft(form,draft){
       applyDraftValues(container.lastElementChild,values);
     }
   }
-  [...form.querySelectorAll('details')].forEach((el,i)=>{if(typeof draft.open[i]==='boolean')el.open=draft.open[i]});
+  [...form.querySelectorAll('details:not([data-brief-group])')].forEach((el,i)=>{if(typeof draft.open[i]==='boolean')el.open=draft.open[i]});
+  const shown=Array.isArray(draft.briefOpen)?draft.briefOpen:[];
+  form.querySelectorAll('[data-brief-group]').forEach(el=>{el.open=shown.includes(el.dataset.briefGroup)});
 }
 function eventDraftCards(){
   if(!draftStore())return '';
-  return [...scopedDrafts()].filter(([key])=>key==='new'||db.events.some(event=>event.id===key)).map(([key,draft])=>
+  return [...scopedDrafts()].filter(([key])=>key==='new'||isEventCopyDraft(key)||db.events.some(event=>event.id===key)).map(([key,draft])=>
     '<div class="event-draft"><p><strong>'+E(reviewText('Unsaved draft','Niet-opgeslagen concept'))+
     '</strong> · '+E(draft.name||reviewText('New event','Nieuw evenement'))+
     '</p><button type="button" class="ghost small" data-review-draft="'+E(key)+'" onclick="resumeEventDraft(this.dataset.reviewDraft)">'+
     E(reviewText('Continue draft','Verder met concept'))+'</button></div>').join('');
 }
-function resumeEventDraft(key){if(key==='new')newEvent();else if(db.events.some(item=>item.id===key))edit('events',key)}
+function resumeEventDraft(key){if(key==='new')newEvent();else if(isEventCopyDraft(key)&&readDraft(key))newEvent(key);else if(db.events.some(item=>item.id===key))edit('events',key)}
 function wireBookingReview(form){
   form.addEventListener('invalid',openInvalidEventSection,true);
   if(draftStore()){
@@ -1232,15 +1235,20 @@ function refreshCrewConflicts(form,showSaveFeedback=false){
   const rows=[...form.querySelectorAll('.staffrow')];
   const draft=gearEventDraft(form);
   draft.name=form.elements.namedItem('name')?.value||'';
-  const values=rows.map(row=>Object.fromEntries(['memberId','start','end'].map(key=>[key,row.querySelector('[name="'+key+'"]').value])));
+  const values=rows.map(row=>Object.fromEntries(['memberId','start','end','shiftDate'].map(key=>[key,row.querySelector('[name="'+key+'"]').value])));
   const results=bookingReview.conflicts(draft,values,db.events);
+  const invalidDate=values.findIndex(shift=>!bookingReview.validShiftDate(draft,shift.shiftDate));
   const findHard=results.findIndex(hits=>hits.some(hit=>hit.exact));
   for(let i=0;i<rows.length;i++){
     const row=rows[i],hits=results[i],box=row.querySelector('.crew-warning'),picker=row.querySelector('[name=memberId]');
     box.id='crew-conflict-'+i;
     picker.setAttribute('aria-describedby',box.id);
-    box.dataset.kind=hits.some(hit=>hit.exact)?'confirmed':hits.length?'possible':'';
-    const message=hits.map(hit=>{
+    const dateInput=row.querySelector('[name=shiftDate]');
+    dateInput.setAttribute('aria-describedby',box.id);
+    const badDate=!bookingReview.validShiftDate(draft,values[i].shiftDate);
+    if(badDate)dateInput.setAttribute('aria-invalid','true');else dateInput.removeAttribute('aria-invalid');
+    box.dataset.kind=badDate||hits.some(hit=>hit.exact)?'confirmed':hits.length?'possible':'';
+    const message=badDate?reviewText('Choose a shift date within the event dates.','Kies een dienstdatum binnen de evenementdata.'):hits.map(hit=>{
       const eventLabel=hit.sameEvent?reviewText('another shift on this event','een andere dienst op dit evenement'):hit.eventName||reviewText('another event','een ander evenement');
       const dates=hit.date?(dateFmt(hit.date)+(hit.endDate&&hit.endDate!==hit.date?' – '+dateFmt(hit.endDate):'')):'';
       const time=hit.start&&hit.end?(hit.otherExact?'':'~')+hit.start+'–'+hit.end+(hit.end<hit.start?' (+1)':''):'';
@@ -1249,32 +1257,74 @@ function refreshCrewConflicts(form,showSaveFeedback=false){
     if(box.textContent!==message)box.textContent=message;
   }
   const feedback=form.querySelector('#crewSaveFeedback');
-  if(findHard<0&&feedback.textContent)feedback.textContent='';
-  if(showSaveFeedback&&findHard>=0){
+  if(findHard<0&&invalidDate<0&&feedback.textContent)feedback.textContent='';
+  if(showSaveFeedback&&invalidDate>=0){
+    feedback.textContent=reviewText('Correct the crew shift date before saving.','Pas de dienstdatum aan voordat je opslaat.');
+    const input=rows[invalidDate].querySelector('[name=shiftDate]');
+    input.closest('.event-section').open=true;
+    input.focus({preventScroll:true});
+    input.scrollIntoView({block:'center'});
+  }else if(showSaveFeedback&&findHard>=0){
     feedback.textContent=reviewText('Resolve the overlapping crew shift before saving.','Los de overlappende crewdienst op voordat je opslaat.');
     const picker=rows[findHard].querySelector('[name=memberId]');
     picker.closest('.event-section').open=true;
     picker.focus({preventScroll:true});
     picker.scrollIntoView({block:'center'});
   }
-  return findHard>=0;
+  return findHard>=0||invalidDate>=0;
 }
 function blockCrewConflict(form){
   const before=find('events');
   const next={...gearEventDraft(form),staff:readStaff(form)};
-  return (!before.id||bookingReview.crewPlanKey(before)!==bookingReview.crewPlanKey(next))&&refreshCrewConflicts(form,true);
+  const invalid=next.staff.some(shift=>!bookingReview.validShiftDate(next,shift.shiftDate));
+  return (invalid||!before.id||bookingReview.crewPlanKey(before)!==bookingReview.crewPlanKey(next))&&refreshCrewConflicts(form,true);
 }
 
 let eventFormOpen = false;
-function newEvent() {
+function newEvent(copyKey='',seed=null) {
   captureActiveDraft();
   page='events';
   editId=null;
   search='';
   eventFormOpen=true;
-  render();
+  eventCopyDraftKey=copyKey;
+  eventCopySeed=seed;
+  try {render()} finally {eventCopySeed=null}
+  if(seed)captureActiveDraft();
   $('editor')?.scrollIntoView({block:'start'});
   $('editor')?.querySelector('[name=name]')?.focus({preventScroll:true});
+}
+// Build a new plan from approved reusable fields, not from saved transaction data.
+function eventCopyTemplate(source, available, suffix) {
+  const cleanBriefKeys=['projectType','eventManager','venueContact','dressCode','crewMeals',
+    'environment','meetingPoint','transport','parking','barType','runners','mealAllowance',
+    'paymentTerms','tipPolicy','reportDeadline','setup','teardown','serviceNotes','reserve'];
+  const brief={};
+  for(const key of cleanBriefKeys){
+    if(source.brief?.[key]!==undefined)brief[key]=source.brief[key];
+  }
+  const lookup=(records)=>new Set((records||[]).map(row=>row.id));
+  const recipes=lookup(available.recipes),inventory=lookup(available.equipment),clients=lookup(available.clients);
+  const title=String(source.name||'').trim();
+  return {
+    name:title.slice(0,300-suffix.length)+suffix,
+    date:'',location:source.location||'',client:clients.has(source.client)?source.client:'',
+    guests:source.guests??100,notes:source.notes||'',drinks:source.drinks??2,
+    recipe:recipes.has(source.recipe)?source.recipe:'',hours:source.hours??5,revenue:0,otherCosts:0,
+    brief,equipmentFrom:'',equipmentUntil:'',staff:[],
+    menu:(source.menu||[]).filter(row=>recipes.has(row.recipeId)).map(row=>({
+      recipeId:row.recipeId,name:row.name,planned:row.planned,served:0
+    })),
+    equipment:(source.equipment||[]).filter(row=>inventory.has(row.equipmentId)).map(row=>({
+      equipmentId:row.equipmentId,name:row.name,location:row.location,quantity:row.quantity
+    }))
+  };
+}
+function duplicateEventAsDraft(sourceId){
+  if(!canWrite()||!draftStore())return;
+  const source=db.events.find(event=>event.id===sourceId);
+  if(!source)return;
+  newEvent('event-copy:'+id(),eventCopyTemplate(source,db,reviewText(' (copy)',' (kopie)')));
 }
 function eventCalendarCards(records) {
   if (!records.length) return empty('No matching records yet.');
@@ -1288,10 +1338,11 @@ function eventCalendarCards(records) {
     </button>
     ${gearBookingBadge(event)}
     <div class="calendar-actions">
+      ${canWrite()?`<button type="button" class="ghost small" data-event-copy="${E(event.id)}" onclick="duplicateEventAsDraft(this.dataset.eventCopy)">${E(reviewText('Duplicate as draft','Dupliceren als concept'))}</button>`:''}
       ${btn('Agenda',`viewEventBrief('${event.id}')`,'small calendar-agenda')}
-      ${event.client?btn('Create invoice',`eventInvoice('${event.id}')`,'ghost small'):''}
-      ${(event.menu?.length||event.recipe)?btn('Prep list',`eventPrep('${event.id}')`,'ghost small'):''}
+      ${(event.menu?.length||event.recipe)?btn(reviewText('Prep event menu','Eventmenu voorbereiden'),`eventPrep('${event.id}')`,'ghost small'):''}
     </div>
+    ${eventInvoicePanel(event)}
   </article>`).join('');
 }
 function openInvalidEventSection(event) {
@@ -1309,7 +1360,7 @@ function eventSection(label, body, count = null, expanded = false) {
 }
 function eventEditor(event) {
   const basics = field('name','Event name',event.name,'text','required')+
-    field('date','Event date',event.date||today(),'date','required onchange="refreshEquipmentBooking()"')+
+    field('date','Event date',event.date||(isEventCopyDraft(eventCopyDraftKey)?'':today()),'date','required onchange="refreshEquipmentBooking()"')+
     suggestedField('location','Venue / address',event.location,db.events.map(x=>x.location))+
     select('client','Client',[['','No client'],...db.clients.map(x=>[x.id,x.name])],event.client||'')+
     field('guests','Guest count',event.guests??100,'number','min="1" step="1" required oninput="eventCalc()"')+
@@ -1318,7 +1369,7 @@ function eventEditor(event) {
     <p id="crewSaveFeedback" class="booking-feedback" role="status" tabindex="-1"></p>
     <div id="staffRows" class="stack">${(event.staff||[]).map(staffRow).join('')}</div>
     <p>${btn('+ Assign team member',"$('staffRows').insertAdjacentHTML('beforeend',staffRow());eventCalc()",'ghost small')}</p>
-    <p class="hint">${ui('Set shift times or enter hours manually. Earlier end time means next day.')}</p>
+    <p class="hint">${E(reviewText('For a multi-day event, pick the start date of each shift. For a one-day event, leave the date blank to use the event day. An earlier end time means the next day.','Kies bij een meerdaags evenement de startdatum per dienst. Laat de dienstdatum bij een eendaags evenement leeg om de evenementdag te gebruiken. Een vroegere eindtijd valt op de volgende dag.'))}</p>
   </div>`;
   const drinks = field('drinks','Cocktails per guest',event.drinks??2,'number','min="0" step="0.1" required oninput="eventCalc()"')+
     select('recipe','Featured cocktail',[['','None'],...db.recipes.map(x=>[x.id,x.name])],event.recipe||'')+
@@ -1327,7 +1378,11 @@ function eventEditor(event) {
     field('revenue','Expected net revenue',event.revenue??0,'number','min="0" step="any" oninput="eventCalc()"')+
     field('otherCosts','Ingredients, transport & other costs',event.otherCosts??0,'number','min="0" step="any" oninput="eventCalc()"')+
     '<div class="wide totalbox" id="eventEstimate"></div>';
-  return editor('events',eventSection('Booking details',basics,null,true)+
+  const copyHint=isEventCopyDraft(eventCopyDraftKey)?'<p class="wide hint">'+E(reviewText(
+    'Set a new date and review the plan. Crew, run sheet, financial estimates and billing references were not copied.',
+    'Kies een nieuwe datum en controleer de planning. Crew, draaiboek, financiële schattingen en factuurreferenties zijn niet gekopieerd.'
+  ))+'</p>':'';
+  return editor('events',copyHint+eventSection('Booking details',basics,null,true)+
     eventBriefFields(event)+
     eventSection('Mobile bars & equipment',equipmentBookingFields(event),(event.equipment||[]).length,Boolean(eventGearShortages(event).length))+
     eventSection('Cocktail menu',drinks,(event.menu||[]).length)+
@@ -1343,7 +1398,7 @@ function events() {
       ${eventDraftCards()}
       <div id="recordlist" class="records">${eventCalendarCards(matched('events'))}</div>
     </section>
-    ${active?eventEditor(find('events')):''}
+    ${active?eventEditor(eventCopySeed||find('events')):''}
   </div>`;
 }
 function eventFinancials(revenue,other,staff,guests,planned) {
@@ -1358,9 +1413,9 @@ function eventCalc() {
   const values=formData(form);
   const guests=num(values.guests);
   const menu=[...form.querySelectorAll('.menuline')]
-    .filter(row=>row.querySelector('[name=menuRecipe]').value);
-  const planned=menu.length?menu.reduce((sum,row)=>sum+num(row.querySelector('[name=menuPlanned]').value),0):
-    menuPrep.estimatedServes(guests,num(values.drinks));
+    .filter(row=>row.querySelector('[name=menuRecipe]').value)
+    .map(row=>({planned:num(row.querySelector('[name=menuPlanned]').value)}));
+  const planned=eventPreparation.plannedServes({guests,drinks:num(values.drinks),menu});
   const result=eventFinancials(num(values.revenue),num(values.otherCosts),readStaff(form),guests,planned);
   const details=[
     ['Net revenue',money(num(values.revenue))],['Staff costs',money(result.labor)],
@@ -1382,11 +1437,112 @@ function saveEvent(f){let r=formData(f),old=find('events');try{r.menu=eventMenuR
     const picker=[...f.querySelectorAll('#equipmentBooking [name=gearId]')].find(input=>input.value===conflict.line.equipmentId);
     return reportGearProblem(f,conflict.line.name+' · '+reviewText('available: ','beschikbaar: ')+conflict.free,picker);
   }
-  if(r.brief.endDate&&r.brief.endDate<r.date)return toast('Last event date cannot precede event date.',true);r.guests=num(r.guests);r.drinks=num(r.drinks);r.hours=num(r.hours);r.staff=readStaff(f);if(blockCrewConflict(f))return;r.revenue=num(r.revenue);r.otherCosts=num(r.otherCosts);for(let k of ['memberId','start','end','breakMinutes','rate'])delete r[k];r.hours=num(f.querySelector('[name=hours]').value);upsert('events',r)}function eventInvoice(i){let r=db.events.find(x=>x.id===i);if(!r)return;invoicePrefill=r;go('invoices')}function eventPrep(eventId){
-  if (!db.events.some(item=>item.id===eventId)) return;
-  $('eventAgenda')?.close();
-  go('bulk',eventId);
-  $('event-prep-title')?.focus({preventScroll:true});
+  if(r.brief.endDate&&r.brief.endDate<r.date)return toast('Last event date cannot precede event date.',true);r.guests=num(r.guests);r.drinks=num(r.drinks);r.hours=num(r.hours);r.staff=readStaff(f);if(blockCrewConflict(f))return;r.revenue=num(r.revenue);r.otherCosts=num(r.otherCosts);for(let k of ['memberId','start','end','breakMinutes','rate','shiftDate'])delete r[k];r.hours=num(f.querySelector('[name=hours]').value);upsert('events',r)}function eventInvoice(i,kind='standard'){
+  const event=db.events.find(x=>x.id===i);
+  if(!event||!eventInvoices.kinds.includes(kind)||!db.clients.some(x=>x.id===event.client))return;
+  invoicePrefill={...event,kind};
+  go('invoices');
+  $('invoiceForm')?.querySelector('[name=reference]')?.focus({preventScroll:true});
+}function eventPrepDetails(event,prep){
+  const words=reviewText;
+  const number=new Intl.NumberFormat(profile().language||'en',{maximumFractionDigits:3});
+  const format=value=>value>0&&value<.001?'< '+number.format(.001):number.format(value);
+  const items=prep.items.map(row=>{
+    const large=row.required>=1000&&(row.unit==='ml'||row.unit==='g');
+    const unit=large?(row.unit==='ml'?'L':'kg'):row.unit;
+    const amount=value=>format(large?value/1000:value)+' '+unit;
+    const need=words('Need','Nodig')+' '+amount(row.required);
+    const notes=[];
+    if(row.status==='checked'){
+      notes.push({text:words('In stock','Op voorraad')+' '+amount(row.available)});
+      if(row.shortage)notes.push({text:words('Short by','Tekort')+' '+amount(row.shortage),highlight:true});
+    }else if(row.status==='preparation'&&row.batches){
+      notes.push({text:format(row.batches)+' × '+words('standard batch','standaardbatch')});
+    }else{
+      const status={
+        unlinked:words('Link the ingredient to check its stock.','Koppel het ingrediënt om de voorraad te vergelijken.'),
+        missingLink:words('Linked item unavailable','Gekoppeld item ontbreekt'),
+        preparation:words('Set the production yield in the recipe book.','Stel de opbrengst in bij het recept.'),
+        prepUnitMismatch:words('Check the preparation yield unit.','Controleer de eenheid van de bereidingsopbrengst.'),
+        unitMismatch:words('Check the stock unit.','Controleer de voorraadeenheid.')
+      };
+      notes.push({text:status[row.status]});
+    }
+    if(row.expiry)notes.push({text:words('Check expiry before service','Controleer de houdbaarheid vóór service')+' · '+dateFmt(row.expiry),highlight:true});
+    return {...row,need,notes};
+  });
+  const issueLabels={
+    missingRecipe:words('Recipe missing','Recept ontbreekt'),
+    invalidRecipe:words('Recipe has no usable yield or ingredients','Recept heeft geen bruikbare opbrengst of ingrediënten'),
+    invalidIngredient:words('Ingredient could not be calculated','Ingrediënt kon niet worden berekend')
+  };
+  const issues=prep.issues.map(issue=>[
+    issueLabels[issue.kind],issue.name,issue.ingredient,
+    issue.serves?number.format(issue.serves)+' '+words('servings','porties'):''
+  ].filter(Boolean).join(' · '));
+  const planned=words('Planned servings','Geplande porties');
+  const ingredients=words('Ingredients & stock','Ingrediënten en voorraad');
+  const reserve=prep.reserve?number.format(prep.reserve)+' '+words('reserve servings for separate approval','reserveporties voor apart akkoord'):'';
+  const estimate=prep.isLegacy?words('Estimate from guest count and drinks per guest.','Schatting op basis van gasten en drankjes per gast.'):'';
+  const heading=`${planned} · ${number.format(prep.planned.reduce((sum,row)=>sum+row.serves,0))}`;
+  return {
+    html:`
+      ${estimate?`<p class="hint">${E(estimate)}</p>`:''}
+      <h4>${E(heading)}</h4>
+      ${prep.planned.length?`<ul class="prep-list">${prep.planned.map(row=>`<li class="prep-row"><strong>${E(row.name)}</strong><span>${E(number.format(row.serves))}</span></li>`).join('')}</ul>`:`<p>${E(words('No recipes planned yet.','Er zijn nog geen recepten gepland.'))}</p>`}
+      ${reserve?`<p class="muted">${E(reserve)}</p>`:''}
+      <h4>${E(ingredients)}</h4>
+      ${items.length?`<ul class="prep-list">${items.map(row=>`<li class="prep-row">
+        <strong>${E(row.name)}</strong><span>${E(row.need)}</span>
+        ${row.notes.length?`<small>${row.notes.map(note=>`<span class="${note.highlight?'prep-short':''}">${E(note.text)}</span>`).join(' · ')}</small>`:''}
+      </li>`).join('')}</ul>`:`<p>${E(words('No ingredients to prepare yet.','Er zijn nog geen ingrediënten om voor te bereiden.'))}</p>`}
+      ${issues.length?`<div class="prep-issues"><strong>${E(words('Check before using this list','Controleer vóór gebruik'))}</strong><ul>${issues.map(issue=>`<li>${E(issue)}</li>`).join('')}</ul></div>`:''}`,
+    copy:items.length?[
+      `${event.name} · ${dateFmt(event.date)}`,heading,estimate,
+      ...prep.planned.map(row=>`${row.name} · ${number.format(row.serves)}`),reserve,
+      prep.allowance?`${words('Extra allowance','Extra marge')} · ${number.format(prep.allowance)}%`:'',
+      ingredients,
+      ...items.map(row=>[row.name,row.need,...row.notes.map(note=>note.text)].join(' · ')),
+      ...issues
+    ].filter(Boolean).join('\n'):''
+  };
+}
+function eventPrep(eventId){
+  const event=db.events.find(record=>record.id===eventId);
+  if(!event||$('eventPrepDialog')?.open)return;
+  const words=(en,nl)=>E(reviewText(en,nl));
+  const opener=document.activeElement;
+  let details=eventPrepDetails(event,eventPreparation.createPrep(event,db));
+  const markup=`<dialog class="agenda-dialog event-prep-dialog" id="eventPrepDialog" aria-labelledby="event-prep-title">
+    <header class="brief-toolbar prep-head"><h2 id="event-prep-title">${words('Event prep list','Voorbereidingslijst')}</h2>
+      <button class="ghost small prep-close no-print" type="button" aria-label="${words('Close prep list','Voorbereidingslijst sluiten')}" onclick="$('eventPrepDialog').close()" autofocus>×</button></header>
+    <div class="prep-body">
+      <h3>${E(event.name)}</h3>
+      <p class="muted">${words('Uses planned servings and recorded stock counts.','Op basis van geplande porties en geregistreerde voorraad.')}</p>
+      <div class="prep-controls no-print">
+        <label>${words('Extra allowance (%)','Extra marge (%)')}<input id="prep-allowance" type="number" min="0" max="100" step="any" value="0"></label>
+        <button id="copy-event-prep" type="button" class="ghost small" ${details.copy?'':'disabled'}>${words('Copy prep list','Kopieer voorbereidingslijst')}</button>
+      </div>
+      <div id="event-prep-results">${details.html}</div>
+    </div></dialog>`;
+  if($('eventAgenda')?.open)$('overlay').insertAdjacentHTML('beforeend',markup);
+  else $('overlay').innerHTML=markup;
+  const dialog=$('eventPrepDialog');
+  dialog.addEventListener('input',({target})=>{
+    if(target.id!=='prep-allowance')return;
+    if(target.validity.valid){
+      details=eventPrepDetails(event,eventPreparation.createPrep(event,db,num(target.value)));
+    }else{
+      details={html:notice(reviewText('Enter an extra allowance between 0 and 100%.','Vul een extra marge in tussen 0 en 100%.')),copy:''};
+    }
+    $('event-prep-results').innerHTML=details.html;
+    $('copy-event-prep').disabled=!details.copy;
+  });
+  dialog.addEventListener('click',({target})=>{
+    if(target.id==='copy-event-prep')copyPrep(details.copy);
+  });
+  dialog.addEventListener('close',()=>{dialog.remove();if(opener?.isConnected)opener.focus();});
+  dialog.showModal();
 }
 function settings(){let p=profile();return `<div class="grid"><section class="card"><div class="sectionhead"><div><h2>${ui("Business profile")}</h2><p>${ui("Used in invoices, rates and calculations.")}</p></div></div><form class="formgrid" id="settingsForm" onsubmit="event.preventDefault();saveSettings(this)">${`<div class="wide brandpanel"><h3>${ui("Business branding")}</h3>${logoMarkup(p.logo)}<label>${ui("Upload your logo (PNG, JPEG or WebP)")}<input type="file" accept="image/png,image/jpeg,image/webp" onchange="uploadLogo(this)" ${canWrite()?'':'disabled'}></label>${p.logo?btn('Remove logo','clearLogo()','ghost small'):''}<p class="hint">${ui("Your logo is saved immediately and included on newly issued invoices. Save other profile edits separately.")}</p></div>`+field('name','Business name',p.name,'text','required')}${field('email','Business email',p.email,'email')}${area('address','Registered billing address',p.address)}${field('registration','Business registration / KVK',p.registration)}${field('vatId','VAT / tax ID',p.vatId)}${field('iban','Bank details / IBAN',p.iban)}${field('rate','Default hourly rate',p.rate,'number','min="0" step="0.01" required')}${field('terms','Payment terms (days)',p.terms,'number','min="0" max="365" step="1" required')}${select('language','Preferred language',langOptions(),p.language)}${select('country','Business registration country',countryOptions(),p.country,'onchange="countryChanged(this.form)"')}${field('currency','Currency (ISO code)',p.currency,'text','required pattern="[A-Z]{3}" maxlength="3"')}${select('taxMode','Default tax treatment',[['standard','Standard / custom rate'],['exempt','Exempt / zero tax'],['reverse','Reverse charge']],p.taxMode,'onchange="this.form.tax.disabled=this.value!==\'standard\'"')}${field('tax','Default tax %',p.tax,'number',`min="0" max="100" step="0.01" ${p.taxMode==='standard'?'':'disabled'}`)}<div class="wide notice">${ui("Country sets the suggested currency and standard VAT where verified (selected EU countries and UK). The actual rate depends on your business, service and client. Other countries require a manual tax rate. English and Dutch interface labels are supported; other languages currently change navigation and formatting only.")}</div><div class="wide"><button ${canWrite()?'':'disabled'}>${ui("Save business profile")}</button></div></form></section><div class="stack"><section class="card"><div class="sectionhead"><h2>${ui("Subscription")}</h2><span class="pill ${active()?'':'warn'}">${ui(mode==='demo'?'Local demo':active()?'Test active':daysLeft()?'Trial':'Expired')}</span></div><p>${mode==='demo'?ui('Sample workspace · no record limits'):profile().language==='nl'?`14 dagen proefperiode · ${daysLeft()} dagen over`:`14-day trial · ${daysLeft()} days remaining`}</p><p class="hint">${ui("No real charges. Test activation unlocks all current tools; plan-specific feature entitlements and team accounts are not implemented.")}</p><div class="line"></div><form class="stack" onsubmit="event.preventDefault();activatePlan(this)">${planChoices(account.plan)}<button>${ui("Activate selected test plan")}</button></form><div class="line"></div><h3>${ui("Trial usage")}</h3>${Object.entries(LIMITS).map(([k,v])=>`<div class="row spread"><small>${E(k)}</small><b>${db[k].length} / ${Number.isFinite(limit(k))?v:ui('Unlimited')}</b></div>`).join('')}</section><section class="card"><h2>${ui("Your data")}</h2><p class="muted">${ui("Export a portable backup of your workspace.")}</p><div class="row" style="margin-top:12px">${btn('Export JSON','exportData()','ghost')}${mode==='demo'?btn('Reset demo','resetDemo()','danger'):''}</div><div class="line"></div><p class="hint">${mode==='demo'?'Data remains in this browser. Clearing site data removes it. No sync.':'Data is stored on the server and associated with your test account. Keep backups. Production security review still required.'}</p><p class="hint">Tax references: <a href="https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm" target="_blank" rel="noopener">EU VAT rates</a> · <a href="https://www.gov.uk/vat-rates" target="_blank" rel="noopener">UK VAT rates</a> · <a href="https://business.gov.nl/regulations/invoice-requirements/" target="_blank" rel="noopener">Dutch invoice requirements</a>.</p><div class="line"></div>${btn(mode==='demo'?'Exit demo':'Sign out','signOut()','ghost')}</section></div></div>`}
 function countryChanged(f){let c=COUNTRIES[f.country.value];f.currency.value=c[1];f.tax.value=c[2]??'';f.taxMode.value='standard';f.tax.disabled=false}async function saveSettings(f){let v=formData(f),n=clone();if(v.currency!==profile().currency&&db.invoices.length&&!confirm('Existing invoices retain their own currency. Dashboard totals only include the new workspace currency. Continue?'))return;v.rate=num(v.rate);v.terms=num(v.terms);v.tax=v.taxMode!=='standard'?0:v.tax===''?'':num(v.tax);n.profile={...n.profile,...v};if(await commit(n,'Business profile saved'))render()}
@@ -1400,18 +1556,43 @@ function bottleAmounts(r){return Array.isArray(r.bottleAmounts)&&r.bottleAmounts
 function sumBottles(a){return Math.round(a.reduce((n,v)=>n+v,0)*1e9)/1e9}
 function combinePair(amounts,capacity){if(!Array.isArray(amounts)||amounts.length<2)return null;let sorted=amounts.map((v,i)=>({v,i})).sort((a,b)=>a.v-b.v);let first=sorted[0],second=sorted[1];return sumBottles([first.v,second.v])<=capacity?{first:first.i,second:second.i,total:sumBottles([first.v,second.v])}:null}
 const bottleShapes={tall:'M27 12H45V37Q45 43 53 48Q59 52 59 62V132Q59 138 53 138H19Q13 138 13 132V62Q13 52 19 48Q27 43 27 37Z',square:'M26 12H46V34L61 46V132Q61 138 55 138H17Q11 138 11 132V46L26 34Z',round:'M27 12H45V35Q45 42 57 53Q66 65 66 91V123Q66 138 51 138H21Q6 138 6 123V91Q6 65 15 53Q27 42 27 35Z',wine:'M29 12H43V46Q43 58 51 68Q57 78 57 88V133Q57 138 52 138H20Q15 138 15 133V88Q15 78 21 68Q29 58 29 46Z',bitters:'M27 12H45V43Q45 51 54 57Q59 62 59 73V132Q59 138 53 138H19Q13 138 13 132V73Q13 62 18 57Q27 51 27 43Z'};
-function stockShape(r){return Object.hasOwn(bottleShapes,r.bottleShape)?r.bottleShape:r.category==='Wine'?'wine':r.category==='Bitters'?'bitters':'tall'}
+const brandedBottles={
+  absolut:{path:'M29 13H43V34C43 44 51 49 58 54Q64 59 64 68V127Q64 137 54 138H18Q8 137 8 127V68Q8 59 14 54C21 49 29 44 29 34Z',top:20,bottom:132,glass:'#e8f4f8',liquid:'#a9d8e9',stroke:'#607b8b',cap:'<rect x="27" y="6" width="18" height="12" rx="2" fill="#adb9c3"/>',label:'<text x="36" y="83" text-anchor="middle" fill="#174c95" font-size="9" font-family="system-ui,sans-serif" font-weight="800">ABSOLUT</text><text x="36" y="93" text-anchor="middle" fill="#174c95" font-size="6.5" font-family="system-ui,sans-serif" font-weight="700">VODKA</text>'},
+  kahlua:{path:'M29 16H43V43Q44 51 54 55Q59 58 59 65V121Q59 134 50 137H22Q13 134 13 121V65Q13 58 18 55Q28 51 29 43Z',top:24,bottom:132,glass:'#b8927b',liquid:'#3f2019',stroke:'#44241b',cap:'<rect x="27" y="7" width="18" height="14" rx="2" fill="#8f4724"/><path d="M28 17h16" stroke="#e0b362"/>',label:'<path d="M16 82q20-9 40 0v30q-20 8-40 0Z" fill="#f3cf75" stroke="#884726" stroke-width="1"/><text x="36" y="96" text-anchor="middle" fill="#822b21" font-size="10" font-family="system-ui,sans-serif" font-weight="800">KAHLÚA</text><text x="36" y="105" text-anchor="middle" fill="#623627" font-size="5" font-family="system-ui,sans-serif">COFFEE LIQUEUR</text>'},
+  angostura:{path:'M28 39H44V60Q45 66 50 70Q54 73 54 81V123Q54 131 48 132H24Q18 131 18 123V81Q18 73 22 70Q27 66 28 60Z',top:45,bottom:127,glass:'#b48860',liquid:'#692819',stroke:'#503024',cap:'<rect x="27" y="30" width="18" height="14" rx="2" fill="#ebbb37"/><path d="M30 33v7m4-7v7m4-7v7m4-7v7" stroke="#a97820" stroke-width=".7"/>',label:'<path d="M13 80l45-2v38l-45 3Z" fill="#f7eedc" stroke="#a28d6b" stroke-width=".6"/><text x="36" y="91" text-anchor="middle" fill="#362b24" font-size="6" font-family="system-ui,sans-serif" font-weight="800">ANGOSTURA</text><path d="M20 97h32m-32 4h27m-26 4h31m-29 4h25" stroke="#876f57" stroke-width=".65"/>'}
+};
+function stockShape(r){
+  if(Object.hasOwn(bottleShapes,r.bottleShape)||Object.hasOwn(brandedBottles,r.bottleShape))return r.bottleShape;
+  const name=String(r.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+(?:\d+(?:[.,]\d+)?\s*(?:ml|cl|l))$/,'');
+  if(['absolut','absolut original','absolut vodka','absolut vodka original','absolut original vodka'].includes(name))return 'absolut';
+  if(['kahlua','kahlua original','kahlua coffee liqueur','kahlua original coffee liqueur'].includes(name))return 'kahlua';
+  if(['angostura','angostura bitters','angostura aromatic bitters'].includes(name))return 'angostura';
+  return r.category==='Wine'?'wine':r.category==='Bitters'?'bitters':'tall';
+}
 function levelFromFraction(f,capacity,unit){let step=unit==='l'||unit==='kg'?1000:1;return Math.min(capacity,Math.max(0,Math.round(Math.max(0,Math.min(1,f))*capacity*step)/step))}
 function changeBottleAmounts(r,values){if(!Array.isArray(values)||values.length!==r.open||!values.every(v=>Number.isFinite(v)&&v>=0&&v<=r.unitSize))return false;r.bottleAmounts=values.slice();r.remaining=sumBottles(values);return true}
-function bottleSvg(r,v,i,editable){let pct=Math.max(0,Math.min(1,v/r.unitSize)),y=138-126*pct,key='bclip-'+r.id+'-'+i,path=bottleShapes[stockShape(r)];return `<svg viewBox="0 0 72 144" class="${editable?'adjustable':''}" aria-hidden="true" ${editable?'onpointerdown="dragBottle(event,this)" onpointermove="moveBottle(event,this)" onpointerup="endBottleDrag(event,this)" onpointercancel="endBottleDrag(event,this)"':''}><defs><clipPath id="${key}"><path d="${path}"/></clipPath></defs><path d="${path}" fill="#f3f5ef"/><rect class="bottle-liquid" x="0" y="${y}" width="72" height="${126*pct}" fill="#c59b50" fill-opacity=".72" clip-path="url(#${key})"/><line class="bottle-level-line" x1="0" y1="${y}" x2="72" y2="${y}" clip-path="url(#${key})"/><path d="${path}" fill="none" stroke="#204d3d" stroke-width="1.6"/><path d="M25 5H47V13H25Z" fill="#204d3d" rx="2"/><path d="M20 93H52V113H20Z" fill="#fff" fill-opacity=".45" clip-path="url(#${key})"/></svg>`}
+function bottleSvg(r,v,i,editable){
+  const shape=stockShape(r),brand=brandedBottles[shape];
+  const pct=Math.max(0,Math.min(1,v/r.unitSize));
+  const top=brand?.top??12,bottom=brand?.bottom??138,span=bottom-top,y=bottom-span*pct;
+  const key='bclip-'+r.id+'-'+i,path=brand?.path||bottleShapes[shape];
+  return `<svg viewBox="0 0 72 144" data-bottle-model="${shape}" data-fill-top="${top}" data-fill-bottom="${bottom}" class="${editable?'adjustable':''}" aria-hidden="true" ${editable?'onpointerdown="dragBottle(event,this)" onpointermove="moveBottle(event,this)" onpointerup="endBottleDrag(event,this)" onpointercancel="endBottleDrag(event,this)"':''}><defs><clipPath id="${E(key)}"><path d="${path}"/></clipPath></defs><path d="${path}" fill="${brand?.glass||'#f3f5ef'}"/><rect class="bottle-liquid" x="0" y="${y}" width="72" height="${span*pct}" fill="${brand?.liquid||'#c59b50'}" fill-opacity="${brand?'.87':'.72'}" clip-path="url(#${E(key)})"/><path d="${path}" fill="none" stroke="${brand?.stroke||'#204d3d'}" stroke-width="1.6"/>${brand?.cap||'<rect x="25" y="5" width="22" height="8" rx="2" fill="#204d3d"/>'}${brand?.label||'<path d="M20 93H52V113H20Z" fill="#fff" fill-opacity=".45"/>'}<line class="bottle-level-line" x1="0" y1="${y}" x2="72" y2="${y}" clip-path="url(#${E(key)})" visibility="${pct>0&&pct<1?'visible':'hidden'}"/></svg>`;
+}
 function bottleVisual(r){if(!(r.unitSize>0)||!r.open)return '';let amounts=bottleAmounts(r),noun=bottleKind(r)?'bottle':'pack';if(!amounts)return `<p class="notice">Individual levels not recorded. ${E(r.remaining)} ${E(r.unit)} total across ${r.open} open ${noun}s. Edit to enter each level.</p>`;let pair=combinePair(amounts,r.unitSize),editable=canWrite()&&!editId&&bottleKind(r);return `<form class="bottle-quick" data-capacity="${r.unitSize}" data-unit="${E(r.unit)}" onsubmit="event.preventDefault();saveBottleLevels(this,'${r.id}')"><div class="bottle-grid">${amounts.map((v,i)=>`<div class="bottle-tile"><small>${ui(noun)} ${i+1}</small>${bottleSvg(r,v,i,editable)}<strong class="bottle-percent">${Math.round(v/r.unitSize*100)}% ${profile().language==='nl'?'vol':'full'}</strong>${editable?`<input type="range" min="0" max="${r.unitSize}" step="any" value="${v}" aria-label="Adjust bottle ${i+1} level" oninput="slideBottle(this)"><label>${ui('Remaining')} (${E(r.unit)})<input name="quickLevel" type="number" min="0" max="${r.unitSize}" step="any" required value="${v}" oninput="typeBottle(this)"></label>`:`<strong>${E(v)} ${E(r.unit)}</strong>`}</div>`).join('')}</div>${editable?`<p class="hint">${ui("Drag the liquid level on a bottle, use the slider, or enter an exact amount. Illustrations estimate volume, not calibrated height.")}</p><p class="bottle-status" aria-live="polite">${ui('Opened volume: ')}${E(r.remaining)} ${E(r.unit)}</p><button class="secondary small" disabled>${ui("Save bottle levels")}</button>`:''}</form>${pair&&canWrite()&&bottleKind(r)?btn(ui('Combine bottles')+' · '+amounts[pair.first]+' + '+amounts[pair.second]+' '+r.unit,`combineBottles('${r.id}')`,'secondary small'):''}`}
-function refreshBottleTile(tile,v){let capacity=Number(tile.closest('[data-capacity]').dataset.capacity),pct=Math.max(0,Math.min(1,v/capacity)),y=138-126*pct;let liquid=tile.querySelector('.bottle-liquid'),line=tile.querySelector('.bottle-level-line');if(liquid){liquid.setAttribute('y',y);liquid.setAttribute('height',126*pct)}if(line){line.setAttribute('y1',y);line.setAttribute('y2',y)}tile.querySelector('.bottle-percent').textContent=Math.round(pct*100)+'% '+(profile().language==='nl'?'vol':'full')}
+function refreshBottleTile(tile,v){
+  const capacity=Number(tile.closest('[data-capacity]').dataset.capacity),pct=Math.max(0,Math.min(1,v/capacity));
+  const svg=tile.querySelector('svg'),bottom=Number(svg?.dataset.fillBottom??138),top=Number(svg?.dataset.fillTop??12),span=bottom-top,y=bottom-span*pct;
+  const liquid=tile.querySelector('.bottle-liquid'),line=tile.querySelector('.bottle-level-line');
+  if(liquid){liquid.setAttribute('y',y);liquid.setAttribute('height',span*pct)}
+  if(line){line.setAttribute('y1',y);line.setAttribute('y2',y);line.setAttribute('visibility',pct>0&&pct<1?'visible':'hidden')}
+  tile.querySelector('.bottle-percent').textContent=Math.round(pct*100)+'% '+(profile().language==='nl'?'vol':'full');
+}
 function updateBottleDraft(f){let fields=[...f.querySelectorAll('[name=quickLevel]')],valid=fields.every(e=>e.value!==''&&e.checkValidity());f.querySelector('button').disabled=!valid;f.querySelector('.bottle-status').textContent=valid?ui('Unsaved opened volume: ')+sumBottles(fields.map(e=>Number(e.value)))+' '+f.dataset.unit:ui('Enter valid bottle levels');}
 function bottleDraftChanged(tile){if(tile.closest('#bottleRows'))updateBottleTotal();else updateBottleDraft(tile.closest('form'))}
 function setBottleDraft(tile,v){let input=tile.querySelector('[name=quickLevel],[name=bottleAmount]'),range=tile.querySelector('[type=range]');input.value=v;if(range)range.value=v;refreshBottleTile(tile,v);bottleDraftChanged(tile)}
 function slideBottle(e){let tile=e.closest('.bottle-tile'),f=tile.closest('[data-capacity]'),c=Number(f.dataset.capacity);setBottleDraft(tile,levelFromFraction(Number(e.value)/c,c,f.dataset.unit))}
 function typeBottle(e){let tile=e.closest('.bottle-tile');if(e.value!==''&&e.checkValidity()){let range=tile.querySelector('[type=range]');if(range)range.value=e.value;refreshBottleTile(tile,Number(e.value))}bottleDraftChanged(tile)}
-function pointerBottle(e,svg){let bounds=svg.getBoundingClientRect(),tile=svg.closest('.bottle-tile'),f=tile.closest('[data-capacity]'),y=(e.clientY-bounds.top)/bounds.height*144;setBottleDraft(tile,levelFromFraction((138-y)/126,Number(f.dataset.capacity),f.dataset.unit))}
+function pointerBottle(e,svg){let bounds=svg.getBoundingClientRect(),tile=svg.closest('.bottle-tile'),f=tile.closest('[data-capacity]'),y=(e.clientY-bounds.top)/bounds.height*144;setBottleDraft(tile,levelFromFraction((Number(svg.dataset.fillBottom)-y)/(Number(svg.dataset.fillBottom)-Number(svg.dataset.fillTop)),Number(f.dataset.capacity),f.dataset.unit))}
 function dragBottle(e,svg){if(e.button!==0||!e.isPrimary)return;e.preventDefault();svg.setPointerCapture(e.pointerId);pointerBottle(e,svg)}
 function moveBottle(e,svg){if(svg.hasPointerCapture(e.pointerId))pointerBottle(e,svg)}
 function endBottleDrag(e,svg){if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId)}
@@ -1427,21 +1608,21 @@ function applyStockFillPreset(select){
   rows.querySelectorAll('.bottle-tile').forEach(tile=>setBottleDraft(tile,amount));
   select.value='';
 }
-function syncBottleInputs(){let rows=$('bottleRows');if(!rows)return;let f=rows.closest('form'),count=Number(f.elements.open.value),size=Number(f.elements.unitSize.value),old=[...rows.querySelectorAll('[name=bottleAmount]')].map(e=>e.value);if(!Number.isInteger(count)||count<0||count>500)return;$('bottleInputs').hidden=!(size>0);$('bottlePreset').disabled=!(size>0&&count>0);$('bottlePreset').value='';rows.dataset.capacity=size;rows.dataset.unit=f.elements.unit.value;let r={id:'editor',unitSize:size,unit:f.elements.unit.value,category:f.elements.category.value,bottleShape:f.elements.bottleShape.value};rows.innerHTML=Array.from({length:size>0?count:0},(_,i)=>bottleInput(i,old[i],r)).join('');updateBottleTotal()}
+function syncBottleInputs(){let rows=$('bottleRows');if(!rows)return;let f=rows.closest('form'),count=Number(f.elements.open.value),size=Number(f.elements.unitSize.value),old=[...rows.querySelectorAll('[name=bottleAmount]')].map(e=>e.value);if(!Number.isInteger(count)||count<0||count>500)return;$('bottleInputs').hidden=!(size>0);$('bottlePreset').disabled=!(size>0&&count>0);$('bottlePreset').value='';rows.dataset.capacity=size;rows.dataset.unit=f.elements.unit.value;let r={id:'editor',name:f.elements.namedItem('name').value,unitSize:size,unit:f.elements.unit.value,category:f.elements.category.value,bottleShape:f.elements.bottleShape.value};rows.innerHTML=Array.from({length:size>0?count:0},(_,i)=>bottleInput(i,old[i],r)).join('');updateBottleTotal()}
 function updateBottleTotal(){let rows=$('bottleRows');if(!rows)return;let f=rows.closest('form'),a=[...rows.querySelectorAll('[name=bottleAmount]')],size=Number(f.elements.unitSize.value);a.forEach(e=>e.max=String(size));$('bottleInputs').hidden=!(size>0);$('bottleTotal').textContent=ui('Total remaining: ')+sumBottles(a.map(e=>Number(e.value)||0))+' '+f.elements.unit.value}
-function stock(){let r={category:'Spirits',unit:'ml',...find('stock')};return `<div class="grid">${editor('stock',suggestedField('name','Product name',r.name,[...db.stock.map(x=>x.name),...db.recipes.flatMap(x=>x.ingredients.map(i=>i.name))],'required')+select('category','Category',['Spirits','Wine','Bitters','Fruit & vegetables','Mixers','Syrups','Infusions','Other'].map(v=>[v,v]),r.category||'Spirits','onchange="syncBottleInputs()"')+select('unit','Counting unit',['ml','l','g','kg','piece','bottle','can'].map(v=>[v,v]),r.unit||'ml','onchange="syncBottleInputs()"')+field('unitSize','Bottle / pack size (0 for loose stock)',r.unitSize??750,'number','min="0" step="any" onchange="syncBottleInputs()"')+field('closed','Unopened bottles / packs',r.closed??0,'number','min="0" step="1"')+field('open','Opened bottles / packs',r.open??0,'number','min="0" max="500" step="1" onchange="syncBottleInputs()"')+bottleInputs(r)+select('bottleShape','Bottle shape (visual estimate)',[['','Automatic'],['tall','Tall round spirit bottle'],['square','Square spirit bottle'],['round','Rounded / wide bottle'],['wine','Wine bottle'],['bitters','Bitters bottle']],r.bottleShape||'','onchange="syncBottleInputs()"')+field('quantity','Loose quantity (if pack size is 0)',r.quantity??0,'number','min="0" step="any"')+field('cost','Cost per pack or loose unit',r.cost??0,'number','min="0" step="any"')+field('minimum','Minimum stock in selected unit',r.minimum??0,'number','min="0" step="any"')+suggestedField('supplier','Supplier',r.supplier,db.stock.map(x=>x.supplier))+suggestedField('location','Storage location',r.location,['Bar','Backbar','Storage','Warehouse','Fridge','Freezer',...db.stock.map(x=>x.location)])+field('expiry','Earliest expiry',r.expiry,'date')+area('notes','Notes',r.notes),'saveStock')}<div class="stack"><section class="card"><small>${ui("Estimated stock value")}</small><h2>${money(db.stock.reduce((a,x)=>a+stockValue(x),0))}</h2><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0"><div><small>${ui("Unopened packs")}</small><h2>${db.stock.reduce((a,x)=>a+(x.unitSize>0?x.closed:0),0)}</h2></div><div><small>${ui("Opened packs")}</small><h2>${db.stock.reduce((a,x)=>a+(x.unitSize>0?x.open:0),0)}</h2></div></div><p>${db.stock.filter(x=>stockAmount(x)<x.minimum).length} ${profile().language==='nl'?'onder minimum':'below minimum'} · ${db.stock.filter(x=>x.expiry&&x.expiry<today()).length} ${profile().language==='nl'?'over datum':'past recorded expiry'}</p></section>${recordsPanel('stock','Stock inventory')}</div></div>`}
+function stock(){let r={category:'Spirits',unit:'ml',...find('stock')};return `<div class="grid">${editor('stock',suggestedField('name','Product name',r.name,[...db.stock.map(x=>x.name),...db.recipes.flatMap(x=>x.ingredients.map(i=>i.name))],'required onchange="syncBottleInputs()"')+select('category','Category',['Spirits','Wine','Bitters','Fruit & vegetables','Mixers','Syrups','Infusions','Other'].map(v=>[v,v]),r.category||'Spirits','onchange="syncBottleInputs()"')+select('unit','Counting unit',['ml','l','g','kg','piece','bottle','can'].map(v=>[v,v]),r.unit||'ml','onchange="syncBottleInputs()"')+field('unitSize','Bottle / pack size (0 for loose stock)',r.unitSize??750,'number','min="0" step="any" onchange="syncBottleInputs()"')+field('closed','Unopened bottles / packs',r.closed??0,'number','min="0" step="1"')+field('open','Opened bottles / packs',r.open??0,'number','min="0" max="500" step="1" onchange="syncBottleInputs()"')+bottleInputs(r)+select('bottleShape','Bottle shape (visual estimate)',[['','Automatic'],['tall','Tall round spirit bottle'],['square','Square spirit bottle'],['round','Rounded / wide bottle'],['wine','Wine bottle'],['bitters','Bitters bottle'],['absolut','Absolut Original'],['kahlua','Kahlúa Original'],['angostura','Angostura Aromatic Bitters']],r.bottleShape||'','onchange="syncBottleInputs()"')+field('quantity','Loose quantity (if pack size is 0)',r.quantity??0,'number','min="0" step="any"')+field('cost','Cost per pack or loose unit',r.cost??0,'number','min="0" step="any"')+field('minimum','Minimum stock in selected unit',r.minimum??0,'number','min="0" step="any"')+suggestedField('supplier','Supplier',r.supplier,db.stock.map(x=>x.supplier))+suggestedField('location','Storage location',r.location,['Bar','Backbar','Storage','Warehouse','Fridge','Freezer',...db.stock.map(x=>x.location)])+field('expiry','Earliest expiry',r.expiry,'date')+area('notes','Notes',r.notes),'saveStock')}<div class="stack"><section class="card"><small>${ui("Estimated stock value")}</small><h2>${money(db.stock.reduce((a,x)=>a+stockValue(x),0))}</h2><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0"><div><small>${ui("Unopened packs")}</small><h2>${db.stock.reduce((a,x)=>a+(x.unitSize>0?x.closed:0),0)}</h2></div><div><small>${ui("Opened packs")}</small><h2>${db.stock.reduce((a,x)=>a+(x.unitSize>0?x.open:0),0)}</h2></div></div><p>${db.stock.filter(x=>stockAmount(x)<x.minimum).length} ${profile().language==='nl'?'onder minimum':'below minimum'} · ${db.stock.filter(x=>x.expiry&&x.expiry<today()).length} ${profile().language==='nl'?'over datum':'past recorded expiry'}</p></section>${recordsPanel('stock','Stock inventory')}</div></div>`}
 function saveStock(f){let r=formData(f);delete r.bottleAmount;for(let k of ['closed','open','quantity','unitSize','cost','minimum'])r[k]=num(r[k]);let inputs=[...f.querySelectorAll('[name=bottleAmount]')];if(r.unitSize>0){if(inputs.length!==r.open||r.open>500||inputs.some(e=>e.value===''||!Number.isFinite(Number(e.value))||Number(e.value)<0||Number(e.value)>r.unitSize))return toast('Enter a valid remaining amount for each opened bottle or pack.',true);r.bottleAmounts=inputs.map(e=>Number(e.value));r.remaining=sumBottles(r.bottleAmounts)}else{r.open=0;r.closed=0;r.bottleAmounts=[];r.remaining=0}upsert('stock',r)}
 function team(){let r=find('team');return `<div class="grid">${editor('team',field('name','Full name',r.name,'text','required')+choiceField('role','Role',['Bartender','Barback','Logistics','Event manager','Runner','Host'],r.role||'Bartender')+field('email','Email address',r.email,'email')+field('phone','Phone',r.phone,'tel')+select('status','Engagement',[['Freelancer','Freelancer'],['Employee','Employee'],['Other','Other']],r.status||'Freelancer')+field('rate','Hourly cost',r.rate??30,'number','min="0" step="0.01" required')+area('notes','Availability / notes',r.notes),'saveTeam')}${recordsPanel('team','Team directory')}</div>`}
 function saveTeam(f){let r=formData(f);r.rate=num(r.rate);upsert('team',r)}
-function staffRow(t={}){return `<div class="staffrow formgrid">${select('memberId','Team member',[['','Select team member'],...db.team.map(x=>[x.id,x.name]),...(t.memberId&&!db.team.some(x=>x.id===t.memberId)?[[t.memberId,t.name+' (removed)']]:[])],t.memberId||'','onchange="staffSelected(this)" required')}${field('start','Start',t.start||'','time','onchange="eventCalc()"')}${field('end','End (next day if earlier)',t.end||'','time','onchange="eventCalc()"')}${field('breakMinutes','Unpaid break (minutes)',t.breakMinutes??0,'number','min="0" step="1" oninput="eventCalc()"')}${field('rate','Hourly cost',t.rate??0,'number','min="0" step="0.01" oninput="eventCalc()"')}${field('hours','Hours if no times',t.hours??0,'number','min="0" max="168" step="0.25" oninput="eventCalc()"')}<div class="wide"><button type="button" class="danger small" onclick="this.closest('.staffrow').remove();eventCalc()">${ui("Remove assignment")}</button></div><p class="wide crew-warning" aria-live="polite"></p></div>`}
+function staffRow(t={}){return `<div class="staffrow formgrid">${select('memberId','Team member',[['','Select team member'],...db.team.map(x=>[x.id,x.name]),...(t.memberId&&!db.team.some(x=>x.id===t.memberId)?[[t.memberId,t.name+' (removed)']]:[])],t.memberId||'','onchange="staffSelected(this)" required')}${field('start','Start',t.start||'','time','onchange="eventCalc()"')}${field('end','End (next day if earlier)',t.end||'','time','onchange="eventCalc()"')}${field('breakMinutes','Unpaid break (minutes)',t.breakMinutes??0,'number','min="0" step="1" oninput="eventCalc()"')}${field('rate','Hourly cost',t.rate??0,'number','min="0" step="0.01" oninput="eventCalc()"')}${field('hours','Hours if no times',t.hours??0,'number','min="0" max="168" step="0.25" oninput="eventCalc()"')}${field('shiftDate','Shift date',t.shiftDate||'','date')}<div class="wide"><button type="button" class="danger small" onclick="this.closest('.staffrow').remove();eventCalc()">${ui("Remove assignment")}</button></div><p class="wide crew-warning" aria-live="polite"></p></div>`}
 function staffSelected(el){const t=db.team.find(x=>x.id===el.value);if(t)el.closest('.staffrow').querySelector('[name=rate]').value=t.rate;eventCalc()}
-function readStaff(f){return [...f.querySelectorAll('.staffrow')].map(row=>{let get=k=>row.querySelector('[name='+k+']').value;let memberId=get('memberId'),start=get('start'),end=get('end'),breakMinutes=num(get('breakMinutes')),rate=num(get('rate')),hours=num(get('hours'));if(start&&end){let min=v=>Number(v.slice(0,2))*60+Number(v.slice(3));hours=Math.max(0,((min(end)-min(start)+1440)%1440-breakMinutes)/60)}let old=find('events').staff?.find(x=>x.memberId===memberId);return {memberId,name:db.team.find(x=>x.id===memberId)?.name||old?.name||'Removed member',start,end,breakMinutes,rate,hours}}).filter(x=>x.memberId)}
+function readStaff(f){return [...f.querySelectorAll('.staffrow')].map(row=>{let get=k=>row.querySelector('[name='+k+']').value;let memberId=get('memberId'),start=get('start'),end=get('end'),breakMinutes=num(get('breakMinutes')),rate=num(get('rate')),hours=num(get('hours'));if(start&&end){let min=v=>Number(v.slice(0,2))*60+Number(v.slice(3));hours=Math.max(0,((min(end)-min(start)+1440)%1440-breakMinutes)/60)}let old=find('events').staff?.find(x=>x.memberId===memberId);return {memberId,name:db.team.find(x=>x.id===memberId)?.name||old?.name||'Removed member',start,end,breakMinutes,rate,hours,...(get('shiftDate')?{shiftDate:get('shiftDate')}:{})}}).filter(x=>x.memberId)}
 function logoMarkup(v){return typeof v==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<=250000?`<img class="businesslogo" src="${v}" alt="Business logo">`:''}
 async function uploadLogo(input){let f=input.files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>5000000)return toast('Choose a PNG, JPEG or WebP under 5 MB.',true);let url=URL.createObjectURL(f);try{let img=new Image();img.src=url;await img.decode();let c=document.createElement('canvas'),scale=Math.min(1,400/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);let value=c.toDataURL('image/png');if(value.length>250000)value=c.toDataURL('image/webp',.8);if(value.length>250000)throw Error('Logo is too large; use a simpler image.');let n=clone();n.profile.logo=value;if(await commit(n,'Business logo saved'))render()}catch(e){toast(e.message||'Unable to read image.',true)}finally{URL.revokeObjectURL(url)}}
 async function clearLogo(){let n=clone();delete n.profile.logo;if(await commit(n,'Logo removed'))render()}
-
+function unitFactor(unit){return {ml:['volume',1],cl:['volume',10],l:['volume',1000],'fl oz':['volume',29.5735295625],g:['mass',1],kg:['mass',1000],oz:['mass',28.349523125],lb:['mass',453.59237],piece:['piece',1],bottle:['bottle',1],can:['can',1],dash:['dash',1],drop:['drop',1]}[unit]}
 function recipeLinkOptions(r){let options=[['','Manual / unlinked'],...db.stock.map(x=>['stock:'+x.id,'Stock · '+x.name]),...db.recipes.filter(x=>x.id!==editId&&x.preparation?.yield>0).map(x=>['prep:'+x.id,'Preparation · '+x.name])];if(r.link&&!options.some(x=>x[0]===r.link))options.push([r.link,'Unavailable linked item']);return select('ingLink','Cost source',options,r.link||'','onchange="recipeLinkChanged(this)"')}
 function recipeLinkChanged(el){let [type,i]=el.value.split(':'),r=(type==='stock'?db.stock:db.recipes).find(x=>x.id===i);if(r)el.closest('.ingredient').querySelector('[name=ingName]').value=r.name}
-function ingredientCost(i,seen=new Set()){if(!i.link)return null;let [type,key]=i.link.split(':');if(!['stock','prep'].includes(type))return null;let r=(type==='stock'?db.stock:db.recipes).find(x=>x.id===key);if(!r)return null;let sourceUnit=type==='stock'?r.unit:r.preparation?.unit,sourceQty=type==='stock'?(r.unitSize||1):r.preparation?.yield,price=r.cost;if(type==='prep'){if(seen.has(key)||seen.size>=50)return null;let next=new Set(seen);next.add(key);let values=r.ingredients.map(x=>ingredientCost(x,next));price=values.length&&values.every(x=>x!==null)?values.reduce((a,b)=>a+b,0):null;}let a=menuPrep.unitFactor(i.unit),b=menuPrep.unitFactor(sourceUnit);if(!a||!b||a[0]!==b[0]||!(sourceQty>0)||!Number.isFinite(price))return null;return i.qty*a[1]/(sourceQty*b[1])*price}
+function ingredientCost(i,seen=new Set()){if(!i.link)return null;let [type,key]=i.link.split(':');if(!['stock','prep'].includes(type))return null;let r=(type==='stock'?db.stock:db.recipes).find(x=>x.id===key);if(!r)return null;let sourceUnit=type==='stock'?r.unit:r.preparation?.unit,sourceQty=type==='stock'?(r.unitSize||1):r.preparation?.yield,price=r.cost;if(type==='prep'){if(seen.has(key)||seen.size>=50)return null;let next=new Set(seen);next.add(key);let values=r.ingredients.map(x=>ingredientCost(x,next));price=values.length&&values.every(x=>x!==null)?values.reduce((a,b)=>a+b,0):null;}let a=unitFactor(i.unit),b=unitFactor(sourceUnit);if(!a||!b||a[0]!==b[0]||!(sourceQty>0)||!Number.isFinite(price))return null;return i.qty*a[1]/(sourceQty*b[1])*price}
 function recipeCostSummary(r){let values=r.ingredients.map(i=>ingredientCost(i)),missing=values.filter(x=>x===null).length,known=values.filter(x=>x!==null).reduce((a,v)=>a+v,0);return `<p>${ui(missing?'Known ingredient cost (partial)':'Estimated batch cost')}: <b>${money(known)}</b>${missing?' · '+missing+(profile().language==='nl'?' ingrediënt(en) zonder kostprijs':' uncosted ingredient(s)'):' · '+money(known/r.servings)+(profile().language==='nl'?' per portie':' per serving')}</p>`}
 </script></body></html>
