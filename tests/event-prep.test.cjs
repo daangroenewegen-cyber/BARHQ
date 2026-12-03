@@ -48,14 +48,14 @@ test('event button and dialog use the Canal House mixed menu even without a feat
   const fs=require('node:fs'),path=require('node:path');
   const html=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
   const js=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>',html.indexOf('<script>'))).replace('boot();','');
-  const result=new Function('eventPreparation','equipmentPlanning','eventInvoices','document',js+`
+  const result=new Function('eventPreparation','equipmentPlanning','eventInvoices','stockReservations','eventReadiness','bookingReview','document',js+`
     let app=fresh(); addDemoExamples(app,'2026-12-03'); db=app; mode='demo';
     let event=db.events.find(e=>e.name==='Canal House Launch');
     event.recipe='';
     const cards=eventCalendarCards([event]);
     eventPrep(event.id);
     return cards;
-  `)({createPrep},require('../public/equipment-planning.js'),require('../public/event-invoices.js'),{
+  `)({createPrep},require('../public/equipment-planning.js'),require('../public/event-invoices.js'),require('../public/stock-reservations.js'),require('../public/event-readiness.js'),require('../public/booking-review.js'),{
     activeElement:null,
     getElementById(id){return id==='overlay'?overlay:{addEventListener(){},showModal(){}};}
   });
