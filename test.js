@@ -5,6 +5,10 @@ test('Account isolation, login, persistence, trial limits, expiry and test plan'
   const servedScript=await fetch(base+'/booking-review.js');
   assert.equal(servedScript.status,200);
   assert.match(await servedScript.text(),/crewPlanKey/);
+  const prepScript=await fetch(base+'/menu-prep.js');
+  assert.equal(prepScript.status,200);
+  assert.match(prepScript.headers.get('content-type'),/text\/javascript/);
+  assert.match(await prepScript.text(),/estimatedServes/);
   const overnight=structuredClone(paid.db);
   const first=overnight.events[0];
   const next={...first,id:'night-crew-test',name:'Following morning',date:'2026-12-11',
@@ -57,6 +61,69 @@ test('Visual stocktake validates and preserves closed stock',()=>{let html=fs.re
 
 test('Recipe collection import skips existing names and validates quantities',()=>{let html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8'),code=html.slice(html.indexOf('function recipeKey('),html.indexOf('async function importRecipeFile(')),{prepareRecipeImport}=new Function(code+'return {prepareRecipeImport}')();let r={name:'Gin & Tonic',category:'Cocktail',glass:'Copa',method:'Build',garnish:'',notes:'',ice:'Cubed',servings:1,ingredients:[{name:'Gin',qty:50,unit:'ml'}]},data={format:'barhq-recipes-v1',recipes:[r,{...r,name:'Paloma'},{...r,name:'PALOMA'}]};let x=prepareRecipeImport(data,[{name:'Gin Tonic'}]);assert.equal(x.added.length,1);assert.equal(x.skipped,2);assert.equal(x.added[0].name,'Paloma');assert.throws(()=>prepareRecipeImport({...data,recipes:[{...r,ingredients:[{name:'Gin',qty:-1,unit:'ml'}]}]},[]))});
 test('Event menu counts are bounded and planned quantities stay unchanged',()=>{let html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8'),code=html.slice(html.indexOf('function menuTotals('),html.indexOf('async function countServe(')),{menuTotals,adjustServe}=new Function(code+'return {menuTotals,adjustServe}')();let m=[{recipeId:'a',planned:200,served:0},{recipeId:'b',planned:150,served:0}];assert.equal(adjustServe(m,'a',-1),false);assert.equal(adjustServe(m,'a',1),true);assert.deepEqual(menuTotals(m),{planned:350,served:1});assert.equal(adjustServe(m,'b',2),false);assert.equal(adjustServe(m,'a',-1),true);assert.equal(m[0].planned,200)});
+
+test('Event prep scales each menu recipe and combines compatible stock quantities',()=>{
+  const {build}=require('./public/menu-prep.js');
+  const ingredient={name:'Lemon juice',link:'stock:lemon',qty:20,unit:'ml'};
+  const workspace={
+    stock:[{id:'lemon',name:'Fresh lemon juice',unit:'l',unitSize:.5,closed:1,remaining:.22}],
+    recipes:[
+      {id:'saint',name:'Green Saint',servings:1,ingredients:[ingredient]},
+      {id:'collins',name:'Collins',servings:2,ingredients:[{...ingredient,qty:4,unit:'cl'}]}
+    ]
+  };
+  const event={recipe:'saint',guests:200,drinks:3,brief:{reserve:15},menu:[
+    {recipeId:'saint',planned:95,served:45},{recipeId:'collins',planned:65,served:70}
+  ]};
+  const before=structuredClone({workspace,event});
+  const amount=record=>record.closed*record.unitSize+record.remaining;
+  const plan=build(event,workspace,0,amount);
+  assert.equal(plan.planned,160);
+  assert.deepEqual(plan.menu.map(row=>[row.name,row.planned]),[['Green Saint',95],['Collins',65]]);
+  assert.deepEqual(plan.items,[{name:'Fresh lemon juice',unit:'ml',status:'stock',needed:3200,available:720,shortage:2480}]);
+  assert.ok(Math.abs(build(event,workspace,10,amount).items[0].needed-3520)<1e-8);
+  assert.deepEqual({workspace,event},before);
+});
+
+test('Event prep distinguishes unlinked ingredients, preparations and incompatible stock units',()=>{
+  const {build}=require('./public/menu-prep.js');
+  const stock=[{id:'syrup',name:'Syrup',unit:'ml',quantity:100},{id:'lime',name:'Lime',unit:'piece',quantity:14}];
+  const recipes=[
+    {id:'prep',name:'House syrup',preparation:{yield:1,unit:'l'}},
+    {id:'drink',name:'House drink',servings:1,ingredients:[
+      {name:'Syrup',link:'prep:prep',qty:1,unit:'cl'},
+      {name:'Syrup',link:'stock:syrup',qty:10,unit:'ml'},
+      {name:'syrup',qty:5,unit:'ml'},
+      {name:'Lime juice',link:'stock:lime',qty:2,unit:'cl'},
+      {name:'Bitters',link:'stock:removed',qty:1,unit:'dash'}
+    ]}
+  ];
+  const event={menu:[{recipeId:'drink',planned:10},{recipeId:'gone',name:'Deleted cocktail',planned:6}]};
+  const plan=build(event,{stock,recipes},0,record=>record.quantity);
+  assert.equal(plan.menu[1].missing,true);
+  assert.equal(plan.planned,16);
+  assert.deepEqual(plan.items.map(row=>[row.name,row.status,row.needed,row.available,row.shortage]),[
+    ['House syrup','prepare',100,null,null],
+    ['Syrup','stock',100,100,0],
+    ['syrup','unlinked',50,null,null],
+    ['Lime juice','check-unit',200,null,null],
+    ['Bitters','unavailable',10,null,null]
+  ]);
+});
+
+test('Only bookings without an explicit menu use the legacy serving estimate',()=>{
+  const {build}=require('./public/menu-prep.js');
+  const workspace={stock:[],recipes:[
+    {id:'featured',name:'Featured recipe',servings:1,ingredients:[{name:'Ice',qty:1,unit:'piece'}]}
+  ]};
+  const event={recipe:'featured',guests:11,drinks:1.5};
+  assert.equal(build(event,workspace,0,()=>0).planned,17);
+  assert.equal(build({...event,drinks:0},workspace,0,()=>0).items.length,0);
+  const explicit=build({...event,menu:[{recipeId:'featured',planned:0}]},workspace,0,()=>0);
+  assert.equal(explicit.usesMenu,true);
+  assert.equal(explicit.planned,0);
+  assert.equal(explicit.items.length,0);
+});
 
 test('Dutch labels, preserved custom choices, collapsible stock and scrollable recipes render',()=>{let html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8'),js=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>',html.indexOf('<script>'))).replace('boot();','');let r=new Function('equipmentPlanning',js+`db=fresh();db.profile.language='nl';account={trialEnd:Date.now()+86400000,plan:'professional',status:'trial'};db.stock=[{id:'sample',name:'Vodka',category:'Spirits',unit:'ml',unitSize:750,closed:1,open:2,remaining:650,bottleAmounts:[150,500],cost:20,minimum:0}];let calendar=events();eventFormOpen=true;let views={clients:clients(),events:events(),recipes:recipes(),stock:stock()};editId='sample';let editorStock=stock(),custom=choiceField('glass','Glassware',['Coupe'],'Custom glass');db.profile.language='en';return {views,calendar,editorStock,custom,english:clients()}`)(require('./public/equipment-planning.js'));assert.match(r.views.clients,/Bedrijfsnaam \/ klantnaam/);assert.match(r.calendar,/Nieuw evenement/);assert.doesNotMatch(r.calendar,/name="brief_environment"/);assert.match(r.views.events,/Binnen \/ buiten/);assert.match(r.views.recipes,/recipe-scroll/);assert.match(r.views.stock,/class="stock-details"/);assert.match(r.editorStock,/id="bclip-editor-0"/);assert.match(r.custom,/value="Custom glass"/);assert.match(r.english,/Company \/ client name/);assert.ok(Object.values(r.views).every(v=>!v.includes('${ui(')))});
 

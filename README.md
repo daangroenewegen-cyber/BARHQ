@@ -19,7 +19,7 @@ A mobile-first web application for independent bartenders. No npm dependencies; 
 Local HTTP traffic is not encrypted. Never expose port 3000 to the public internet or enter real bank details, customer data or reusable passwords in this configuration.
 
 ## Standalone demo
-`public/index.html` also works as a standalone HTML file in a desktop browser. Open it and choose **Open interactive demo**. It contains fictional clients, illustrative cocktail recipes and equipment. In demo mode records are stored in browser localStorage if available, not in an account database. Safari/iOS Files or ChatGPT attachment preview may not execute HTML or permit browser storage; use the web-server method above for the actual iPhone test. The standalone file can also be hosted on a static HTTPS site for demo-only use; no account or cross-device sync will work there.
+`public/index.html` and its neighboring JavaScript files work as a standalone demo in a desktop browser. Keep them together, open the HTML file and choose **Open interactive demo**. It contains fictional clients, illustrative cocktail recipes and equipment. In demo mode records are stored in browser localStorage if available, not in an account database. Safari/iOS Files or ChatGPT attachment preview may not execute HTML or permit browser storage; use the web-server method above for the actual iPhone test. The `public` directory can also be hosted on a static HTTPS site for demo-only use; no account or cross-device sync will work there.
 
 ## What to test
 - Settings: fill in fictional seller address, registration, tax ID, terms and default rate. Country and language are separate. Changing Netherlands to Germany suggests 19% instead of 21%; non-verified countries require manual tax.
@@ -28,7 +28,7 @@ Local HTTP traffic is not encrypted. Never expose port 3000 to the public intern
 - Recipe book: save recipes with ingredients, units, base servings, method and garnish. Scale a recipe in Bulk prep, adjust wastage, dilution and bottle size. Copy prep sheet. For 100 servings of a 1-serving recipe containing 60 ml, 30 ml and 15 ml, with 0% extra and 0% dilution, expect 10.5 L and 14 × 750 ml bottles.
 - Equipment: save equipment, quantity, condition, location and replacement value; edit/search records.
 - Hourly rate: adjust income target, operating costs, billable time, tax reserve and margin, then save as your default rate.
-- Events: save a booking linked to a client and one featured cocktail, generate invoice/prep starting points. All planned drinks default to the featured cocktail; adjust manually if serving multiple recipes.
+- Events: link a booking to a client and set a serving target for each recipe on the cocktail menu. Use **Prep list** to combine ingredient quantities, compare linked items against recorded stock, and copy the list. A booking with a featured recipe and no menu uses the guest count and drinks-per-guest estimate. Reserve servings appear separately.
 - Subscription: trial limits are 3 invoices, 5 clients, 10 recipes, 10 equipment entries, 5 events. Trial is 14 days from account creation (server-side). Test activation removes current limits with no payment. No plan-specific access or team functionality yet.
 - Export JSON from settings as a portable backup. Import and automated recovery are not implemented.
 
