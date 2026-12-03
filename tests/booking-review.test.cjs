@@ -51,3 +51,29 @@ test('account drafts stay scoped to the signed-in account and this tab',()=>{
   assert.deepEqual(harness(session,local,'barhq-test').get('new'),draft);
   assert.equal(harness(storage(),local,'barhq-test').get('new'),undefined);
 });
+test('uses the explicit day for a multi-day shift, including its overnight end',()=>{
+  const existing=event('festival','2026-12-06',[{...shift('22:00','02:00'),shiftDate:'2026-12-07'}],'2026-12-07');
+  assert.deepEqual(conflicts(event('','2026-12-07'),[shift('00:15','01:30')],[existing]),[[]]);
+  const [[clash]]=conflicts(event('','2026-12-08'),[shift('00:15','01:30')],[existing]);
+  assert.equal(clash.exact,true);
+  assert.equal(clash.date,'2026-12-07');
+  assert.equal(clash.endDate,'');
+});
+test('keeps undated shifts advisory without flagging impossible time overlaps',()=>{
+  const existing=event('festival','2026-12-06',[shift('17:00','22:00')],'2026-12-08');
+  assert.deepEqual(conflicts(event('','2026-12-07'),[shift('07:00','14:00')],[existing]),[[]]);
+  const [[clash]]=conflicts(event('','2026-12-07'),[shift('19:00','21:00')],[existing]);
+  assert.equal(clash.exact,false);
+});
+test('strict date validation allows any start day in the event window and keeps legacy rows valid',()=>{
+  const {validShiftDate}=require('../public/booking-review.js');
+  const booking=event('festival','2026-02-26',[],'2026-03-01');
+  for(const date of ['',undefined,'2026-02-26','2026-03-01'])assert.equal(validShiftDate(booking,date),true);
+  for(const date of [null,{toString:0},'2026-02-25','2026-02-29','2026-03-02'])assert.equal(validShiftDate(booking,date),false);
+});
+test('moving an otherwise identical assignment changes the conflict plan key',()=>{
+  const {crewPlanKey}=require('../public/booking-review.js');
+  const booking=event('festival','2026-12-06',[], '2026-12-08');
+  const first={...shift('18:00','23:00'),shiftDate:'2026-12-07'};
+  assert.notEqual(crewPlanKey({...booking,staff:[first]}),crewPlanKey({...booking,staff:[{...first,shiftDate:'2026-12-08'}]}));
+});
