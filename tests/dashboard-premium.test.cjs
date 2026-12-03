@@ -61,3 +61,10 @@ test('priority respects ingredients already held for another booking via readine
   assert.match(text,/ingredients that are short against the planned menu/);
   assert.doesNotMatch(text,/Open prep &amp; packing sheet/);
 });
+test('dashboard shortcuts are buttons and keep every destination',()=>{
+  const text=create().dashboard();
+  const group=text.match(/<div class="desk-shortcuts"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(group);
+  const routes=[...group.matchAll(/<button type="button" class="desk-utility" onclick="go\('([^']+)'\)">[^<]+<\/button>/g)].map(match=>match[1]);
+  assert.deepEqual(routes,['equipment','stock','recipes','bulk','team','clients']);
+});
