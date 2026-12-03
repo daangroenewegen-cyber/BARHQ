@@ -29,7 +29,8 @@
 
     const crew=(event.staff||[]).filter(shift=>shift.memberId);
     const knownTeam=new Set((workspace.team||[]).map(member=>member.id));
-    if(!crew.length)row('crew','unconfirmed','noShifts','crew');
+    if(!crew.length&&event.staffingMode==='solo')row('crew','complete','soloBooking','crew');
+    else if(!crew.length)row('crew','unconfirmed','noShifts','crew');
     else if(validWindow&&crew.some(shift=>shift.shiftDate&&(!validDate(shift.shiftDate)||shift.shiftDate<event.date||shift.shiftDate>(brief.endDate||event.date)))){
       row('crew','blocked','shiftOutsideDates','crew');
     }else if(Array.isArray(checks.crewConflicts)&&checks.crewConflicts.some(conflict=>conflict.exact)){
