@@ -29,6 +29,20 @@ test('Account isolation, login, persistence, trial limits, expiry and test plan'
   let booked=await call('/api/workspace','PUT',{db:plan,version:paid.version},a.cookie);
   assert.equal(booked.status,200,booked.error);
   assert.equal(booked.db.events[0].equipment[0].equipmentId,'mobile-bar');
+  assert.equal(booked.db.events[0].equipment[0].packed,undefined);
+  const packing=structuredClone(booked.db);
+  for (const invalid of [-1,2,0.5,'1',null]) {
+    packing.events[0].equipment[0].packed=invalid;
+    const result=await call('/api/workspace','PUT',{db:packing,version:booked.version},a.cookie);
+    assert.equal(result.status,400);
+    assert.match(result.error,/Packed quantity/);
+  }
+  packing.events[0].equipment[0].packed=1;
+  booked=await call('/api/workspace','PUT',{db:packing,version:booked.version},a.cookie);
+  assert.equal(booked.status,200,booked.error);
+  const reloaded=(await call('/api/session','GET',undefined,a.cookie)).db;
+  assert.equal(reloaded.events[0].equipment[0].packed,1);
+  assert.equal(reloaded.equipment[0].quantity,1);
   const overlap=structuredClone(booked.db);
   overlap.events.push({...overlap.events[0],id:'event2',name:'Next event',date:'2026-12-11',equipmentFrom:'',equipmentUntil:''});
   let conflict=await call('/api/workspace','PUT',{db:overlap,version:booked.version},a.cookie);
@@ -75,6 +89,28 @@ test('Equipment availability checks overlapping dates at peak demand',()=>{
   second.equipmentFrom=first.date;
   assert.equal(availability(db,'glass',span).free,0);
   assert.equal(reservationConflict(null,{id:'three',date:'2026-12-10',equipment:[line]},db).free,8);
+});
+
+test('Packing progress follows retained gear and stays within the revised reservation',()=>{
+  const {carryPackingProgress}=require('./public/equipment-planning.js');
+  const previous={date:'2026-12-10',equipmentFrom:'2026-12-09',equipmentUntil:'2026-12-11',equipment:[
+    {equipmentId:'glass',quantity:24,packed:16}, {equipmentId:'bar',quantity:1,packed:1}
+  ]};
+  const revised=()=>({...previous,equipment:[{equipmentId:'glass',quantity:12},{equipmentId:'spoons',quantity:6}]});
+  const smaller=revised();
+  carryPackingProgress(previous,smaller);
+  assert.deepEqual(smaller.equipment.map(line=>line.packed),[12,undefined]);
+
+  const larger=revised();
+  larger.equipment[0].quantity=32;
+  carryPackingProgress(previous,larger);
+  assert.equal(larger.equipment[0].packed,16);
+
+  for (const change of [{date:'2026-12-11'},{brief:{endDate:'2026-12-11'}},{equipmentFrom:'2026-12-10'}]) {
+    const rescheduled={...revised(),...change};
+    carryPackingProgress(previous,rescheduled);
+    assert.ok(rescheduled.equipment.every(line=>line.packed===undefined));
+  }
 });
 
 test('Event agenda keeps untimed notes and recognizes dated and overnight slots',()=>{

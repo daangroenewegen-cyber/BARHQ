@@ -11,7 +11,7 @@ const source={
   revenue:1200,otherCosts:210,staff:[{memberId:'member',date:'2027-01-03'}],
   brief:{endDate:'2027-01-04',projectType:'Cocktail catering',projectNumber:'123',invoiceReference:'INV-32',paymentTerms:'14 days after invoice',setup:'Bar by the wall',reserve:15,schedule:'2027-01-03 Setup'},
   menu:[{recipeId:'r1',name:'Green Saint',planned:95,served:89},{recipeId:'r2',name:'Canal Collins',planned:65,served:23}],
-  equipment:[{equipmentId:'gear',quantity:1,name:'Mobile bar',location:'A1'}],
+  equipment:[{equipmentId:'gear',quantity:1,name:'Mobile bar',location:'A1',packed:1}],
   invoices:['issued']
 };
 const catalog={clients:[{id:'client'}],recipes:[{id:'r1'},{id:'r2'}],equipment:[{id:'gear'}]};
@@ -34,7 +34,7 @@ test('duplicate copies reusable logistics and planned menu, not dates, results o
   assert.equal(result.revenue,0);
   assert.equal(result.otherCosts,0);
   assert.deepEqual(result.menu.map(({planned,served})=>[planned,served]),[[95,0],[65,0]]);
-  assert.deepEqual(result.equipment,source.equipment);
+  assert.deepEqual(result.equipment,[{equipmentId:'gear',quantity:1,name:'Mobile bar',location:'A1'}]);
   result.equipment[0].quantity=4;
   result.menu[0].planned=20;
   assert.equal(source.equipment[0].quantity,1);

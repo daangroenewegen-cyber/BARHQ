@@ -176,6 +176,22 @@
 .brief-shift{text-align:end;font-size:13px;flex:0 0 auto;font-variant-numeric:tabular-nums}
 .brief-quantity,.brief-warning{display:inline-flex;padding:2px 6px;border-radius:5px;background:#e8eee4;color:#244a38;font-weight:750;font-size:12px;flex-shrink:0}
 .brief-warning{margin-inline-start:auto;background:#fbeacb;color:#744018}
+.brief-gear-info{flex:1;min-width:0}
+.brief-gear-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.brief-gear-title .brief-warning{margin-inline-start:0}
+.brief-equipment .brief-quantity{min-width:37px;justify-content:center}
+.packing-summary{margin:8px 0 4px;color:#24513f;font-weight:700;font-variant-numeric:tabular-nums}
+.packing-progress{display:block;width:100%;height:8px;margin:0 0 12px;accent-color:#315c46}
+.packing-form fieldset{margin:0;border:0;padding:0;min-inline-size:0}
+.packing-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 8px;margin-top:8px}
+.packing-controls label{font-size:.875rem}
+.packing-controls input{width:88px;min-height:44px;font-size:1rem}
+.packing-controls button,.packing-save{min-height:44px}
+.packing-save{margin-top:7px}
+.packing-feedback{margin:8px 0 0;color:#24513f;overflow-wrap:anywhere}
+.packing-feedback:empty,.brief-equipment .packing-print{display:none}
+.packing-feedback[data-error="true"]{color:var(--red)}
+.calendar-packing{margin:0 0 8px;color:#465c50;font-size:.875rem;overflow-wrap:anywhere}
 .brief-panel-head,.brief-recipe-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .brief-service-total,.brief-serves{color:#244a38;font-size:13px;margin:0;white-space:nowrap}
 .brief-recipes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:9px;margin-top:8px}
@@ -202,6 +218,7 @@
   .agenda-dialog[open]{position:static;inset:auto;margin:0;width:100%;max-height:none;overflow:visible;border:0;border-radius:0;box-shadow:none;background:white}
   .agenda-dialog::backdrop{display:none;background:transparent}
   .agenda-dialog .no-print{display:none!important}
+  .brief-equipment .packing-print{display:block}
   .brief-cover{background:white;color:#193e31;border-bottom:2px solid #916b37;padding:0 0 14px;break-inside:avoid}
   .brief-cover h2{font-size:34pt;margin-block:8px 12px}
   .brief-cover .brief-brand,.brief-cover .brief-facts dt{color:#42574b}
@@ -393,8 +410,42 @@ const fresh=(name='',country='NL',language='en')=>({profile:{name,country,langua
 let db=fresh(), account=null, mode='loading',page='dashboard',editId=null,search='',authTab='signup',busy=false,toastTimer,version=0,localKey='barhq-demo-v2';const profile=()=>db.profile||fresh().profile;const money=(n,c=profile().currency)=>{try{return new Intl.NumberFormat(profile().language||'en',{style:'currency',currency:c||'EUR'}).format(num(n))}catch{return `${c} ${num(n).toFixed(2)}`}};const navName=k=>k==='stock'?(profile().language==='nl'?'Voorraad':'Stock'):k==='team'?'Team':TRANSLATIONS[profile().language]?.[NAV.findIndex(x=>x[0]===k)]||NAV.find(x=>x[0]===k)?.[1]||k;const daysLeft=()=>Math.max(0,Math.ceil((account.trialEnd-Date.now())/86400000));const active=()=>account?.status==='test-active';const canWrite=()=>mode==='demo'||active()||daysLeft()>0;const limit=k=>mode==='demo'||active()?Infinity:LIMITS[k]??Infinity;const canAdd=k=>canWrite()&&db[k].length<limit(k);const showLimit=k=>!canWrite()?'Trial ended. Your records are read-only.':db[k].length>=limit(k)?`Trial limit reached (${limit(k)} ${k}).`:'';
 function toast(s,error=false){clearTimeout(toastTimer);$('messages').innerHTML=`<div class="toast ${error?'error':''}" role="status">${E(ui(s))}</div>`;toastTimer=setTimeout(()=>$('messages').innerHTML='',4500)}
 async function api(url,method='GET',body){let res=await fetch(url,{method,headers:{'Content-Type':'application/json'},credentials:'same-origin',body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});let out=await res.json();if(!res.ok)throw Error(out.error||'Request failed');return out}
-function demoSave(){try{localStorage.setItem(localKey,JSON.stringify({db,account,version,sampleVersion:appliedDemoSampleVersion}))}catch{toast('Browser storage unavailable. Export a backup before leaving.',true)}}
-async function commit(next,msg='Saved'){if(busy)return false;if(!canWrite()){toast('Trial ended. Your data is read-only.',true);return false}busy=true;try{if(mode==='server'){let r=await api('/api/workspace','PUT',{db:next,version});db=r.db;version=r.version;account=r.account}else{db=next;version++;demoSave()}toast(msg);return true}catch(e){toast(e.message,true);return false}finally{busy=false}}
+function demoSave(report = toast) {
+  try {
+    localStorage.setItem(localKey,JSON.stringify({db,account,version,sampleVersion:appliedDemoSampleVersion}));
+    return true;
+  } catch {
+    report('Browser storage unavailable. Export a backup before leaving.',true);
+    return false;
+  }
+}
+async function commit(next,msg='Saved',report=toast) {
+  if (busy) return false;
+  if (!canWrite()) {
+    report('Trial ended. Your data is read-only.',true);
+    return false;
+  }
+  busy=true;
+  try {
+    if (mode==='server') {
+      const saved=await api('/api/workspace','PUT',{db:next,version});
+      db=saved.db;
+      version=saved.version;
+      account=saved.account;
+    } else {
+      db=next;
+      version++;
+      if (!demoSave(report)) return true;
+    }
+    report(msg);
+    return true;
+  } catch (error) {
+    report(error.message,true);
+    return false;
+  } finally {
+    busy=false;
+  }
+}
 let recipeFormOpen=false;
 const clone=()=>JSON.parse(JSON.stringify(db));function go(p){captureActiveDraft();eventCopyDraftKey='';if(p!=='invoices')invoicePrefill=null;eventFormOpen=false;recipeFormOpen=false;page=p;editId=null;search='';render();window.scrollTo(0,0)}function edit(k,i){captureActiveDraft();eventCopyDraftKey='';page=k;editId=i;eventFormOpen=k==='events';recipeFormOpen=k==='recipes';if(k!=='recipes')search='';render();document.getElementById('editor')?.scrollIntoView({block:'start',behavior:'smooth'})}function cancelEdit(){if(page==='events'){captureActiveDraft();if(readDraft(eventDraftId())&&!confirm(reviewText('Discard this event draft?','Dit evenementconcept weggooien?')))return;clearDraft(eventDraftId());eventCopyDraftKey='';}editId=null;eventFormOpen=false;recipeFormOpen=false;render();if(page==='events')document.querySelector('.events-calendar button')?.focus();if(page==='recipes')document.querySelector('.recipe-new')?.focus()}function find(k){return db[k].find(r=>r.id===editId)||{}}
 const categoryFilters={stock:'',recipes:''};
@@ -874,20 +925,143 @@ function agendaCrew(event) {
       return `<li><div><strong>${E(shift.name)}</strong>${member?.role?`<small>${E(ui(member.role))}</small>`:''}</div><div class="brief-shift">${time?`<strong>${E(time+overnight)}</strong>`:''}<small>${E(shift.hours)} h</small></div></li>`;
     }).join('')}</ul></div>`).join('');
 }
+function packingTotal(lines) {
+  return lines.reduce((total,line)=>({packed:total.packed+(line.packed||0),quantity:total.quantity+line.quantity}),{packed:0,quantity:0});
+}
+function packingCountText(packed,quantity) {
+  return reviewText(`${packed} of ${quantity} packed`,`${packed} van ${quantity} ingepakt`);
+}
+function calendarPackingSummary(event) {
+  if (!event.equipment?.length) return '';
+  const {packed,quantity}=packingTotal(event.equipment);
+  return `<p class="calendar-packing" id="event-packing-${E(event.id)}">${packingCountText(packed,quantity)}</p>`;
+}
 function agendaEquipment(event) {
   const lines=event.equipment||[];
   if (!lines.length) return '';
   const window=equipmentPlanning.windowFor(event);
   const shortages=new Set(eventGearShortages(event).map(line=>line.equipmentId));
+  const {packed,quantity}=packingTotal(lines);
+  const writable=canWrite();
+  const rows=lines.map(line=>{
+    const item=db.equipment.find(gear=>gear.id===line.equipmentId);
+    const location=item?.location??line.location;
+    const gearId=E(line.equipmentId);
+    const labelId='agenda-gear-name-'+gearId;
+    const count=line.packed||0;
+    return `<li>
+      <span class="brief-quantity">${line.quantity}×</span>
+      <div class="brief-gear-info">
+        <div class="brief-gear-title"><strong id="${labelId}">${E(item?.name||line.name)}</strong>
+          ${shortages.has(line.equipmentId)?`<span class="brief-warning">${ui('Shortage')}</span>`:''}</div>
+        ${location?`<small>${E(location)}</small>`:''}
+        <small class="packing-item-count ${writable?'packing-print':''}">${packingCountText(count,line.quantity)}</small>
+        ${writable?`<div class="packing-controls no-print">
+          <label>${reviewText('Packed quantity','Aantal ingepakt')}
+            <input name="packed" data-equipment-id="${gearId}" aria-describedby="${labelId}" type="number" min="0" max="${line.quantity}" step="1" value="${count}" required>
+          </label>
+          <button type="button" class="ghost small" aria-describedby="${labelId}" onclick="toggleAgendaPackingLine(this)">${packingButtonText(count===line.quantity)}</button>
+        </div>`:''}
+      </div>
+    </li>`;
+  }).join('');
   return `<section class="brief-panel" id="agenda-equipment">
     <h3>${ui('Equipment packing list')}</h3>
     <p class="agenda-muted">${E(agendaDateRange(window.from,window.until))}</p>
-    <ul class="brief-equipment">${lines.map(line=>{
-      const item=db.equipment.find(gear=>gear.id===line.equipmentId);
-      const location=item?.location??line.location;
-      return `<li><span class="brief-quantity">${line.quantity}×</span><div><strong>${E(item?.name||line.name)}</strong>${location?`<small>${E(location)}</small>`:''}</div>${shortages.has(line.equipmentId)?`<span class="brief-warning">${ui('Shortage')}</span>`:''}</li>`;
-    }).join('')}</ul>
+    <form class="packing-form" id="agendaPackingForm" oninput="previewAgendaPacking(this)" onsubmit="event.preventDefault();saveAgendaPacking(this)">
+      <p class="packing-summary" data-packing-summary role="status">${packingCountText(packed,quantity)}</p>
+      <progress class="packing-progress no-print" aria-label="${reviewText('Equipment packed','Ingepakt materiaal')}" value="${packed}" max="${quantity}"></progress>
+      <fieldset aria-label="${ui('Equipment packing list')}">
+        <ul class="brief-equipment">${rows}</ul>
+        ${writable?`<button class="secondary packing-save no-print" type="submit" disabled>${reviewText('Save packing progress','Inpakstatus opslaan')}</button>`:''}
+      </fieldset>
+      <p class="packing-feedback no-print" role="status" tabindex="-1"></p>
+    </form>
   </section>`;
+}
+function packingButtonText(full) {
+  return full?reviewText('Clear','Wissen'):reviewText('Pack all','Alles ingepakt');
+}
+function packingInputs(form) {
+  return [...form.querySelectorAll('input[name=packed]')];
+}
+function packingHasEdits(inputs) {
+  return inputs.some(input=>input.valueAsNumber!==Number(input.defaultValue));
+}
+function previewAgendaPacking(form) {
+  const inputs=packingInputs(form);
+  const lines=inputs.map(input=>{
+    const packed=input.validity.valid?input.valueAsNumber:Number(input.defaultValue);
+    const quantity=Number(input.max);
+    const row=input.closest('li');
+    row.querySelector('.packing-item-count').textContent=packingCountText(packed,quantity);
+    row.querySelector('.packing-controls button').textContent=packingButtonText(packed===quantity);
+    return {packed,quantity};
+  });
+  const {packed,quantity}=packingTotal(lines);
+  form.querySelector('[data-packing-summary]').textContent=packingCountText(packed,quantity);
+  form.querySelector('progress').value=packed;
+  form.querySelector('.packing-save').disabled=!packingHasEdits(inputs);
+  form.querySelector('.packing-feedback').textContent='';
+}
+function toggleAgendaPackingLine(button) {
+  const input=button.closest('li').querySelector('input');
+  input.value=input.valueAsNumber===Number(input.max)?'0':input.max;
+  previewAgendaPacking(button.form);
+}
+async function saveAgendaPacking(form) {
+  const inputs=packingInputs(form);
+  if (!packingHasEdits(inputs)) return;
+  const feedback=form.querySelector('.packing-feedback');
+  function report(message,error=false) {
+    feedback.textContent=message==='Workspace changed on another device. Reload before saving.'
+      ? reviewText(message,'De werkruimte is gewijzigd op een ander apparaat. Vernieuw de pagina voordat je opslaat.')
+      : ui(message);
+    feedback.dataset.error=String(error);
+  }
+  if (busy) {
+    report(reviewText('Another change is saving. Try again shortly.','Er wordt al een wijziging opgeslagen. Probeer het zo opnieuw.'),true);
+    return;
+  }
+  const next=clone();
+  const event=next.events.find(item=>item.id===form.closest('dialog').dataset.eventId);
+  if (!event || !form.reportValidity()) return;
+  const counts=new Map(inputs.map(input=>[input.dataset.equipmentId,input.valueAsNumber]));
+  for (const line of event.equipment) {
+    const packed=counts.get(line.equipmentId);
+    if (packed) line.packed=packed;
+    else delete line.packed;
+  }
+  const fieldset=form.querySelector('fieldset');
+  fieldset.disabled=true;
+  form.setAttribute('aria-busy','true');
+  report(reviewText('Saving packing progress…','Inpakstatus wordt opgeslagen…'));
+  if (await commit(next,reviewText('Packing progress saved.','Inpakstatus opgeslagen.'),report)) {
+    for (const input of inputs) input.defaultValue=String(input.valueAsNumber);
+    const summary=$('event-packing-'+event.id);
+    if (summary) {
+      const {packed,quantity}=packingTotal(event.equipment);
+      summary.textContent=packingCountText(packed,quantity);
+    }
+  }
+  form.querySelector('.packing-save').disabled=!packingHasEdits(inputs);
+  form.removeAttribute('aria-busy');
+  fieldset.disabled=false;
+  feedback.focus({preventScroll:true});
+}
+function canCloseEventBrief(dialog) {
+  const form=dialog.querySelector('#agendaPackingForm');
+  if (!form) return true;
+  if (form.hasAttribute('aria-busy')) return false;
+  return !packingHasEdits(packingInputs(form)) || confirm(reviewText(
+    'Close the agenda and discard unsaved packing changes?',
+    'Agenda sluiten en de niet-opgeslagen inpakstatus wissen?'));
+}
+function closeEventBrief() {
+  const dialog=$('eventAgenda');
+  if (!dialog || !canCloseEventBrief(dialog)) return false;
+  dialog.close();
+  return true;
 }
 function agendaMenu(event) {
   const menu=event.menu||[];
@@ -941,9 +1115,9 @@ function agendaMarkup(event) {
     <div class="brief-toolbar no-print">
       <span class="brief-toolbar-label">${icon('calendar')}${ui('Event agenda')}</span>
       <div class="brief-actions">
-        ${btn('Edit event',`$('eventAgenda').close();edit('events','${event.id}')`,'ghost small')}
+        ${btn('Edit event',`if(closeEventBrief())edit('events','${event.id}')`,'ghost small')}
         ${btn('Print / Save PDF','window.print()','secondary small')}
-        <button type="button" class="brief-close ghost small" aria-label="${E(ui('Close'))}" onclick="$('eventAgenda').close()" autofocus>×</button>
+        <button type="button" class="brief-close ghost small" aria-label="${E(ui('Close'))}" onclick="closeEventBrief()" autofocus>×</button>
       </div>
     </div>
     <header class="brief-cover">
@@ -953,7 +1127,7 @@ function agendaMarkup(event) {
     </header>
     <nav class="brief-nav no-print" aria-label="${E(ui('Agenda sections'))}">
       <a href="#agenda-run">${ui('Run of show')}</a><a href="#agenda-crew">${ui('Assigned team')}</a>
-      ${equipment?`<a href="#agenda-equipment">${ui('Equipment')}</a>`:''}
+      ${equipment?`<a href="#agenda-equipment">${reviewText('Packing list','Inpaklijst')}</a>`:''}
       ${menu?`<a href="#agenda-menu">${ui('Cocktail menu')}</a>`:''}
     </nav>
     <div class="brief-body">
@@ -976,6 +1150,9 @@ function viewEventBrief(eventId) {
   const opener=document.activeElement;
   $('overlay').innerHTML=agendaMarkup(event);
   const dialog=$('eventAgenda');
+  dialog.addEventListener('cancel',action=>{
+    if (!canCloseEventBrief(dialog)) action.preventDefault();
+  });
   dialog.addEventListener('close',()=>{
     dialog.remove();
     if (opener?.isConnected) opener.focus();
@@ -1365,6 +1542,7 @@ function eventCalendarCards(records) {
       ${eventDateTile(event)}<span class="agenda-title"><strong>${E(event.name)}</strong><small>${E(event.location||dateFmt(event.date))} · ${event.guests} ${ui('guests')}</small></span>
     </button>
     ${gearBookingBadge(event)}
+    ${calendarPackingSummary(event)}
     <div class="calendar-actions">
       ${canWrite()?`<button type="button" class="ghost small" data-event-copy="${E(event.id)}" onclick="duplicateEventAsDraft(this.dataset.eventCopy)">${E(reviewText('Duplicate as draft','Dupliceren als concept'))}</button>`:''}
       ${btn('Agenda',`viewEventBrief('${event.id}')`,'small calendar-agenda')}
@@ -1432,6 +1610,7 @@ function events() {
 function eventFinancials(revenue,other,staff,guests,drinks){let labor=staff.reduce((a,t)=>a+t.hours*t.rate,0),total=other+labor,profit=revenue-total;return {labor,total,profit,margin:revenue>0?100*profit/revenue:null,perGuest:guests>0?total/guests:null,perDrink:guests*drinks>0?total/(guests*drinks):null}}
 function eventCalc(){let el=$('eventEstimate'),f=$('editor')?.querySelector('form');if(!el||!f)return;let v=formData(f),staff=readStaff(f),q=eventFinancials(num(v.revenue),num(v.otherCosts),staff,num(v.guests),num(v.drinks));el.innerHTML=`<small>${ui("EVENT PROFITABILITY · EXCL. TAX")}</small><h2 style="margin:8px 0;color:${q.profit<0?'#d65b5b':'inherit'}">${money(q.profit)}</h2><p>${ui("Contribution before overhead and owner pay")}</p><div class="line"></div>${[['Net revenue',money(num(v.revenue))],['Staff costs',money(q.labor)],['Other costs',money(num(v.otherCosts))],['Total costs',money(q.total)],['Contribution margin',q.margin===null?'—':q.margin.toFixed(1)+'%'],['Cost per guest',q.perGuest===null?'—':money(q.perGuest)],['Cost per planned drink',q.perDrink===null?'—':money(q.perDrink)],['Planned drinks',Math.ceil(num(v.guests)*num(v.drinks))]].map(([k,val])=>`<div class="row spread"><span>${ui(k)}</span><b>${val}</b></div>`).join('')}` }function saveEvent(f){let r=formData(f),old=find('events');try{r.menu=eventMenuRead(f,old.menu||[])}catch(e){return toast(e.message,true)}try{r.equipment=readEventEquipment(f,old.equipment)}catch(e){return reportGearProblem(f,e.message)}r.brief={};for(let [k] of briefFields){r.brief[k]=r['brief_'+k]||'';delete r['brief_'+k]}r.brief.reserve=num(r.brief_reserve);delete r.brief_reserve;delete r.menuRecipe;delete r.menuPlanned;delete r.gearId;delete r.gearQuantity;
   if(!gearDatesValid(r))return reportGearProblem(f,reviewText('Pickup and return must cover the event dates.','Ophalen en retourneren moeten de evenementdagen omvatten.'));
+  if (old.id) equipmentPlanning.carryPackingProgress(old,r);
   const conflict=equipmentPlanning.reservationConflict(old.id?old:null,{...r,id:old.id},db);
   if(conflict){
     const picker=[...f.querySelectorAll('#equipmentBooking [name=gearId]')].find(input=>input.value===conflict.line.equipmentId);

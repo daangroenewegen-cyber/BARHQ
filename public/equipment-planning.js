@@ -49,7 +49,22 @@ const equipmentPlanning = (() => {
     return null;
   }
 
-  return {windowFor, availability, reservationConflict};
+  function carryPackingProgress(previousEvent, nextEvent) {
+    const previousWindow = windowFor(previousEvent);
+    const nextWindow = windowFor(nextEvent);
+    const previousEnd = previousEvent.brief?.endDate || previousEvent.date;
+    const nextEnd = nextEvent.brief?.endDate || nextEvent.date;
+    if (previousEvent.date !== nextEvent.date || previousEnd !== nextEnd ||
+        previousWindow.from !== nextWindow.from || previousWindow.until !== nextWindow.until) return;
+
+    const packedById = new Map((previousEvent.equipment || []).map(line => [line.equipmentId, line.packed]));
+    for (const line of nextEvent.equipment || []) {
+      const packed = packedById.get(line.equipmentId);
+      if (packed > 0) line.packed = Math.min(packed, line.quantity);
+    }
+  }
+
+  return {windowFor, availability, reservationConflict, carryPackingProgress};
 })();
 
 if (typeof module !== 'undefined') module.exports = equipmentPlanning;
