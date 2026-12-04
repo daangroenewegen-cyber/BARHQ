@@ -49,6 +49,15 @@ const equipmentPlanning = (() => {
     return null;
   }
 
+  function packingTotals(lines = []) {
+    const total = {packed:0, quantity:0};
+    for (const line of lines) {
+      total.packed += line.packed ?? 0;
+      total.quantity += line.quantity;
+    }
+    return total;
+  }
+
   function carryPackingProgress(previousEvent, nextEvent) {
     const previousWindow = windowFor(previousEvent);
     const nextWindow = windowFor(nextEvent);
@@ -64,7 +73,7 @@ const equipmentPlanning = (() => {
     }
   }
 
-  return {windowFor, availability, reservationConflict, carryPackingProgress};
+  return {windowFor, availability, reservationConflict, packingTotals, carryPackingProgress};
 })();
 
 if (typeof module !== 'undefined') module.exports = equipmentPlanning;

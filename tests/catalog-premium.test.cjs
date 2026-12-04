@@ -1,0 +1,51 @@
+const assert=require('node:assert/strict');
+const test=require('node:test');
+const fs=require('node:fs'),path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
+const inline=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>',html.indexOf('<script>'))).replace('boot();','');
+const holds=require('../public/stock-reservations');
+const catalog=new Function('stockReservations',inline+`
+  let app=fresh(); addDemoExamples(app,'2026-12-03'); db=app; mode='demo';
+  db.profile.language='en';
+  const gin=db.stock.find(x=>x.name==='London dry gin');
+  db.events[0].stockReservations=[{stockId:gin.id,unit:'ml',quantity:50}];
+  const stockIndex=stock(), card=stockCatalogCard(gin);
+  stockFormOpen=true;
+  const stockEditor=stock();
+  const recipe=db.recipes.find(x=>x.name==='The Green Saint');
+  const recipeIndex=recipes(), recipeCard=recipeCatalogCard(recipe);
+  openStockDetails.add(gin.id);openRecipeDetails.add(recipe.id);
+  const reopened=stockCatalogCard(gin)+recipeCatalogCard(recipe);
+  db.profile.language='nl'; const local=[stock(),recipes()];
+  return {stockIndex,stockEditor,recipeIndex,card,recipeCard,reopened,local};
+`)({...holds,referenceDay:()=> '2026-12-03'});
+test('stock opens on the catalog, with clean stock metrics and access to bottle controls',()=>{
+  assert.doesNotMatch(catalog.stockIndex,/id="editor"/);
+  assert.match(catalog.stockIndex,/New stock item/);
+  assert.match(catalog.stockIndex,/data-category/);
+  assert.match(catalog.stockEditor,/id="editor"/);
+  assert.match(catalog.card,/Physical<\/dt><dd>[0-9,]+ ml/);
+  assert.match(catalog.card,/Reserved<\/dt><dd>50 ml/);
+  assert.match(catalog.card,/Free<\/dt>/);
+  assert.match(catalog.card,/Adjust bottle 1 level/);
+  assert.match(catalog.card,/Open one bottle/);
+  assert.match(catalog.reopened,/data-stock-id="sample-gin" open/);
+});
+test('recipes put glanceable identity and scaling first but keep quantities, instructions and controls',()=>{
+  assert.match(catalog.recipeIndex,/recipe-scroll/);
+  assert.match(catalog.recipeIndex,/New recipe/);
+  assert.match(catalog.recipeIndex,/Import recipe collection/);
+  assert.match(catalog.recipeCard,/The Green Saint/);
+  assert.match(catalog.recipeCard,/catalog-ingredient-count/);
+  assert.match(catalog.recipeCard,/60 ml/);
+  assert.match(catalog.recipeCard,/Scale recipe · The Green Saint/);
+  assert.match(catalog.recipeCard,/Edit · The Green Saint/);
+  assert.match(catalog.reopened,/data-recipe-id="sample-green-saint" open/);
+});
+test('premium catalog labels remain bilingual',()=>{
+  assert.match(catalog.local[0],/DE VOORRAADKAMER/);
+  assert.match(catalog.local[0],/Nieuw voorraadartikel/);
+  assert.match(catalog.local[0],/Gereserveerd<\/dt>/);
+  assert.match(catalog.local[1],/HET RECEPTENARCHIEF/);
+  assert.match(catalog.local[1],/ingrediënten/);
+});
