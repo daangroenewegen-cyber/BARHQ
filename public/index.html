@@ -642,6 +642,18 @@ button.desk-secondary{border-color:#e4dbc2;background:#203229bc;color:#fff9ed}
 }
 .stock-case-editor{border:1px solid var(--line);border-radius:11px;padding:8px 12px;background:#f8f8f1;min-width:0}
 .stock-case-editor summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;font-weight:700}
+ .stock-pack-section[hidden]{display:none}
+.stock-group-rows{display:grid;gap:8px;margin:8px 0}
+.stock-pack-row,.stock-lot-row{display:grid;align-items:end;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:7px;padding:8px;border:1px solid var(--line);border-radius:8px}
+.stock-lot-row{grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+.stock-pack-row label,.stock-lot-row label,.stock-lot-row input{min-width:0;max-width:100%}
+.stock-lot-row input[type=date]{-webkit-appearance:none;appearance:none}
+.stock-expiry-detail dl>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:5px;border-bottom:1px solid var(--line)}
+.stock-expiry-detail dd{margin:0;text-align:end;flex:none}
+@media (max-width:600px){
+  .stock-pack-row,.stock-lot-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stock-lot-row>label:first-child{grid-column:1/-1}
+}
 .stock-case-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .stock-case-grid label,.stock-case-grid input{min-width:0}
 .stock-case-grid input{min-height:44px}
@@ -739,6 +751,7 @@ button,input,textarea,select{font-family:inherit}
 <script src="event-prep.js"></script>
 <script src="stock-reservations.js"></script>
 <script src="stock-cases.js"></script>
+<script src="stock-entries.js"></script>
 <script src="event-closeout.js"></script>
 <script src="crew-briefing.js"></script>
 <script src="event-calendar-export.js"></script>
@@ -757,8 +770,8 @@ function toast(s,error=false){clearTimeout(toastTimer);$('messages').innerHTML=`
 async function api(url,method='GET',body){let res=await fetch(url,{method,headers:{'Content-Type':'application/json'},credentials:'same-origin',body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});let out=await res.json();if(!res.ok)throw Error(out.error||'Request failed');return out}
 function demoSave(){try{localStorage.setItem(localKey,JSON.stringify({db,account,version,sampleVersion:appliedDemoSampleVersion}))}catch{toast('Browser storage unavailable. Export a backup before leaving.',true)}}
 async function commit(next,msg='Saved'){if(busy)return false;if(!canWrite()){toast('Trial ended. Your data is read-only.',true);return false}busy=true;try{if(mode==='server'){let r=await api('/api/workspace','PUT',{db:next,version});db=r.db;version=r.version;account=r.account}else{db=next;version++;demoSave()}toast(msg);return true}catch(e){toast(e.message,true);return false}finally{busy=false}}
-let recipeFormOpen=false,stockFormOpen=false;
-const clone=()=>JSON.parse(JSON.stringify(db));function go(p){captureActiveDraft();eventCopyDraftKey='';if(p!=='invoices')invoicePrefill=null;eventFormOpen=false;recipeFormOpen=false;stockFormOpen=false;page=p;editId=null;search='';render();window.scrollTo(0,0)}function edit(k,i){captureActiveDraft();eventCopyDraftKey='';page=k;editId=i;eventFormOpen=k==='events';recipeFormOpen=k==='recipes';stockFormOpen=k==='stock';if(!['recipes','stock'].includes(k))search='';render();document.getElementById('editor')?.scrollIntoView({block:'start',behavior:'smooth'})}function cancelEdit(){if(page==='events'){captureActiveDraft();if(readDraft(eventDraftId())&&!confirm(reviewText('Discard this event draft?','Dit evenementconcept weggooien?')))return;clearDraft(eventDraftId());eventCopyDraftKey='';}editId=null;eventFormOpen=false;recipeFormOpen=false;stockFormOpen=false;render();if(page==='events')document.querySelector('.events-calendar button')?.focus();if(page==='recipes')document.querySelector('.recipe-new')?.focus();if(page==='stock')document.querySelector('.stock-new')?.focus()}function find(k){return db[k].find(r=>r.id===editId)||{}}
+let recipeFormOpen=false,stockFormOpen=false,stockReceiptId='';
+const clone=()=>JSON.parse(JSON.stringify(db));function go(p){stockReceiptId='';captureActiveDraft();eventCopyDraftKey='';if(p!=='invoices')invoicePrefill=null;eventFormOpen=false;recipeFormOpen=false;stockFormOpen=false;page=p;editId=null;search='';render();window.scrollTo(0,0)}function edit(k,i){stockReceiptId='';captureActiveDraft();eventCopyDraftKey='';page=k;editId=i;eventFormOpen=k==='events';recipeFormOpen=k==='recipes';stockFormOpen=k==='stock';if(!['recipes','stock'].includes(k))search='';render();document.getElementById('editor')?.scrollIntoView({block:'start',behavior:'smooth'})}function cancelEdit(){stockReceiptId='';if(page==='events'){captureActiveDraft();if(readDraft(eventDraftId())&&!confirm(reviewText('Discard this event draft?','Dit evenementconcept weggooien?')))return;clearDraft(eventDraftId());eventCopyDraftKey='';}editId=null;eventFormOpen=false;recipeFormOpen=false;stockFormOpen=false;render();if(page==='events')document.querySelector('.events-calendar button')?.focus();if(page==='recipes')document.querySelector('.recipe-new')?.focus();if(page==='stock')document.querySelector('.stock-new')?.focus()}function find(k){return db[k].find(r=>r.id===editId)||{}}
 const categoryFilters={stock:'',recipes:''};
 
 function recordCategory(kind,record) {
@@ -836,7 +849,16 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
 function render(){document.documentElement.classList.remove('mobile-menu-open');db.stock??=[];db.team??=[];if(!account){renderAuth();return}let p=profile();$('app').dataset.mobileMenuSide=mobileMenuSide(p);document.documentElement.lang=p.language||'en';const trial=mode==='demo'?ui('Local demo'):active()?ui('Test subscription'):daysLeft()?(p.language==='nl'?`${daysLeft()} dagen proefperiode over`:`${daysLeft()} days left in trial`):ui('Trial ended');const nav=[['Overview',['dashboard']],['Business',['events','clients','invoices','rate','team']],['Bar operations',['stock','recipes','bulk','equipment']],['Workspace',['settings']]].map(([label,keys])=>`<div class="navgroup"><div class="navlabel">${ui(label)}</div>${keys.map(k=>{let i=NAV.find(x=>x[0]===k)[2];return `<button class="${page===k?'active':''}" ${page===k?'aria-current="page"':''} onclick="go('${k}')">${icon(i)}${E(navName(k))}</button>`}).join('')}</div>`).join('');const mobile=['dashboard','events','invoices','stock','recipes'].map(k=>`<button class="${page===k?'active':''}" ${page===k?'aria-current="page"':''} onclick="go('${k}')">${icon(NAV.find(x=>x[0]===k)[2])}${E(navName(k))}</button>`).join('');$('app').innerHTML=`<div class="mobilehead"><div class="brand">BAR<span>HQ.</span></div><button id="mobileMenuButton" class="mobile-menu-toggle" type="button" onclick="toggleMobileMenu()" aria-controls="sidebar" aria-expanded="false" aria-label="${E(ui('Open menu'))}">${icon('menu')}</button></div><div class="mobile-menu-scrim" id="mobileMenuScrim" hidden aria-hidden="true" onclick="setMobileMenu(false,true)"></div><div class="shell"><aside id="sidebar"><div class="brand">BAR<span>HQ.</span></div><div class="brand-rule" aria-hidden="true"></div><div class="nav">${nav}</div><div class="sidefoot">${p.logo?`<div class="sidebrand">${logoMarkup(p.logo)}</div>`:""}<strong>${E(p.name||'Your business')}</strong><br><small>${mode==='demo'?ui('Local demo'):E(account.email)}</small><button onclick="signOut()">${ui(mode==='demo'?'Exit demo':'Sign out')}</button></div></aside><main class="main"><header class="top"><h1>${E(navName(page))}</h1>${mode==='demo'?`<span class="workspace-note">${ui('Local demo · Saved in this browser')}</span>`:`<span class="pill ${active()?'':daysLeft()?'warn':'red'}">${trial}</span>`}</header>${({dashboard,invoices,clients,recipes,bulk,equipment,rate,events,settings,stock,team}[page]||dashboard)()}</main></div><nav class="mobilebar" aria-label="Main navigation">${mobile}</nav>`;if(page==='invoices')invoiceCalc();if(page==='bulk')bulkCalc();if(page==='rate')rateCalc();if(page==='events'){
   const eventForm=$('editor')?.querySelector('form');
   if(eventForm) wireBookingReview(eventForm);
-}if(page==='stock'){updateBottleTotal();refreshStockCaseTotal($('editor')?.querySelector('form'))}}
+}if(page==='stock'){
+  const form=$('editor')?.querySelector('form');
+  if(form){
+    stockCategoryChanged(form);
+    form.addEventListener('input',()=>refreshStockPackaging(form));
+    form.addEventListener('invalid',event=>{
+      for(let d=event.target.closest('details');d;d=d.parentElement.closest('details'))d.open=true;
+    },true);
+  }
+}}
 function renderAuth(){document.documentElement.classList.remove('mobile-menu-open');document.documentElement.lang='en';let signup=authTab==='signup';$('app').innerHTML=`<div class="auth"><section class="authvisual"><div class="brand">BAR<span>HQ.</span></div><div><h1>Run your bar business.</h1><p>Plan your events, track what’s on the bar, and invoice your clients.</p></div></section><main class="authbody"><div class="brand">BAR<span>HQ.</span></div><div class="eyebrow">PRIVATE BETA · V1.2</div><h1>${signup?'Your business starts here.':'Welcome back.'}</h1><p class="muted">${mode==='server'?'Create a real test account on this server.':'Try the functional demo without a server or password.'}</p>${mode==='server'?`<div class="row" style="margin-top:15px">${btn('Create account',"authTab='signup';renderAuth()",signup?'secondary':'ghost')}${btn('Sign in',"authTab='login';renderAuth()",signup?'ghost':'secondary')}</div><form class="stack" onsubmit="event.preventDefault();authenticate(this)">${signup?field('name','Business name','','text','required maxlength="120"'):''}${field('email','Email address','','email','required autocomplete="email"')}${field('password','Password','','password',`required minlength="10" autocomplete="${signup?'new-password':'current-password'}"`)}${signup?`<div class="formgrid">${select('language','Preferred language',langOptions(),'en')}${select('country','Business registration country',countryOptions(),'NL')}</div>${planChoices('professional')}<p class="hint">14 days free. Limited records. No card or charges in this beta.</p>`:''}<button>${signup?'Create test account':'Sign in'}</button></form><div class="line"></div>`:''}<button class="${mode==='server'?'ghost':'secondary'}" onclick="startDemo()">${mode==='server'?'Try local demo instead':'Open interactive demo'}</button><p class="hint authfooter">The demo is not a secure account or cloud service. Use fictional data only.</p></main></div>`}
 function planChoices(chosen){return `<div class="stack">${Object.entries(PLANS).map(([k,[name,price]])=>`<label class="planopt"><input type="radio" name="plan" value="${k}" ${chosen===k?'checked':''}><span class="desc"><strong>${name}</strong><br><small>${ui(k==='essential'?'Core tools':k==='professional'?'Full solo workspace':'Team tier preview')}</small></span><strong>€${price.toFixed(2)}/mo</strong></label>`).join('')}</div>`}
 async function authenticate(f){if(busy)return;busy=true;try{let r=await api(authTab==='signup'?'/api/register':'/api/login','POST',formData(f));account=r.account;db=r.db;version=r.version;mode='server';go('dashboard')}catch(e){toast(e.message,true)}finally{busy=false}}
@@ -1160,6 +1182,16 @@ function catalogAmount(value,unit){return E(catalogDisplayNumber(value))+' '+E(u
 function catalogAction(label,name,handler,kind='ghost'){
   return `<button type="button" class="${kind} small" aria-label="${E(label+' · '+name)}" onclick="${handler}">${E(label)}</button>`;
 }
+function stockExpiryMarkup(r,lots){
+  if(!lots.length)return '';
+  const undated=Math.max(0,stockEntries.physical(r)-lots.reduce((sum,row)=>sum+row.quantity,0));
+  return `<section class="stock-expiry-detail"><h3>${E(stockCopy('Expiry by batch','Houdbaarheid per partij'))}</h3>
+    <dl>${lots.map(row=>`<div><dt><time datetime="${E(row.date)}">${E(dateFmt(row.date))}</time>
+      ${row.date<today()?`<small class="pill warn">${E(stockCopy('Past date','Over datum'))}</small>`:''}</dt>
+      <dd>${catalogAmount(row.quantity,r.unit)}</dd></div>`).join('')}
+      ${undated>1e-8?`<div><dt>${E(stockCopy('No expiry recorded','Geen houdbaarheidsdatum vastgelegd'))}</dt><dd>${catalogAmount(undated,r.unit)}</dd></div>`:''}
+    </dl></section>`;
+}
 function stockCatalogCard(r){
   const q=stockReservations.usable(r,db.events,stockReservations.referenceDay()),low=stockAmount(r)<r.minimum;
   const title=E(r.name), category=E(ui(recordCategory('stock',r)));
@@ -1169,7 +1201,10 @@ function stockCatalogCard(r){
   const caseSizes=Object.keys(cases).map(Number);
   const looseCount=caseSizes.length?stockCases.loose(r):r.closed;
   const breakdown=caseSizes.length?`<small class="catalog-case-count">${caseSizes.map(size=>E((cases[size]||0)+' × '+size+'-pack')).join(' · ')} · ${E(catalogDisplayNumber(looseCount))} ${E(reviewText('loose sealed','los dicht'))}</small>`:'';
-  const packInfo=r.unitSize?`<small>${closed} ${E(reviewText('sealed','dicht'))} · ${open} ${E(reviewText('open','open'))}</small> ${breakdown}`:'';
+  const isProduce=produceStock(r),lots=stockEntries.expiryRows(r);
+  const packInfo=isProduce?(r.producePacks||[]).map(row=>`<small class="catalog-case-count">${E(catalogDisplayNumber(row.count))} × ${E(row.kind==='bundle'?stockCopy('bundle','bundel'):stockCopy('case','kist / doos'))} · ${catalogAmount(row.amount,r.unit)} ${E(stockCopy('each','per stuk'))}</small>`).join(''):
+    r.unitSize?`<small>${closed} ${E(reviewText('sealed','dicht'))} · ${open} ${E(reviewText('open','open'))}</small> ${breakdown}`:'';
+  const expirySummary=lots.length?`<small class="catalog-case-count">${catalogAmount(lots[0].quantity,r.unit)} · ${E(stockCopy('Expiry','Houdbaar tot'))} ${E(dateFmt(lots[0].date))}${lots.length>1?' +'+(lots.length-1):''}</small>`:'';
   const warning=q.excess>1e-8||q.incompatible;
   const metrics=[
     [reviewText('Physical','Fysiek'),q.present], [reviewText('Reserved','Gereserveerd'),q.reserved], [reviewText('Free','Vrij'),q.available]
@@ -1177,7 +1212,7 @@ function stockCatalogCard(r){
   return `<article class="record catalog-entry catalog-stock">
     <details class="stock-details" data-stock-id="${E(r.id)}" ${openStockDetails.has(r.id)?'open':''} ontoggle="stockDetailsToggle(this)">
       <summary><div class="stock-summary catalog-summary">
-        <div class="catalog-head"><div class="catalog-identity"><p class="catalog-kicker">${category}</p><strong class="catalog-name">${title}</strong>${packInfo}</div>
+        <div class="catalog-head"><div class="catalog-identity"><p class="catalog-kicker">${category}</p><strong class="catalog-name">${title}</strong>${packInfo}${expirySummary}</div>
           <div class="catalog-badges">${low?`<span class="pill warn">${E(reviewText('Low stock','Lage voorraad'))}</span>`:''}${warning?`<span class="pill red">${E(reviewText('Check holds','Check reserveringen'))}</span>`:''}</div></div>
         <dl class="catalog-metrics" aria-label="${detailsLabel}">${metrics.map(([label,qty])=>`<div><dt>${E(label)}</dt><dd>${catalogAmount(qty,q.unit)}</dd></div>`).join('')}</dl>
       </div></summary>
@@ -1186,12 +1221,13 @@ function stockCatalogCard(r){
         <dl class="catalog-facts">
           <div><dt>${E(reviewText('Stock value','Voorraadwaarde'))}</dt><dd>${money(stockValue(r))}</dd></div>
           ${r.location?`<div><dt>${E(reviewText('Location','Locatie'))}</dt><dd>${E(r.location)}</dd></div>`:''}
-          ${r.expiry?`<div><dt>${E(reviewText('Expiry','Houdbaar tot'))}</dt><dd>${E(dateFmt(r.expiry))}</dd></div>`:''}
         </dl>
-        ${bottleVisual(r)}
+        ${stockExpiryMarkup(r,lots)}
+        ${isProduce?'':bottleVisual(r)}
         <div class="catalog-actions">
-          ${canWrite()?caseSizes.map(size=>catalogAction(reviewText('Unpack one '+size+'-pack','Maak één '+size+'-pack los'),r.name,`unpackStockCase('${r.id}',${size})`,'ghost stock-unpack')).join(''):''}
-          ${r.unitSize>0&&looseCount>0&&canWrite()?catalogAction(ui(bottleKind(r)?'Open one bottle':'Open one pack'),r.name,`openPack('${r.id}')`,'secondary'):''}
+          ${canWrite()?catalogAction(stockCopy('Add stock','Voorraad toevoegen'),r.name,`newStockItem('${r.id}')`,'secondary'):''}
+          ${canWrite()&&!isProduce?caseSizes.map(size=>catalogAction(reviewText('Unpack one '+size+'-pack','Maak één '+size+'-pack los'),r.name,`unpackStockCase('${r.id}',${size})`,'ghost stock-unpack')).join(''):''}
+          ${!isProduce&&r.unitSize>0&&looseCount>0&&canWrite()?catalogAction(ui(bottleKind(r)?'Open one bottle':'Open one pack'),r.name,`openPack('${r.id}')`,'secondary'):''}
           ${catalogAction(ui('Edit'),r.name,`edit('stock','${r.id}')`)}
           ${catalogAction(ui('Delete'),r.name,`remove('stock','${r.id}')`,'danger')}
         </div>
@@ -2754,7 +2790,7 @@ function pointerBottle(e,svg){
 function dragBottle(e,svg){if(e.button!==0||!e.isPrimary)return;e.preventDefault();svg.setPointerCapture(e.pointerId);pointerBottle(e,svg)}
 function moveBottle(e,svg){if(svg.hasPointerCapture(e.pointerId))pointerBottle(e,svg)}
 function endBottleDrag(e,svg){if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId)}
-async function saveBottleLevels(f,id){if(!f.checkValidity()||busy)return;let n=clone(),r=n.stock.find(x=>x.id===id);if(!r||!bottleAmounts(r))return toast('Bottle record changed. Reload and try again.',true);let values=[...f.querySelectorAll('[name=quickLevel]')].map(e=>Number(e.value));if(!changeBottleAmounts(r,values))return toast('Invalid bottle levels.',true);if(await commit(n,'Bottle levels saved'))render()}
+async function saveBottleLevels(f,id){if(!f.checkValidity()||busy)return;let n=clone(),r=n.stock.find(x=>x.id===id);if(!r||!bottleAmounts(r))return toast('Bottle record changed. Reload and try again.',true);let values=[...f.querySelectorAll('[name=quickLevel]')].map(e=>Number(e.value));const previous={...r};if(!changeBottleAmounts(r,values))return toast('Invalid bottle levels.',true);const reconciled=stockEntries.reconcile(previous,stockEntries.physical(r));for(const key of ['expiry','expiryLots','producePacks'])if(Object.hasOwn(reconciled,key))r[key]=reconciled[key];if(await commit(n,'Bottle levels saved'))render()}
 async function openPack(i){let n=clone(),r=n.stock.find(x=>x.id===i);if(!r||!r.closed||!r.unitSize)return;if(stockCases.loose(r)<1)return toast(reviewText('Unpack a case before opening one bottle or can.','Maak eerst een verpakking los voordat je één fles of blik opent.'),true);let amounts=bottleAmounts(r);if(!amounts)return toast('Edit and record each existing open level first.',true);if(amounts.length>=500)return toast('Maximum 500 individual open packs.',true);r.closed--;r.bottleAmounts=[...amounts,r.unitSize];r.open=r.bottleAmounts.length;r.remaining=sumBottles(r.bottleAmounts);if(await commit(n,bottleKind(r)?'Bottle opened':'Pack opened'))render()}
 async function combineBottles(i){let n=clone(),r=n.stock.find(x=>x.id===i);if(!r||!bottleKind(r))return;let amounts=bottleAmounts(r),p=combinePair(amounts,r.unitSize);if(!p)return toast('No two bottles fit into one.',true);if(!confirm('Combine bottle '+(p.first+1)+' ('+amounts[p.first]+' '+r.unit+') and bottle '+(p.second+1)+' ('+amounts[p.second]+' '+r.unit+')? Only combine identical products where permitted.'))return;r.bottleAmounts=amounts.filter((_,idx)=>idx!==p.first&&idx!==p.second);r.bottleAmounts.push(p.total);r.open=r.bottleAmounts.length;r.remaining=sumBottles(r.bottleAmounts);if(await commit(n,'Bottles combined; total stock unchanged'))render()}
 async function unpackStockCase(id,size){
@@ -2772,7 +2808,7 @@ async function unpackStockCase(id,size){
 function stockCaseFields(item){
   return `<details class="wide stock-case-editor" ${stockCases.inCases(item.casePacks)?'open':''}>
     <summary>${E(reviewText('Sealed cases (optional)','Gesloten verpakkingen (optioneel)'))}</summary>
-    <p class="hint">${E(reviewText('Enter full cases here. Count bottles or cans outside a case under Loose sealed bottles / packs. Set the size of one bottle or can above; if counting by can or bottle, use 1.','Vul hier volle verpakkingen in. Tel flessen of blikken buiten een verpakking bij Losse ongeopende flessen / pakken. Vul hierboven de inhoud van één fles of blik in; tel je per blik of fles, gebruik dan 1.'))}</p>
+    <p class="hint">${E(reviewText('Enter full cases here. Count bottles or cans outside a case under Loose sealed containers. Set the size of one bottle or can above; if counting by can or bottle, use 1.','Vul hier volle verpakkingen in. Tel flessen of blikken buiten een verpakking bij Losse ongeopende verpakkingen. Vul hierboven de inhoud van één fles of blik in; tel je per blik of fles, gebruik dan 1.'))}</p>
     <div class="stock-case-grid">${stockCases.sizes.map(size=>field('case'+size,size+'-packs',item.casePacks?.[size]||0,'number','min="0" max="1000000000" step="1" inputmode="numeric" oninput="refreshStockCaseTotal(this.form)"')).join('')}</div>
     <p class="stock-case-total" id="stockCaseTotal" role="status"></p>
   </details>`;
@@ -2800,13 +2836,142 @@ function applyStockFillPreset(select){
 }
 function syncBottleInputs(){let rows=$('bottleRows');if(!rows)return;let f=rows.closest('form'),count=Number(f.elements.open.value),size=Number(f.elements.unitSize.value),old=[...rows.querySelectorAll('[name=bottleAmount]')].map(e=>e.value);if(!Number.isInteger(count)||count<0||count>500)return;$('bottleInputs').hidden=!(size>0);$('bottlePreset').disabled=!(size>0&&count>0);$('bottlePreset').value='';rows.dataset.capacity=size;rows.dataset.unit=f.elements.unit.value;let r={id:'editor',name:f.elements.namedItem('name').value,unitSize:size,unit:f.elements.unit.value,category:f.elements.category.value,bottleShape:f.elements.bottleShape.value};rows.innerHTML=Array.from({length:size>0?count:0},(_,i)=>bottleInput(i,old[i],r)).join('');const guide=$('bottleEditorGuide');if(guide){guide.hidden=!(bottleKind(r)&&count>0&&size>0);guide.textContent=bottleGuide(r)}updateBottleTotal()}
 function updateBottleTotal(){let rows=$('bottleRows');if(!rows)return;let f=rows.closest('form'),a=[...rows.querySelectorAll('[name=bottleAmount]')],size=Number(f.elements.unitSize.value);a.forEach(e=>e.max=String(size));$('bottleInputs').hidden=!(size>0);$('bottleTotal').textContent=ui('Total remaining: ')+sumBottles(a.map(e=>Number(e.value)||0))+' '+f.elements.unit.value}
-function newStockItem(){
-  if(!canAdd('stock'))return toast(showLimit('stock'),true);
+const stockCategoryNames=['Spirits','Wine','Bitters','Fruit & vegetables','Mixers','Syrups','Infusions','Other'];
+const stockCountUnits=['ml','l','g','kg','piece','bottle','can'];
+const produceCountUnits=['piece','g','kg'];
+const produceStock=r=>r.category==='Fruit & vegetables';
+const stockCopy=(en,nl)=>reviewText(en,nl);
+const stockUnitChoices=(category,legacy='')=>[...new Set([...(category==='Fruit & vegetables'?produceCountUnits:stockCountUnits),...(stockCountUnits.includes(legacy)?[legacy]:[])])].map(value=>[value,value]);
+function stockPackRow(row={}){
+  return `<div class="stock-pack-row" data-produce-row>
+    ${select('produceKind',stockCopy('Type','Type'),[['bundle',stockCopy('Bundle','Bundel')],['case',stockCopy('Case','Kist / doos')]],row.kind||'bundle')}
+    ${field('produceCount',stockCopy('Number of packs','Aantal verpakkingen'),row.count??'','number','required min="1" max="1000000000" step="1" inputmode="numeric"')}
+    ${field('produceAmount',stockCopy('Amount per pack','Hoeveelheid per verpakking'),row.amount??'','number','required min="0.000001" max="1000000000" step="any" inputmode="decimal"')}
+    <button type="button" class="ghost small" data-stock-remove onclick="removeStockGroup(this)">${E(ui('Remove'))}</button>
+  </div>`;
+}
+function stockLotRow(row={}){
+  return `<div class="stock-lot-row" data-expiry-row>
+    ${field('lotDate',stockCopy('Expiry date','Houdbaar tot'),row.date||'','date','required')}
+    ${field('lotQuantity',stockCopy('Amount expiring','Hoeveelheid die verloopt'),row.quantity??'','number','required min="0.000001" max="1000000000" step="any" inputmode="decimal"')}
+    <button type="button" class="ghost small" data-stock-remove onclick="removeStockGroup(this)">${E(ui('Remove'))}</button>
+  </div>`;
+}
+function addStockGroup(button,kind){
+  const list=kind==='produce'?'producePackRows':'stockLotRows';
+  const holder=button.form.querySelector('#'+list);
+  if(holder.children.length>=100)return toast(stockCopy('Maximum 100 separate rows. Combine rows with the same details.','Maximaal 100 afzonderlijke regels. Voeg regels met dezelfde details samen.'),true);
+  holder.insertAdjacentHTML('beforeend',kind==='produce'?stockPackRow():stockLotRow());
+  holder.lastElementChild.querySelector('input,select')?.focus();
+  refreshStockPackaging(button.form);
+}
+function removeStockGroup(button){const form=button.form;button.closest('[data-produce-row],[data-expiry-row]').remove();refreshStockPackaging(form);}
+function readProducePacks(form){
+  return [...form.querySelectorAll('[data-produce-row]')].map(row=>({kind:row.querySelector('[name=produceKind]').value,count:Number(row.querySelector('[name=produceCount]').value),amount:Number(row.querySelector('[name=produceAmount]').value)}));
+}
+function refreshStockPackaging(form){
+  if(!form?.elements.category)return;
+  const produce=form.elements.category.value==='Fruit & vegetables';
+  if(!produce)return refreshStockCaseTotal(form);
+  const target=form.querySelector('#produceStockTotal');
+  let qty=Number(form.elements.produceLoose.value)+stockEntries.packAmount(readProducePacks(form));
+  target.textContent=stockCopy('Total in stock: ','Totaal op voorraad: ')+catalogDisplayNumber(qty)+' '+form.elements.unit.value;
+}
+function toggleStockGroup(form,selector,hidden){
+  const group=form.querySelector(selector);
+  group.hidden=hidden;
+  for(const control of group.querySelectorAll('input,select,button'))control.disabled=hidden;
+}
+function stockCategoryChanged(form,resetUnit=false){
+  if(!form?.elements.category)return;
+  const category=form.elements.category.value,produce=category==='Fruit & vegetables';
+  let unit=form.elements.unit.value;
+  const legacy=db.stock.find(x=>x.id===(editId||stockReceiptId));
+  const choices=stockUnitChoices(category,legacy?.category===category?legacy.unit:'');
+  if(!choices.some(v=>v[0]===unit))unit=produce?'piece':'ml';
+  if(resetUnit&&produce)unit=produceCountUnits.includes(unit)?unit:'piece';
+  if(resetUnit&&!produce&&unit==='piece'&&['Spirits','Wine','Bitters','Mixers','Syrups','Infusions'].includes(category))unit='ml';
+  form.elements.unit.innerHTML=opts(choices,unit);
+  if(resetUnit&&!editId&&!stockReceiptId&&category==='Other'&&form.elements.unitSize.value==='750'){
+    form.elements.unitSize.value='0';
+    if(unit==='ml'){unit='piece';form.elements.unit.value=unit;}
+  }
+  toggleStockGroup(form,'#produceStockFields',!produce);
+  toggleStockGroup(form,'#containerStockFields',produce);
+  if(!produce){
+    syncBottleInputs();
+    const size=Number(form.elements.unitSize.value);
+    form.querySelector('#stockShapeField').hidden=!(size>0&&bottleKind({category,unit}));
+    form.elements.open.closest('label').hidden=!(size>0);
+    form.elements.quantity.closest('label').hidden=size>0;
+  }
+  refreshStockPackaging(form);
+}
+function matchingStock(name){const key=stockEntries.normalizeName(name);return key?db.stock.filter(item=>stockEntries.normalizeName(item.name)===key):[];}
+function stockNameChanged(field){
+  const f=field.form,matches=matchingStock(field.value);
+  const information=f.querySelector('#stockMatchNotice');
+  if(!editId&&!stockReceiptId&&matches.length===1){
+    const same=matches[0];
+    f.elements.category.value=same.category;
+    stockCategoryChanged(f);
+    if([...f.elements.unit.options].some(option=>option.value===same.unit))f.elements.unit.value=same.unit;
+    f.elements.unitSize.value=same.unitSize;
+    f.elements.bottleShape.value=same.bottleShape||'';
+    stockCategoryChanged(f);
+    information.textContent=stockCopy('Matching product found. Saving will add to ','Bestaand product gevonden. Opslaan telt op bij ')+same.name+'.';
+  }else if(!editId&&matches.length>1&&!stockReceiptId)information.textContent=stockCopy('More than one existing entry matches. Use Add stock on the intended product.','Meerdere records komen overeen. Kies Voorraad toevoegen bij het bedoelde product.');
+  else if(!editId&&!stockReceiptId)information.textContent='';
+}
+function stockProductEditor(r,receipt,editing){
+  const produce=produceStock(r), hasLegacyProduce=produce&&r.unitSize>0;
+  const production=stockEntries.packAmount(r.producePacks||[]);
+  const produceLoose=editing&&produce?Math.max(0,stockEntries.physical(r)-production):0;
+  const modelNotice=receipt?stockCopy('Only enter the new stock arriving. It will add to ','Vul alleen de nieuwe ontvangst in. Die wordt opgeteld bij ')+receipt.name+'.':'';
+  const expiry=editing?`<details class="wide stock-case-editor" ${stockEntries.expiryRows(r).length?'open':''}>
+    <summary>${E(stockCopy('Expiry quantities','Hoeveelheden per houdbaarheidsdatum'))}</summary>
+    <p class="hint">${E(stockCopy('Enter the amount for each expiry date in the selected counting unit. The rest has no recorded date.','Vul per houdbaarheidsdatum de hoeveelheid in de gekozen eenheid in. De rest heeft geen geregistreerde datum.'))}</p>
+    <div id="stockLotRows" class="stock-group-rows">${stockEntries.expiryRows(r).map(stockLotRow).join('')}</div>
+    ${btn(stockCopy('+ Add expiry date','+ Voeg houdbaarheidsdatum toe'),"addStockGroup(this,'expiry')",'ghost small')}
+  </details>`:field('receiveExpiry',stockCopy('Expiry of this delivery (optional)','Houdbaar tot voor deze ontvangst (optioneel)'),'','date');
+  const spec=r.unitSize??750;
+  const renderBottles=produce?{...r,unitSize:0,open:0}:r;
+  return editor('stock',
+    suggestedField('name','Product name',r.name,db.stock.map(x=>x.name),'required maxlength="300" oninput="stockNameChanged(this)" onchange="stockNameChanged(this)"'+(receipt?' readonly':''))+
+    select('category','Category',stockCategoryNames.map(v=>[v,v]),r.category,'onchange="stockCategoryChanged(this.form,true)"')+
+    `<p class="wide hint" id="stockMatchNotice" role="status">${E(modelNotice)}</p>`+
+    select('unit','Counting unit',stockUnitChoices(r.category,editing||receipt?r.unit:''),stockUnitChoices(r.category,editing||receipt?r.unit:'').some(pair=>pair[0]===r.unit)?r.unit:(produce?'piece':'ml'),'onchange="stockCategoryChanged(this.form)"')+
+    `<div class="wide formgrid stock-pack-section" id="produceStockFields" ${produce?'':'hidden'}>
+      ${field('produceLoose',stockCopy('Loose amount','Losse hoeveelheid'),produceLoose,'number','min="0" max="1000000000" step="any" inputmode="decimal"')}
+      ${hasLegacyProduce?`<p class="wide hint">${E(stockCopy('Existing bottle-format stock is shown as its total loose amount. Saving keeps that total unless you edit it.','Bestaande voorraad in flesformaat staat als totale losse hoeveelheid. Opslaan behoudt dit totaal tenzij je het wijzigt.'))}</p>`:''}
+      <details class="wide stock-case-editor" ${r.producePacks?.length?'open':''}><summary>${E(stockCopy('Bundles or cases (optional)','Bundels of kisten (optioneel)'))}</summary>
+        <p class="hint">${E(stockCopy('Count full bundles or cases and enter the amount in each, in the selected unit. Count anything outside a pack as loose.','Tel volle bundels of kisten en vul de hoeveelheid per verpakking in, in de gekozen eenheid. Tel losse voorraad apart.'))}</p>
+        <div id="producePackRows" class="stock-group-rows">${(r.producePacks||[]).map(stockPackRow).join('')}</div>
+        ${btn(stockCopy('+ Add bundle or case','+ Voeg bundel of kist toe'),"addStockGroup(this,'produce')",'ghost small')}
+      </details><p class="wide stock-case-total" id="produceStockTotal" role="status"></p></div>`+
+    `<div class="wide formgrid stock-pack-section" id="containerStockFields" ${produce?'hidden':''}>
+      ${field('unitSize',stockCopy('Amount per container (0 for loose stock)','Inhoud per verpakking (0 voor losse voorraad)'),spec,'number','min="0" step="any" onchange="stockCategoryChanged(this.form)"')}
+      ${field('closed',stockCopy('Loose sealed containers','Losse ongeopende verpakkingen'),stockCases.loose(r),'number','min="0" max="1000000000" step="1" inputmode="numeric" oninput="refreshStockCaseTotal(this.form)"')}
+      ${stockCaseFields(r)}
+      ${field('open',stockCopy('Opened containers','Geopende verpakkingen'),r.open??0,'number','min="0" max="500" step="1" onchange="syncBottleInputs()"')}
+      ${bottleInputs(renderBottles)}
+      <div id="stockShapeField" ${bottleKind(r)?'':'hidden'}>${select('bottleShape','Bottle shape (visual estimate)',[['','Automatic'],['tall','Tall round spirit bottle'],['square','Square spirit bottle'],['round','Rounded / wide bottle'],['wine','Wine bottle'],['bitters','Bitters bottle'],['absolut','Absolut Original'],['kahlua','Kahlúa Original'],['angostura','Angostura Aromatic Bitters']],r.bottleShape||'','onchange="syncBottleInputs()"')}</div>
+      ${field('quantity',stockCopy('Loose quantity (if container size is 0)','Losse hoeveelheid (als inhoud per verpakking 0 is)'),r.quantity??0,'number','min="0" step="any"')}
+    </div>`+expiry+
+    field('cost',stockCopy('Cost per container or counting unit','Kosten per verpakking of teleenheid'),r.cost??0,'number','min="0" step="any"')+
+    field('minimum','Minimum stock in selected unit',r.minimum??0,'number','min="0" step="any"')+
+    suggestedField('supplier','Supplier',r.supplier,db.stock.map(x=>x.supplier))+
+    suggestedField('location','Storage location',r.location,['Bar','Backbar','Storage','Warehouse','Fridge','Freezer',...db.stock.map(x=>x.location)])+
+    area('notes','Notes',r.notes),'saveStock');
+}
+function newStockItem(receiptId=''){
+  if(!canWrite()||(!receiptId&&!canAdd('stock')&&!db.stock.length))return toast(showLimit('stock')||ui('Trial ended.'),true);
+  stockReceiptId=receiptId;
   editId=null;
   stockFormOpen=true;
   render();
   $('editor')?.scrollIntoView({block:'start'});
-  $('editor')?.querySelector('[name=name]')?.focus({preventScroll:true});
+  $('editor')?.querySelector(receiptId?'[name=unit]':'[name=name]')?.focus({preventScroll:true});
 }
 function stock(){
   const active=stockFormOpen||Boolean(editId);
@@ -2820,16 +2985,78 @@ function stock(){
     [reviewText('Past recorded expiry','Over datum'),catalogDisplayNumber(db.stock.filter(x=>x.expiry&&x.expiry<today()).length)]
   ];
   const inventory=`<div class="stack catalog-stockroom"><section class="catalog-ledger" aria-label="${E(reviewText('Stock overview','Voorraadoverzicht'))}"><dl>${metrics.map(([label,value])=>`<div><dt>${E(label)}</dt><dd>${E(value)}</dd></div>`).join('')}</dl></section>${recordsPanel('stock','Stock inventory',toolbar)}</div>`;
-  let r={category:'Spirits',unit:'ml',...find('stock')};
-  return `<div class="recipe-workspace stock-workspace ${active?'is-editing':''}">${active?editor('stock',suggestedField('name','Product name',r.name,[...db.stock.map(x=>x.name),...db.recipes.flatMap(x=>x.ingredients.map(i=>i.name))],'required onchange="syncBottleInputs()"')+select('category','Category',['Spirits','Wine','Bitters','Fruit & vegetables','Mixers','Syrups','Infusions','Other'].map(v=>[v,v]),r.category||'Spirits','onchange="syncBottleInputs()"')+select('unit','Counting unit',['ml','l','g','kg','piece','bottle','can'].map(v=>[v,v]),r.unit||'ml','onchange="syncBottleInputs()"')+field('unitSize','Bottle / pack size (0 for loose stock)',r.unitSize??750,'number','min="0" step="any" onchange="syncBottleInputs();refreshStockCaseTotal(this.form)"')+field('closed',reviewText('Loose sealed bottles / packs','Losse ongeopende flessen / pakken'),stockCases.loose(r),'number','min="0" max="1000000000" step="1" inputmode="numeric" oninput="refreshStockCaseTotal(this.form)"')+stockCaseFields(r)+field('open','Opened bottles / packs',r.open??0,'number','min="0" max="500" step="1" onchange="syncBottleInputs()"')+bottleInputs(r)+select('bottleShape','Bottle shape (visual estimate)',[['','Automatic'],['tall','Tall round spirit bottle'],['square','Square spirit bottle'],['round','Rounded / wide bottle'],['wine','Wine bottle'],['bitters','Bitters bottle'],['absolut','Absolut Original'],['kahlua','Kahlúa Original'],['angostura','Angostura Aromatic Bitters']],r.bottleShape||'','onchange="syncBottleInputs()"')+field('quantity','Loose quantity (if pack size is 0)',r.quantity??0,'number','min="0" step="any"')+field('cost','Cost per pack or loose unit',r.cost??0,'number','min="0" step="any"')+field('minimum','Minimum stock in selected unit',r.minimum??0,'number','min="0" step="any"')+suggestedField('supplier','Supplier',r.supplier,db.stock.map(x=>x.supplier))+suggestedField('location','Storage location',r.location,['Bar','Backbar','Storage','Warehouse','Fridge','Freezer',...db.stock.map(x=>x.location)])+field('expiry','Earliest expiry',r.expiry,'date')+area('notes','Notes',r.notes),'saveStock'):''}${inventory}</div>`}
-function saveStock(f){let r=formData(f);delete r.bottleAmount;for(let k of ['closed','open','quantity','unitSize','cost','minimum'])r[k]=num(r[k]);
-  const cases=stockCases.normalize(readStockCases(f.elements)),sealed=cases&&stockCases.sealed(r.closed,cases);
-  for(const size of stockCases.sizes)delete r['case'+size];
-  if(sealed===null)return toast(reviewText('Use valid whole bottle and case counts.','Vul geldige hele aantallen flessen en verpakkingen in.'),true);
-  if(stockCases.inCases(cases)&&!(r.unitSize>0))return toast(reviewText('Set a size per bottle or can to save sealed cases.','Vul de inhoud per fles of blik in om gesloten verpakkingen op te slaan.'),true);
-  r.closed=sealed;
-  r.casePacks=Object.keys(cases).length||find('stock').casePacks?cases:undefined;
-  let inputs=[...f.querySelectorAll('[name=bottleAmount]')];if(r.unitSize>0){if(inputs.length!==r.open||r.open>500||inputs.some(e=>e.value===''||!Number.isFinite(Number(e.value))||Number(e.value)<0||Number(e.value)>r.unitSize))return toast('Enter a valid remaining amount for each opened bottle or pack.',true);r.bottleAmounts=inputs.map(e=>Number(e.value));r.remaining=sumBottles(r.bottleAmounts)}else{r.open=0;r.closed=0;r.bottleAmounts=[];r.remaining=0}upsert('stock',r)}
+  const receipt=stockReceiptId?db.stock.find(item=>item.id===stockReceiptId):null;
+  const existing=editId?db.stock.find(item=>item.id===editId):null;
+  const r=receipt?{name:receipt.name,category:receipt.category,unit:receipt.unit,unitSize:receipt.unitSize,
+    bottleShape:receipt.bottleShape,cost:receipt.cost,minimum:receipt.minimum,supplier:receipt.supplier,location:receipt.location,open:0}:
+    existing||{category:'Spirits',unit:'ml'};
+  return `<div class="recipe-workspace stock-workspace ${active?'is-editing':''}">${active?stockProductEditor(r,receipt,Boolean(existing)):''}${inventory}</div>`;
+}
+async function saveStock(f){
+  const read=formData(f), old=editId?db.stock.find(item=>item.id===editId):null;
+  const r={name:String(read.name||'').trim(),category:read.category,unit:read.unit,supplier:read.supplier||'',
+    location:read.location||'',notes:read.notes||'',cost:num(read.cost),minimum:num(read.minimum),expiry:'',
+    unitSize:0,quantity:0,closed:0,open:0,remaining:0,bottleAmounts:[],bottleShape:'',casePacks:{},producePacks:[]};
+  // Keep old arbitrary category records readable, but new produce always uses weight or count.
+  if(!r.name)return toast(stockCopy('Enter a product name.','Voer een productnaam in.'),true);
+  if(old&&old.unit!==r.unit&&stockEntries.physical(old)>0)return toast(stockCopy('Keep the counting unit for existing stock. To switch units, start a separately named stock item.','Behoud de teleenheid voor bestaande voorraad. Maak voor een andere eenheid een voorraadartikel met een eigen naam.'),true);
+  if(produceStock(r)){
+    r.producePacks=readProducePacks(f);
+    r.quantity=num(read.produceLoose)+stockEntries.packAmount(r.producePacks);
+  }else{
+    delete r.producePacks;
+    r.unitSize=num(read.unitSize);r.quantity=num(read.quantity);
+    r.bottleShape=read.bottleShape||'';
+    const cases=stockCases.normalize(readStockCases(f.elements)),sealed=cases&&stockCases.sealed(num(read.closed),cases);
+    if(sealed===null)return toast(stockCopy('Use valid whole bottle and case counts.','Vul geldige hele aantallen flessen en verpakkingen in.'),true);
+    if(stockCases.inCases(cases)&&!(r.unitSize>0))return toast(stockCopy('Set the amount in one container before saving sealed cases.','Vul de inhoud per verpakking in om gesloten verpakkingen op te slaan.'),true);
+    if(r.unitSize>0){
+      const amounts=[...f.querySelectorAll('[name=bottleAmount]')];r.open=num(read.open);r.closed=sealed;r.casePacks=cases;
+      if(amounts.length!==r.open||r.open>500||amounts.some(input=>input.value===''||!Number.isFinite(Number(input.value))||Number(input.value)<0||Number(input.value)>r.unitSize)){
+        return toast(stockCopy('Enter a valid remaining amount for each opened container.','Voer per geopende verpakking een geldige resterende hoeveelheid in.'),true);
+      }
+      r.bottleAmounts=amounts.map(input=>Number(input.value));r.remaining=sumBottles(r.bottleAmounts);
+    }
+  }
+  const total=stockEntries.physical(r);
+  try{
+    const rows=old?[...f.querySelectorAll('[data-expiry-row]')].map(row=>({date:row.querySelector('[name=lotDate]').value,quantity:Number(row.querySelector('[name=lotQuantity]').value)})):
+      read.receiveExpiry&&total>0?[{date:read.receiveExpiry,quantity:total}]:[];
+    if(!old&&read.receiveExpiry&&total<=0)return toast(stockCopy('Enter the quantity arriving before adding an expiry date.','Vul de ontvangen hoeveelheid in voordat je een houdbaarheidsdatum invoert.'),true);
+    r.expiryLots=stockEntries.mergeLots([],rows);
+    if(!r.expiryLots)return toast(stockCopy('Check the quantities and dates in the expiry list.','Controleer de hoeveelheden en datums in de lijst.'),true);
+    r.expiry=r.expiryLots[0]?.date||'';
+  }catch{return toast(stockCopy('Check the quantities and dates in the expiry list.','Controleer de hoeveelheden en datums in de lijst.'),true);}
+  if(!stockEntries.validate(r))return toast(stockCopy('Check that package and expiry quantities fit within total stock.','Controleer of verpakkingen en hoeveelheden per datum binnen de totale voorraad passen.'),true);
+  const matches=matchingStock(r.name).filter(item=>item.id!==editId);
+  if(old){
+    if(matches.length&&stockEntries.normalizeName(old.name)!==stockEntries.normalizeName(r.name))return toast(stockCopy('That product already exists. Use Add stock instead of renaming this item.','Dat product bestaat al. Gebruik Voorraad toevoegen in plaats van dit artikel te hernoemen.'),true);
+    // Explicit undefined clears packaging metadata inherited by the general edit helper on category change.
+    r.producePacks=produceStock(r)?r.producePacks:undefined;
+    return upsert('stock',r);
+  }
+  const target=stockReceiptId?matches.find(item=>item.id===stockReceiptId):matches.length===1?matches[0]:null;
+  if(stockReceiptId&&!target||!target&&matches.length>1)return toast(stockCopy('Choose Add stock on the existing product you want to update.','Kies Voorraad toevoegen bij het product dat je wilt aanvullen.'),true);
+  if(!target){stockReceiptId='';return upsert('stock',r);}
+  if(!(total>0))return toast(stockCopy('Enter the new quantity to add.','Vul de nieuwe hoeveelheid in die je wilt toevoegen.'),true);
+  let combined;
+  try{combined=stockEntries.combine(target,r);}
+  catch(error){
+    const words=error.message==='legacy_levels'?stockCopy('Edit the existing product and record its current open levels before adding this delivery.','Bewerk het bestaande product en registreer de geopende hoeveelheden voordat je deze ontvangst toevoegt.'):
+      error.message==='overflow'?stockCopy('This delivery would exceed the stock or batch limit. Check the quantities.','Deze ontvangst overschrijdt de voorraad- of partijlimiet. Controleer de hoeveelheden.'):
+      stockCopy('That product already exists with a different category, unit or container size. Use Add stock on it, or give this variant a distinct name.','Dat product heeft al een andere categorie, eenheid of verpakkingsinhoud. Gebruik Voorraad toevoegen bij dat product, of geef deze variant een eigen naam.');
+    return toast(words,true);
+  }
+  const next=clone();
+  next.stock=next.stock.map(item=>item.id===target.id?combined:item);
+  if(await commit(next,stockCopy('Stock added to ','Voorraad toegevoegd aan ')+target.name)){
+    stockReceiptId='';stockFormOpen=false;editId=null;openStockDetails.add(target.id);
+    search='';categoryFilters.stock='';
+    render();
+    const card=[...document.querySelectorAll('.stock-details')].find(el=>el.dataset.stockId===target.id);
+    card?.scrollIntoView({block:'start'});card?.querySelector('summary')?.focus({preventScroll:true});
+  }
+}
 function team(){let r=find('team');return `<div class="grid">${editor('team',field('name','Full name',r.name,'text','required')+choiceField('role','Role',['Bartender','Barback','Logistics','Event manager','Runner','Host'],r.role||'Bartender')+field('email','Email address',r.email,'email')+field('phone','Phone',r.phone,'tel')+select('status','Engagement',[['Freelancer','Freelancer'],['Employee','Employee'],['Other','Other']],r.status||'Freelancer')+field('rate','Hourly cost',r.rate??30,'number','min="0" step="0.01" required')+area('notes','Availability / notes',r.notes),'saveTeam')}${recordsPanel('team','Team directory')}</div>`}
 function saveTeam(f){let r=formData(f);r.rate=num(r.rate);upsert('team',r)}
 function staffRow(t={}){return `<div class="staffrow formgrid">${select('memberId','Team member',[['','Select team member'],...db.team.map(x=>[x.id,x.name]),...(t.memberId&&!db.team.some(x=>x.id===t.memberId)?[[t.memberId,t.name+' (removed)']]:[])],t.memberId||'','onchange="staffSelected(this)" required')}${field('start','Start',t.start||'','time','onchange="eventCalc()"')}${field('end','End (next day if earlier)',t.end||'','time','onchange="eventCalc()"')}${field('breakMinutes','Unpaid break (minutes)',t.breakMinutes??0,'number','min="0" step="1" oninput="eventCalc()"')}${field('rate','Hourly cost',t.rate??0,'number','min="0" step="0.01" oninput="eventCalc()"')}${field('hours','Hours if no times',t.hours??0,'number','min="0" max="168" step="0.25" oninput="eventCalc()"')}${field('shiftDate','Shift date',t.shiftDate||'','date')}<div class="wide"><button type="button" class="danger small" onclick="this.closest('.staffrow').remove();eventCalc()">${ui("Remove assignment")}</button></div><p class="wide crew-warning" aria-live="polite"></p></div>`}
