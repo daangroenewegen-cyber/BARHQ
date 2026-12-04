@@ -637,6 +637,7 @@ button.desk-secondary{border-color:#e4dbc2;background:#203229bc;color:#fff9ed}
 .stock-case-grid input{min-height:44px}
 .stock-case-total{font-weight:650;color:var(--ink);margin:7px 0}
 .catalog-actions .stock-unpack{min-height:44px}
+.catalog-case-count{display:block;overflow-wrap:anywhere}
 .catalog-entry .stock-details>summary::after,.catalog-entry .recipe-details>summary::after{content:'';position:absolute;right:14px;top:21px;width:7px;height:7px;border:solid #886f41;border-width:0 2px 2px 0;transform:rotate(45deg);line-height:1}
 .catalog-entry details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
 .catalog-entry .catalog-summary{padding:13px 15px;display:grid;gap:9px}
@@ -1158,7 +1159,7 @@ function stockCatalogCard(r){
   const caseSizes=Object.keys(cases).map(Number);
   const looseCount=caseSizes.length?stockCases.loose(r):r.closed;
   const breakdown=caseSizes.length?`<small class="catalog-case-count">${caseSizes.map(size=>E((cases[size]||0)+' × '+size+'-pack')).join(' · ')} · ${E(catalogDisplayNumber(looseCount))} ${E(reviewText('loose sealed','los dicht'))}</small>`:'';
-  const packInfo=r.unitSize?`<small>${closed} ${E(reviewText('sealed','dicht'))} · ${open} ${E(reviewText('open','open'))}</small>${breakdown}`:'';
+  const packInfo=r.unitSize?`<small>${closed} ${E(reviewText('sealed','dicht'))} · ${open} ${E(reviewText('open','open'))}</small> ${breakdown}`:'';
   const warning=q.excess>1e-8||q.incompatible;
   const metrics=[
     [reviewText('Physical','Fysiek'),q.present], [reviewText('Reserved','Gereserveerd'),q.reserved], [reviewText('Free','Vrij'),q.available]
