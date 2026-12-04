@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
 const inline=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>',html.indexOf('<script>'))).replace('boot();','');
 const holds=require('../public/stock-reservations');
-const catalog=new Function('stockReservations',inline+`
+const catalog=new Function('stockReservations','stockCases',inline+`
   let app=fresh(); addDemoExamples(app,'2026-12-03'); db=app; mode='demo';
   db.profile.language='en';
   const gin=db.stock.find(x=>x.name==='London dry gin');
@@ -18,7 +18,7 @@ const catalog=new Function('stockReservations',inline+`
   const reopened=stockCatalogCard(gin)+recipeCatalogCard(recipe);
   db.profile.language='nl'; const local=[stock(),recipes()];
   return {stockIndex,stockEditor,recipeIndex,card,recipeCard,reopened,local};
-`)({...holds,referenceDay:()=> '2026-12-03'});
+`)({...holds,referenceDay:()=> '2026-12-03'},require('../public/stock-cases'));
 test('stock opens on the catalog, with clean stock metrics and access to bottle controls',()=>{
   assert.doesNotMatch(catalog.stockIndex,/id="editor"/);
   assert.match(catalog.stockIndex,/New stock item/);
