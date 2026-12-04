@@ -622,13 +622,23 @@ button.desk-secondary{border-color:#e4dbc2;background:#203229bc;color:#fff9ed}
 .catalog-entry .stock-details,.catalog-entry .recipe-details{background:none;border:0;border-radius:0}
 .catalog-entry .stock-details>summary,.catalog-entry .recipe-details>summary{display:block;position:relative;cursor:pointer;list-style:none;padding:0}
 .catalog-entry summary::-webkit-details-marker{display:none}
-/* Keep native date inputs inside their grid cells, including iOS WebKit. */
 #invoiceForm,#invoiceForm label,#invoiceForm .invoice-line{min-inline-size:0}
-#invoiceForm input[type="date"]{display:block;box-sizing:border-box;inline-size:100%;max-inline-size:100%;min-inline-size:0;min-height:44px}
-#invoiceForm input[type="date"]::-webkit-date-and-time-value{text-align:start;min-width:0}
+#invoiceForm .invoice-date-face{display:none}
+#invoiceForm .invoice-date-control input{display:block;box-sizing:border-box;inline-size:100%;max-inline-size:100%;min-inline-size:0;min-height:44px}
 @media (max-width:520px){
-  #invoiceForm{grid-template-columns:minmax(0,1fr)}
+  #invoiceForm{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:9px}
+  #invoiceForm>label{align-self:end}
   #invoiceForm input,#invoiceForm select,#invoiceForm textarea{box-sizing:border-box;inline-size:100%;max-inline-size:100%;min-inline-size:0}
+  /* The visible box owns the width. The native picker remains the real, labeled input. */
+  #invoiceForm .invoice-date-control{position:relative;display:grid;align-items:center;overflow:hidden;
+    inline-size:100%;max-inline-size:100%;min-inline-size:0;min-height:44px;box-sizing:border-box;
+    margin-top:5px;padding:0 8px;border:1px solid #c9c1b0;border-radius:8px;background:#fffdf9;color:var(--ink)}
+  #invoiceForm .invoice-date-face{display:block;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:clamp(13px,3.8vw,16px);font-weight:650;pointer-events:none}
+  #invoiceForm .invoice-date-control:focus-within{outline:2px solid #476852;outline-offset:1px}
+  #invoiceForm .invoice-date-control input{position:absolute;inset:0;z-index:1;inline-size:100%;block-size:100%;
+    margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:pointer}
+  #invoiceForm .invoice-date-control input::-webkit-calendar-picker-indicator{position:absolute;inset:0;inline-size:100%;block-size:100%;margin:0;padding:0;cursor:pointer}
 }
 .stock-case-editor{border:1px solid var(--line);border-radius:11px;padding:8px 12px;background:#f8f8f1;min-width:0}
 .stock-case-editor summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;font-weight:700}
@@ -1240,7 +1250,20 @@ function invoiceEventNotice(pref){
       <label><input type="checkbox" name="confirmRepeatedInvoice" required> ${E(reviewText('I checked the existing invoices and want another of this type.','Ik heb de bestaande facturen gecontroleerd en wil nog een van dit type.'))}</label>`:''}
   </div>`;
 }
-let invoicePrefill=null;function invoices(){let p=profile(),pref=invoicePrefill;let number=`INV-${String(db.sequence).padStart(4,'0')}`;return `<div class="grid"><section class="card"><div class="sectionhead"><div><h2>${ui("Create invoice")}</h2><p>Number ${number} · ${E(p.currency)}</p></div></div>${notice(showLimit('invoices'))}${!p.address||!p.name?notice('Complete your business name and address in Settings before issuing a real invoice.'):''}${p.taxMode==='standard'&&p.tax===''?notice('No verified tax rate for your country. Enter the applicable tax on each line.'):''}${db.clients.length?'':notice('Add a client in the address book before creating an invoice.') }<form class="formgrid" id="invoiceForm" onsubmit="event.preventDefault();saveInvoice(this)">${invoiceEventNotice(pref)}${select('client','Bill to',[['','Select a client'],...db.clients.filter(x=>!pref||x.id===pref.client).map(x=>[x.id,x.name])],pref?.client||'','required onchange="invoiceClientChanged(this)"')}${field('reference','Booking reference',pref?eventInvoices.reference(pref):'')}${field('issue','Invoice date',today(),'date','required onchange="this.form.due.value=plusDays(this.value,num(profile().terms))"')}${field('due','Due date',plusDays(today(),num(p.terms)),'date','required')}${field('service','Service date',pref?.date||today(),'date','required')}${field('taxNote','Tax note (if applicable)',p.taxMode==='standard'?'':p.taxMode==='exempt'?'Tax exemption — confirm legal wording':'Reverse charge — confirm legal wording')}<div class="wide"><h3>${ui("Invoice items")}</h3><div class="ingredients" id="invoiceRows">${invoiceRow(pref?pref.kind==='standard'
+function invoiceDateField(name,label,value){
+  return `<label class="invoice-date-label">${E(uiLabel(label))}<span class="invoice-date-control"><span class="invoice-date-face" aria-hidden="true">${E(dateFmt(value))}</span><input type="date" name="${E(name)}" required value="${E(value)}" oninput="refreshInvoiceDate(this)" onchange="invoiceDateChanged(this)"></span></label>`;
+}
+function refreshInvoiceDate(input){
+  input.closest('.invoice-date-control').querySelector('.invoice-date-face').textContent=dateFmt(input.value);
+}
+function invoiceDateChanged(input){
+  refreshInvoiceDate(input);
+  if(input.name!=='issue'||!input.value)return;
+  const due=input.form.elements.namedItem('due');
+  due.value=plusDays(input.value,num(profile().terms));
+  refreshInvoiceDate(due);
+}
+let invoicePrefill=null;function invoices(){let p=profile(),pref=invoicePrefill;let number=`INV-${String(db.sequence).padStart(4,'0')}`;return `<div class="grid"><section class="card"><div class="sectionhead"><div><h2>${ui("Create invoice")}</h2><p>Number ${number} · ${E(p.currency)}</p></div></div>${notice(showLimit('invoices'))}${!p.address||!p.name?notice('Complete your business name and address in Settings before issuing a real invoice.'):''}${p.taxMode==='standard'&&p.tax===''?notice('No verified tax rate for your country. Enter the applicable tax on each line.'):''}${db.clients.length?'':notice('Add a client in the address book before creating an invoice.') }<form class="formgrid" id="invoiceForm" onsubmit="event.preventDefault();saveInvoice(this)">${invoiceEventNotice(pref)}${select('client','Bill to',[['','Select a client'],...db.clients.filter(x=>!pref||x.id===pref.client).map(x=>[x.id,x.name])],pref?.client||'','required onchange="invoiceClientChanged(this)"')}${field('reference','Booking reference',pref?eventInvoices.reference(pref):'')}${invoiceDateField('issue','Invoice date',today())}${invoiceDateField('due','Due date',plusDays(today(),num(p.terms)))}${invoiceDateField('service','Service date',pref?.date||today())}${field('taxNote','Tax note (if applicable)',p.taxMode==='standard'?'':p.taxMode==='exempt'?'Tax exemption — confirm legal wording':'Reverse charge — confirm legal wording')}<div class="wide"><h3>${ui("Invoice items")}</h3><div class="ingredients" id="invoiceRows">${invoiceRow(pref?pref.kind==='standard'
       ? {description:pref.name||'Bartending services',quantity:pref.hours||1,rate:db.clients.find(x=>x.id===pref.client)?.rate??p.rate}
       : {description:eventInvoiceLabel(pref.kind)+' · '+pref.name,quantity:1,rate:''}
       : {})}</div><p>${btn('+ Add item',"$('invoiceRows').insertAdjacentHTML('beforeend',invoiceRow({description:''}));invoiceCalc()",'ghost small')}</p></div>${area('notes','Payment instructions / notes','')}<div class="wide totalbox" id="invoiceTotal"></div><div class="wide"><button ${!canAdd('invoices')||!db.clients.length?'disabled':''}>${pref?E(reviewText('Issue invoice','Factuur uitgeven')):ui("Create invoice")}</button><p class="hint">${ui("Invoice records are saved with a snapshot of your billing details. Verify all amounts before sending.")}</p></div></form></section>${recordsPanel('invoices','Invoice register')}</div>`}
