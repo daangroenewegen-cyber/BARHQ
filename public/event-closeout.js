@@ -1,8 +1,7 @@
 (function(root,factory){
-  const api=factory();
-  if(typeof module==='object'&&module.exports)module.exports=api;
-  else root.eventCloseout=api;
-})(typeof globalThis==='object'?globalThis:this,function(){
+  if(typeof module==='object'&&module.exports)module.exports=factory(require('./stock-entries.js'));
+  else root.eventCloseout=factory(root.stockEntries);
+})(typeof globalThis==='object'?globalThis:this,function(stockEntries){
   'use strict';
   const unitLabels=new Set(['ml','l','g','kg','piece','bottle','can']);
   const amount=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1e9;
@@ -69,7 +68,7 @@
   }
   function apply(catalog,record){
     const deductions=new Map(record.stock.filter(row=>row.applied).map(row=>[row.stockId,row.after]));
-    return catalog.map(item=>deductions.has(item.id)?{...item,quantity:deductions.get(item.id)}:item);
+    return catalog.map(item=>deductions.has(item.id)?{...stockEntries.reconcile(item,deductions.get(item.id)),quantity:deductions.get(item.id)}:item);
   }
   return {build,validate,apply};
 });

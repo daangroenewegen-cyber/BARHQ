@@ -2,7 +2,8 @@
 <style>
 :root{--ink:#172a23;--muted:#66756c;--paper:#f6f5f0;--card:#fff;--line:#e4e6df;--green:#204d3d;--gold:#e5b978;--dark:#14241f;--red:#a23f36;--shadow:0 6px 26px #172a2308;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer;min-height:42px;border:0;border-radius:9px;padding:10px 15px;font-weight:650;background:var(--green);color:white;touch-action:manipulation}button:disabled{opacity:.45;cursor:not-allowed}button.secondary{background:#edf1eb;color:var(--green)}button.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}button.danger{background:#faeeeb;color:var(--red)}button.small{font-size:13px;min-height:36px;padding:7px 10px}button:hover:not(:disabled){filter:brightness(.95)}a{color:var(--green)}input,select,textarea{width:100%;border:1px solid #d5dad3;background:white;color:var(--ink);border-radius:8px;padding:10px 12px;min-height:44px;font-size:16px}input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #b18b50;outline-offset:2px}textarea{min-height:85px;resize:vertical}label{display:block;font-size:13px;font-weight:650;color:#42534a;margin:0}label input,label select,label textarea{display:block;margin-top:5px}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,36px);line-height:1.15;letter-spacing:-1.3px}h2{font-size:20px;letter-spacing:-.4px}h3{font-size:16px}p{margin-top:5px}small,.muted{color:var(--muted)}.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.8px;text-transform:uppercase;color:#7a877d}.brand{font-size:28px;letter-spacing:-1.4px;font-weight:900;color:var(--gold);line-height:1}.brand span{color:white}.shell{min-height:100vh;display:grid;grid-template-columns:244px minmax(0,1fr)}aside{position:sticky;top:0;height:100vh;background:var(--dark);padding:30px 19px 20px;display:flex;flex-direction:column;color:#d9e3dc;overflow:auto}aside .brand{margin:0 10px 8px}aside .tag{font-size:12px;color:#a6b6ad;margin:0 10px 27px}.nav{display:grid;gap:4px} .nav button{display:flex;align-items:center;text-align:left;background:transparent;color:#c5d2c9;font-weight:550;gap:11px;padding:11px 12px}.nav button.active{background:#30483d;color:#fff}.nav button.active .ico{color:var(--gold)}.ico{width:21px;height:21px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}.ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.sidefoot{margin-top:auto;padding:17px 8px 0;border-top:1px solid #385046}.sidefoot small{color:#a6b6ad}.sidefoot button{width:100%;margin-top:8px;background:#30483d}.main{min-width:0;padding:30px 36px 60px;max-width:1440px;width:100%;margin:auto;align-self:start}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px;gap:12px}.top .eyebrow{margin-bottom:5px}.pill{display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;background:#e8f0e9;color:#35634c;white-space:nowrap}.pill.warn{background:#fff1d9;color:#805a21}.pill.red{background:#fbe9e5;color:#a23f36}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:var(--shadow);min-width:0}.hero{background:linear-gradient(115deg,#203f32,#2f5945);color:white;padding:25px 27px;border-radius:17px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:16px}.hero p,.hero .eyebrow{color:#c3d7c9}.hero button{background:var(--gold);color:#24362b}.hero h2{font-size:26px}.stat strong{font-size:29px;letter-spacing:-1px;display:block;margin-top:6px;overflow-wrap:anywhere}.stat .ico{color:#77917d}.stat .row{justify-content:space-between}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.stack{display:grid;gap:14px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.wide{grid-column:1/-1}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.sectionhead p{font-size:13px;color:var(--muted)}.sectionhead h2{margin-bottom:2px}.records{display:grid;gap:10px}.record{border:1px solid var(--line);padding:14px;border-radius:11px;display:grid;gap:8px;overflow-wrap:anywhere}.record p{font-size:13px;color:var(--muted)}.record .row{gap:7px}.record strong{font-size:16px}.notice{padding:12px 14px;border-radius:9px;background:#fff3db;color:#765520;font-size:13px;margin:12px 0}.notice.error{background:#fbe9e5;color:#96382e}.empty{padding:27px 12px;text-align:center;color:var(--muted);border:1px dashed #d9dfd6;border-radius:10px;font-size:14px}.line{height:1px;background:var(--line);margin:14px 0}.quick{background:#f7f8f4;border:1px solid var(--line);color:var(--ink);display:flex;align-items:center;gap:10px;text-align:left;padding:14px}.quick .ico{color:var(--green)}.totalbox{background:#eef3ec;padding:16px;border-radius:11px}.totalbox strong{font-size:25px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted)}td:last-child,th:last-child{text-align:right} .ingredients{display:grid;gap:8px}.ingredient{display:grid;grid-template-columns:minmax(0,2fr) minmax(65px,.8fr) minmax(70px,.8fr) 40px;gap:7px;align-items:end}.invoice-line{display:grid;grid-template-columns:minmax(0,2fr) minmax(65px,.7fr) minmax(75px,.8fr) minmax(65px,.7fr) 40px;gap:7px;align-items:end}.ingredient button,.invoice-line button{padding:8px;min-height:44px}.mobilebar,.mobilehead{display:none}.auth{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}.authvisual{background:var(--dark);color:white;padding:50px;display:flex;flex-direction:column;justify-content:space-between;min-height:100vh}.authvisual h1{font-size:clamp(40px,6vw,78px);max-width:650px;letter-spacing:-3px}.authvisual p{color:#b4c8bb;max-width:430px;font-size:17px}.authbody{display:grid;align-content:center;max-width:590px;width:100%;padding:35px;margin:auto}.authbody .brand{display:none}.authbody h1{margin:8px 0 12px}.authbody form{margin-top:16px}.planopt{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;background:white}.planopt input{width:18px;min-height:18px;margin:0}.planopt .desc{flex:1}.planopt:has(input:checked){border-color:var(--green);background:#eff4ed}.toast{position:fixed;bottom:25px;right:25px;max-width:calc(100vw - 32px);background:#183c2c;color:white;border-radius:11px;padding:13px 18px;z-index:20;box-shadow:0 8px 20px #0002}.toast.error{background:#9e3f34}.modal{position:fixed;inset:0;background:#11251db0;display:grid;place-items:center;z-index:15;padding:15px;overflow:auto}.modalbox{background:white;border-radius:15px;width:min(760px,100%);max-height:90vh;overflow:auto;padding:24px}.invoicepaper{color:#16231c;background:white;padding:24px}.invoicepaper .row{align-items:flex-start}.invoicepaper .brand{color:#173d2b}.invoicepaper .brand span{color:#173d2b}.invoicepaper address{white-space:pre-wrap;font-style:normal;overflow-wrap:anywhere}.invoicepaper h1{font-size:27px}.invoicepaper .totalbox{margin-top:18px}.search{max-width:230px}.checkline{display:flex;align-items:center;gap:9px}.checkline input{width:18px;min-height:18px;margin:0}.chartbars{display:flex;align-items:flex-end;gap:12px;height:125px;margin:15px 0 3px}.barcol{height:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0}.barcol div{width:70%;border-radius:5px 5px 0 0;background:#82a58b;min-height:3px}.barcol small{font-size:11px}.hint{font-size:12px;color:var(--muted)}.hidden{display:none!important}.authfooter{margin-top:16px}.statusline{font-size:12px;color:var(--muted);margin:8px 0}.menu-toggle{display:none}
 @media(max-width:1050px){.main{padding:25px 22px 50px}.shell{grid-template-columns:205px minmax(0,1fr)}.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:720px){.shell{display:block}.main{padding:18px 15px calc(88px + env(safe-area-inset-bottom))}.top{margin-bottom:18px}.top .eyebrow{font-size:10px}.top .pill{font-size:11px}.mobilehead{display:flex;background:var(--dark);color:white;align-items:center;justify-content:space-between;padding:15px 17px;padding-top:max(15px,env(safe-area-inset-top))}.mobilehead button{background:#30483d;min-height:36px;padding:7px 11px}.mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:10;background:#14241f;padding:5px 5px calc(5px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -4px 20px #0001}.mobilebar button{background:transparent;color:#b9c9bf;display:grid;justify-items:center;gap:3px;font-size:10px;padding:6px 3px;min-width:0;flex:1}.mobilebar button.active{color:var(--gold)}aside{display:none}aside.open{display:flex;position:fixed;z-index:14;left:0;top:0;width:min(300px,85vw);height:100dvh;box-shadow:0 0 0 100vmax #10261bb0}.menu-toggle{display:block}.grid,.grid.three{grid-template-columns:1fr}.grid.four{gap:9px}.card{padding:15px}.hero{padding:18px;align-items:flex-start;flex-direction:column}.hero h2{font-size:23px}.stat strong{font-size:24px}.auth{display:block}.authvisual{display:none}.authbody{padding:27px 18px;min-height:100vh;align-content:start}.authbody .brand{display:block;color:var(--green);margin:10px 0 22px}.authbody .brand span{color:var(--green)}.invoice-line{grid-template-columns:repeat(3,minmax(0,1fr)) 35px}.invoice-line label:first-child{grid-column:1/-1}.ingredient{grid-template-columns:minmax(0,1.3fr) minmax(55px,.7fr) minmax(65px,.7fr) 35px}.ingredient input,.ingredient select,.invoice-line input{padding:9px 6px}.modalbox{padding:15px}.invoicepaper{padding:6px}.toast{bottom:calc(82px + env(safe-area-inset-bottom));right:12px}.search{max-width:100%}.sectionhead{flex-wrap:wrap}.formgrid{gap:10px}}@media(max-width:380px){.formgrid{grid-template-columns:1fr}.grid.four{grid-template-columns:1fr 1fr}.stat strong{font-size:20px}.card{padding:12px}}@media print{.no-print{display:none!important}body{background:white}.shell,.auth,.mobilebar,.mobilehead,.toast,.modalbox> .row{display:none!important}.modal{position:static;background:white;display:block;padding:0;overflow:visible}.modalbox{display:block!important;max-height:none;overflow:visible;width:100%;padding:0;box-shadow:none}.invoicepaper{padding:0}.invoicepaper table{break-inside:avoid} @page{margin:15mm}}
-.card{border-radius:18px;box-shadow:0 10px 32px #14241f0b}.hero{background:linear-gradient(120deg,#132e25,#315b48);border:1px solid #ffffff20;box-shadow:0 14px 28px #14241f18}.nav button.active{box-shadow:inset 3px 0 #e5b978}.main{padding-top:36px}.stat strong{font-variant-numeric:tabular-nums}.businesslogo{display:block;max-width:180px;max-height:88px;object-fit:contain;margin:8px 0 16px}.brandpanel,.staffrow{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fafbf8}.staffrow{margin-top:8px}.brandpanel input{margin-bottom:8px}.authvisual{background:radial-gradient(ellipse at 85% 20%,#305746,#14241f 65%)}@media(max-width:720px){.main{padding-top:18px}.businesslogo{max-width:140px}}.ingredientlink{grid-column:1/-1}.ingredient{padding:10px;border:1px solid var(--line);border-radius:10px}.navgroup{display:grid;gap:3px;margin:0 0 12px}.navlabel{padding:5px 12px;color:#91aaa0;font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}.nav{gap:0}.nav button{min-height:38px;padding:8px 11px}.sidebrand{display:inline-flex;background:#fff;border-radius:8px;padding:6px;margin:0 0 10px}.sidebrand .businesslogo{max-width:100px;max-height:42px;margin:0}.metricquick{justify-content:space-between;background:#fff;border-radius:15px;padding:16px;text-align:left}.metricquick strong{display:block;font-size:21px;letter-spacing:-.7px}.metricquick small{display:block;font-weight:500}.top{border-bottom:1px solid var(--line);padding-bottom:18px}.record:hover{border-color:#b9cbbd}.hero h2{letter-spacing:-.7px}.main .card{transition:box-shadow .15s ease}.main .card:hover{box-shadow:0 12px 32px #14241f0d}@media(max-width:720px){.top{padding-bottom:12px}.metricquick{padding:12px}}.bottle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}.bottle-tile{background:#f8f9f6;border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;justify-items:center;gap:6px;min-width:0}.bottle-tile svg{width:72px;height:144px;display:block}.bottle-tile svg.adjustable{touch-action:none;cursor:ns-resize}.bottle-tile input[type=range]{padding:0;min-height:32px;accent-color:var(--green);width:100%;border:0}.bottle-tile input[type=number]{text-align:center;padding:6px;min-height:40px}.bottle-tile label{width:100%;text-align:center}.bottle-level-line{stroke:#204d3d;stroke-width:1.6;stroke-dasharray:3 2;pointer-events:none}.bottle-quick{margin-bottom:10px}.bottle-quick .hint{margin:8px 0}.bottle-quick button{width:100%}.bottle-quick .bottle-status{font-size:12px;color:var(--muted)}
+.card{border-radius:18px;box-shadow:0 10px 32px #14241f0b}.hero{background:linear-gradient(120deg,#132e25,#315b48);border:1px solid #ffffff20;box-shadow:0 14px 28px #14241f18}.nav button.active{box-shadow:inset 3px 0 #e5b978}.main{padding-top:36px}.stat strong{font-variant-numeric:tabular-nums}.businesslogo{display:block;max-width:180px;max-height:88px;object-fit:contain;margin:8px 0 16px}.brandpanel,.staffrow{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fafbf8}.staffrow{margin-top:8px}.brandpanel input{margin-bottom:8px}.authvisual{background:radial-gradient(ellipse at 85% 20%,#305746,#14241f 65%)}@media(max-width:720px){.main{padding-top:18px}.businesslogo{max-width:140px}}.ingredientlink{grid-column:1/-1}.ingredient{padding:10px;border:1px solid var(--line);border-radius:10px}.navgroup{display:grid;gap:3px;margin:0 0 12px}.navlabel{padding:5px 12px;color:#91aaa0;font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}.nav{gap:0}.nav button{min-height:38px;padding:8px 11px}.sidebrand{display:inline-flex;background:#fff;border-radius:8px;padding:6px;margin:0 0 10px}.sidebrand .businesslogo{max-width:100px;max-height:42px;margin:0}.metricquick{justify-content:space-between;background:#fff;border-radius:15px;padding:16px;text-align:left}.metricquick strong{display:block;font-size:21px;letter-spacing:-.7px}.metricquick small{display:block;font-weight:500}.top{border-bottom:1px solid var(--line);padding-bottom:18px}.record:hover{border-color:#b9cbbd}.hero h2{letter-spacing:-.7px}.main .card{transition:box-shadow .15s ease}.main .card:hover{box-shadow:0 12px 32px #14241f0d}@media(max-width:720px){.top{padding-bottom:12px}.metricquick{padding:12px}}.bottle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}.bottle-tile{background:#f8f9f6;border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;justify-items:center;gap:6px;min-width:0}.bottle-tile svg{width:72px;height:144px;display:block}.bottle-tile svg.adjustable{touch-action:none;cursor:ns-resize}.bottle-tile input[type=range]{padding:0;min-height:32px;accent-color:var(--green);width:100%;border:0}.bottle-tile input[type=number]{text-align:center;padding:6px;min-height:40px}.bottle-tile label{width:100%;text-align:center}.bottle-level-line{stroke:#204d3d;stroke-width:1.6;stroke-dasharray:3 2;pointer-events:none}
+svg[data-bottle-model="kahlua"] .bottle-level-line{stroke:#fff8df;filter:drop-shadow(0 1px 0 #35180f)}.bottle-quick{margin-bottom:10px}.bottle-quick .hint{margin:8px 0}.bottle-quick button{width:100%}.bottle-quick .bottle-status{font-size:12px;color:var(--muted)}
 .recipe-scroll{max-height:min(72vh,780px);overflow-y:auto;overscroll-behavior:contain;align-content:start;padding-right:6px;scrollbar-gutter:stable}.recipe-scroll .record{min-width:0}.stock-details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px}.stock-details>summary::-webkit-details-marker{display:none}.stock-details>summary:after{content:'›';font-size:26px;color:var(--green);flex-shrink:0;transition:transform .15s}.stock-details[open]>summary:after{transform:rotate(90deg)}.stock-summary{flex:1;min-width:0}.stock-summary p{margin:4px 0}.stock-body{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.choice-custom{margin-top:6px}.choice-custom[hidden]{display:none!important}.editor-bottles .bottle-tile svg{width:64px;height:128px}.editor-bottles{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}@media(max-width:720px){.recipe-scroll{max-height:65vh;max-height:65dvh}}
 .equipment-booking-row{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:8px}.gear-calendar-events{padding-inline-start:20px;margin-block:6px}.gear-status{flex:1;min-width:12ch;overflow-wrap:anywhere}
 /* Dashboard and event planning */
@@ -109,6 +110,48 @@
   .event-workspace .equipment-booking-row{grid-template-columns:minmax(0,1fr)}
 }
 /* Event agenda */
+@media screen{
+  #eventAgenda{border-radius:26px;--agenda-line:#e0d9c9}
+  #eventAgenda .brief-cover{background:#20372e;border-bottom-color:#b99055}
+  #eventAgenda .brief-cover h2{font-family:var(--display)}
+  #eventAgenda .brief-panel{border-radius:19px}
+  #eventAgenda .brief-panel h3{font-family:var(--display)}
+  #eventAgenda .brief-recipe{border-radius:13px}
+  #eventAgenda .brief-actions button,#eventAgenda .brief-counter button,.event-workspace #editor button{min-height:44px;border-radius:11px}
+  #eventAgenda .brief-actions .agenda-checklist{background:#254c3d;color:#fffaf0;border:1px solid #254c3d;box-shadow:0 2px 3px #14271e24}
+  #eventAgenda .brief-nav a{min-height:44px;border:1px solid #d5c9b2;background:#fcfaf2;border-radius:10px}
+  #eventAgenda button:focus-visible,#eventAgenda .brief-nav a:focus-visible,.event-workspace #editor :is(input,textarea,select,button):focus-visible{outline:2px solid #72521f;outline-offset:2px}
+  #eventAgenda .brief-actions button:active,#eventAgenda .brief-counter button:active,.event-workspace #editor button:active{box-shadow:inset 0 2px 4px #182e273e;transform:translateY(1px)}
+  #eventAgenda .brief-nav a:active{background:#e8e1cf}
+  #eventAgenda .brief-actions .agenda-checklist:active{background:#18392d}
+  #eventAgenda .brief-timeline{--brief-axis:8px;position:relative}
+  #eventAgenda .brief-timeline::before{content:'';position:absolute;inset:15px auto 15px var(--brief-axis);border-inline-start:1px solid #d3c4a7}
+  #eventAgenda .brief-timeline li{position:relative;border:0;padding:7px 0 9px 23px}
+  #eventAgenda .brief-timeline li::before{content:'';position:absolute;inset:14px auto auto 5px;width:7px;height:7px;background:#486b55;border:1px solid #fffdf7;border-radius:50%}
+  #eventAgenda .brief-timeline-note::before{opacity:.55}
+  #eventAgenda .brief-timeline-slot{grid-template-columns:fit-content(8.5rem) minmax(0,1fr);align-items:start;gap:8px}
+  #eventAgenda .brief-time{width:max-content;max-width:100%;padding:3px 6px;border-radius:6px;background:#edf0e7}
+  #eventAgenda .brief-timeline-slot p{padding-block-start:2px}
+  #eventAgenda .brief-schedule-crew{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin:8px 0 13px;padding:8px 10px;border:1px solid #ddd6c4;border-radius:10px;background:#f4efe2;color:#325142;font-size:.82rem}
+  #eventAgenda .brief-schedule-crew a{color:inherit;text-underline-offset:2px}
+  .event-workspace #editor .event-section{border-radius:16px}
+  .event-workspace #editor .event-section label{color:#31443a;font-weight:650}
+  .event-workspace #editor .event-section :is(input:not([type=checkbox],[type=radio]),select,textarea){min-height:44px;min-width:0;border-color:#aeb9af;border-radius:10px;background:#fff;color:#203229;font:400 1rem/1.35 var(--ui)}
+  .event-workspace #editor textarea{min-height:96px}
+  .event-workspace #editor button[type=submit],.event-workspace #editor button:not([type]){background:#254c3d;color:#fffaf0;border-color:#254c3d}
+}
+@media screen and (max-width:680px){
+  #eventAgenda{border-radius:24px 24px 0 0}
+  #eventAgenda .brief-actions{gap:4px}
+  #eventAgenda .brief-actions button{padding-inline:6px}
+  #eventAgenda .brief-actions .brief-close{width:44px;flex:0 0 44px}
+  #eventAgenda .brief-nav{gap:5px}
+  #eventAgenda .brief-nav a{white-space:normal;flex-shrink:1}
+  #eventAgenda .brief-cover{padding:18px}
+  #eventAgenda .brief-cover h2{font-size:clamp(28px,9vw,46px);margin-bottom:13px}
+  #eventAgenda .brief-panel{padding:14px}
+  #eventAgenda .brief-timeline-slot{grid-template-columns:minmax(0,100px) minmax(0,1fr)}
+}
 .agenda-dialog{
   --agenda-paper:#f6f3eb;
   --agenda-line:#e4ddcf;
@@ -496,6 +539,11 @@ button.desk-secondary{border-color:#e4dbc2;background:#203229bc;color:#fff9ed}
 .desk-alerts{display:grid;gap:6px}
 .desk-alerts button{min-height:44px;width:100%;display:flex;align-items:center;gap:8px;background:#f8eddf;color:#6b3920;text-align:start;padding:7px 10px;border:1px solid #c6a785;border-radius:8px;font-weight:650;white-space:normal;overflow-wrap:anywhere}
 .desk-alerts button strong{display:grid;place-items:center;flex:0 0 auto;min-width:24px;padding:2px 4px;border-radius:4px;background:#efdbc4}
+.desk-alert-booking{min-width:0;display:grid;gap:2px}
+.desk-alert-booking b{font-weight:750;color:#39281e}
+.desk-alert-booking small{font-size:.77rem;line-height:1.35;color:#69412a}
+.desk-alert-more{margin-top:6px}
+.desk-alert-more summary{min-height:44px;display:list-item;padding:10px 0;cursor:pointer;color:var(--desk-forest);font-weight:700}
 .desk-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid var(--desk-rule);margin-top:12px;padding-top:12px}
 .desk-panel .desk-shortcuts button.desk-utility{background:#e8ede5;border:1px solid #87978b;border-radius:8px;padding:8px 10px;text-align:start;text-decoration:none;white-space:normal;overflow-wrap:anywhere;box-shadow:0 1px 1px #20322918}
 @media (hover:hover){.desk-panel .desk-shortcuts button.desk-utility:hover{background:#dce7dc;border-color:#516b58}.desk-alerts button:hover{background:#f2dfc8}}
@@ -602,6 +650,44 @@ button.desk-secondary{border-color:#e4dbc2;background:#203229bc;color:#fff9ed}
 .catalog-entry .stock-details,.catalog-entry .recipe-details{background:none;border:0;border-radius:0}
 .catalog-entry .stock-details>summary,.catalog-entry .recipe-details>summary{display:block;position:relative;cursor:pointer;list-style:none;padding:0}
 .catalog-entry summary::-webkit-details-marker{display:none}
+#invoiceForm,#invoiceForm label,#invoiceForm .invoice-line{min-inline-size:0}
+#invoiceForm .invoice-date-face{display:none}
+#invoiceForm .invoice-date-control input{display:block;box-sizing:border-box;inline-size:100%;max-inline-size:100%;min-inline-size:0;min-height:44px}
+@media (max-width:520px){
+  #invoiceForm{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:9px}
+  #invoiceForm>label{align-self:end}
+  #invoiceForm input,#invoiceForm select,#invoiceForm textarea{box-sizing:border-box;inline-size:100%;max-inline-size:100%;min-inline-size:0}
+  /* The visible box owns the width. The native picker remains the real, labeled input. */
+  #invoiceForm .invoice-date-control{position:relative;display:grid;align-items:center;overflow:hidden;
+    inline-size:100%;max-inline-size:100%;min-inline-size:0;min-height:44px;box-sizing:border-box;
+    margin-top:5px;padding:0 8px;border:1px solid #c9c1b0;border-radius:8px;background:#fffdf9;color:var(--ink)}
+  #invoiceForm .invoice-date-face{display:block;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:clamp(13px,3.8vw,16px);font-weight:650;pointer-events:none}
+  #invoiceForm .invoice-date-control:focus-within{outline:2px solid #476852;outline-offset:1px}
+  #invoiceForm .invoice-date-control input{position:absolute;inset:0;z-index:1;inline-size:100%;block-size:100%;
+    margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:pointer}
+  #invoiceForm .invoice-date-control input::-webkit-calendar-picker-indicator{position:absolute;inset:0;inline-size:100%;block-size:100%;margin:0;padding:0;cursor:pointer}
+}
+.stock-case-editor{border:1px solid var(--line);border-radius:11px;padding:8px 12px;background:#f8f8f1;min-width:0}
+.stock-case-editor summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;font-weight:700}
+ .stock-pack-section[hidden]{display:none}
+.stock-group-rows{display:grid;gap:8px;margin:8px 0}
+.stock-pack-row,.stock-lot-row{display:grid;align-items:end;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:7px;padding:8px;border:1px solid var(--line);border-radius:8px}
+.stock-lot-row{grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+.stock-pack-row label,.stock-lot-row label,.stock-lot-row input{min-width:0;max-width:100%}
+.stock-lot-row input[type=date]{-webkit-appearance:none;appearance:none}
+.stock-expiry-detail dl>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:5px;border-bottom:1px solid var(--line)}
+.stock-expiry-detail dd{margin:0;text-align:end;flex:none}
+@media (max-width:600px){
+  .stock-pack-row,.stock-lot-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stock-lot-row>label:first-child{grid-column:1/-1}
+}
+.stock-case-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.stock-case-grid label,.stock-case-grid input{min-width:0}
+.stock-case-grid input{min-height:44px}
+.stock-case-total{font-weight:650;color:var(--ink);margin:7px 0}
+.catalog-actions .stock-unpack{min-height:44px}
+.catalog-case-count{display:block;overflow-wrap:anywhere}
 .catalog-entry .stock-details>summary::after,.catalog-entry .recipe-details>summary::after{content:'';position:absolute;right:14px;top:21px;width:7px;height:7px;border:solid #886f41;border-width:0 2px 2px 0;transform:rotate(45deg);line-height:1}
 .catalog-entry details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
 .catalog-entry .catalog-summary{padding:13px 15px;display:grid;gap:9px}
@@ -692,6 +778,8 @@ button,input,textarea,select{font-family:inherit}
 <script src="event-invoices.js"></script>
 <script src="event-prep.js"></script>
 <script src="stock-reservations.js"></script>
+<script src="stock-cases.js"></script>
+<script src="stock-entries.js"></script>
 <script src="event-closeout.js"></script>
 <script src="crew-briefing.js"></script>
 <script src="event-calendar-export.js"></script>
@@ -744,8 +832,8 @@ async function commit(next,msg='Saved',report=toast) {
     busy=false;
   }
 }
-let recipeFormOpen=false,stockFormOpen=false;
-const clone=()=>JSON.parse(JSON.stringify(db));function go(p){captureActiveDraft();eventCopyDraftKey='';if(p!=='invoices')invoicePrefill=null;eventFormOpen=false;recipeFormOpen=false;stockFormOpen=false;page=p;editId=null;search='';render();window.scrollTo(0,0)}function edit(k,i){captureActiveDraft();eventCopyDraftKey='';page=k;editId=i;eventFormOpen=k==='events';recipeFormOpen=k==='recipes';stockFormOpen=k==='stock';if(!['recipes','stock'].includes(k))search='';render();document.getElementById('editor')?.scrollIntoView({block:'start',behavior:'smooth'})}function cancelEdit(){if(page==='events'){captureActiveDraft();if(readDraft(eventDraftId())&&!confirm(reviewText('Discard this event draft?','Dit evenementconcept weggooien?')))return;clearDraft(eventDraftId());eventCopyDraftKey='';}editId=null;eventFormOpen=false;recipeFormOpen=false;stockFormOpen=false;render();if(page==='events')document.querySelector('.events-calendar button')?.focus();if(page==='recipes')document.querySelector('.recipe-new')?.focus();if(page==='stock')document.querySelector('.stock-new')?.focus()}function find(k){return db[k].find(r=>r.id===editId)||{}}
+let recipeFormOpen=false,stockFormOpen=false,stockReceiptId='';
+const clone=()=>JSON.parse(JSON.stringify(db));function go(p){stockReceiptId='';captureActiveDraft();eventCopyDraftKey='';if(p!=='invoices')invoicePrefill=null;eventFormOpen=false;recipeFormOpen=false;stockFormOpen=false;page=p;editId=null;search='';render();window.scrollTo(0,0)}function edit(k,i){stockReceiptId='';captureActiveDraft();eventCopyDraftKey='';page=k;editId=i;eventFormOpen=k==='events';recipeFormOpen=k==='recipes';stockFormOpen=k==='stock';if(!['recipes','stock'].includes(k))search='';render();document.getElementById('editor')?.scrollIntoView({block:'start',behavior:'smooth'})}function cancelEdit(){stockReceiptId='';if(page==='events'){captureActiveDraft();if(readDraft(eventDraftId())&&!confirm(reviewText('Discard this event draft?','Dit evenementconcept weggooien?')))return;clearDraft(eventDraftId());eventCopyDraftKey='';}editId=null;eventFormOpen=false;recipeFormOpen=false;stockFormOpen=false;render();if(page==='events')document.querySelector('.events-calendar button')?.focus();if(page==='recipes')document.querySelector('.recipe-new')?.focus();if(page==='stock')document.querySelector('.stock-new')?.focus()}function find(k){return db[k].find(r=>r.id===editId)||{}}
 const categoryFilters={stock:'',recipes:''};
 
 function recordCategory(kind,record) {
@@ -823,7 +911,16 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
 function render(){document.documentElement.classList.remove('mobile-menu-open');db.stock??=[];db.team??=[];if(!account){renderAuth();return}let p=profile();$('app').dataset.mobileMenuSide=mobileMenuSide(p);document.documentElement.lang=p.language||'en';const trial=mode==='demo'?ui('Local demo'):active()?ui('Test subscription'):daysLeft()?(p.language==='nl'?`${daysLeft()} dagen proefperiode over`:`${daysLeft()} days left in trial`):ui('Trial ended');const nav=[['Overview',['dashboard']],['Business',['events','clients','invoices','rate','team']],['Bar operations',['stock','recipes','bulk','equipment']],['Workspace',['settings']]].map(([label,keys])=>`<div class="navgroup"><div class="navlabel">${ui(label)}</div>${keys.map(k=>{let i=NAV.find(x=>x[0]===k)[2];return `<button class="${page===k?'active':''}" ${page===k?'aria-current="page"':''} onclick="go('${k}')">${icon(i)}${E(navName(k))}</button>`}).join('')}</div>`).join('');const mobile=['dashboard','events','invoices','stock','recipes'].map(k=>`<button class="${page===k?'active':''}" ${page===k?'aria-current="page"':''} onclick="go('${k}')">${icon(NAV.find(x=>x[0]===k)[2])}${E(navName(k))}</button>`).join('');$('app').innerHTML=`<div class="mobilehead"><div class="brand">BAR<span>HQ.</span></div><button id="mobileMenuButton" class="mobile-menu-toggle" type="button" onclick="toggleMobileMenu()" aria-controls="sidebar" aria-expanded="false" aria-label="${E(ui('Open menu'))}">${icon('menu')}</button></div><div class="mobile-menu-scrim" id="mobileMenuScrim" hidden aria-hidden="true" onclick="setMobileMenu(false,true)"></div><div class="shell"><aside id="sidebar"><div class="brand">BAR<span>HQ.</span></div><div class="brand-rule" aria-hidden="true"></div><div class="nav">${nav}</div><div class="sidefoot">${p.logo?`<div class="sidebrand">${logoMarkup(p.logo)}</div>`:""}<strong>${E(p.name||'Your business')}</strong><br><small>${mode==='demo'?ui('Local demo'):E(account.email)}</small><button onclick="signOut()">${ui(mode==='demo'?'Exit demo':'Sign out')}</button></div></aside><main class="main"><header class="top"><h1>${E(navName(page))}</h1>${mode==='demo'?`<span class="workspace-note">${ui('Local demo · Saved in this browser')}</span>`:`<span class="pill ${active()?'':daysLeft()?'warn':'red'}">${trial}</span>`}</header>${({dashboard,invoices,clients,recipes,bulk,equipment,rate,events,settings,stock,team}[page]||dashboard)()}</main></div><nav class="mobilebar" aria-label="Main navigation">${mobile}</nav>`;if(page==='invoices')invoiceCalc();if(page==='bulk')bulkCalc();if(page==='rate')rateCalc();if(page==='events'){
   const eventForm=$('editor')?.querySelector('form');
   if(eventForm) wireBookingReview(eventForm);
-}if(page==='stock')updateBottleTotal()}
+}if(page==='stock'){
+  const form=$('editor')?.querySelector('form');
+  if(form){
+    stockCategoryChanged(form);
+    form.addEventListener('input',()=>refreshStockPackaging(form));
+    form.addEventListener('invalid',event=>{
+      for(let d=event.target.closest('details');d;d=d.parentElement.closest('details'))d.open=true;
+    },true);
+  }
+}}
 function renderAuth(){document.documentElement.classList.remove('mobile-menu-open');document.documentElement.lang='en';let signup=authTab==='signup';$('app').innerHTML=`<div class="auth"><section class="authvisual"><div class="brand">BAR<span>HQ.</span></div><div><h1>Run your bar business.</h1><p>Plan your events, track what’s on the bar, and invoice your clients.</p></div></section><main class="authbody"><div class="brand">BAR<span>HQ.</span></div><div class="eyebrow">PRIVATE BETA · V1.2</div><h1>${signup?'Your business starts here.':'Welcome back.'}</h1><p class="muted">${mode==='server'?'Create a real test account on this server.':'Try the functional demo without a server or password.'}</p>${mode==='server'?`<div class="row" style="margin-top:15px">${btn('Create account',"authTab='signup';renderAuth()",signup?'secondary':'ghost')}${btn('Sign in',"authTab='login';renderAuth()",signup?'ghost':'secondary')}</div><form class="stack" onsubmit="event.preventDefault();authenticate(this)">${signup?field('name','Business name','','text','required maxlength="120"'):''}${field('email','Email address','','email','required autocomplete="email"')}${field('password','Password','','password',`required minlength="10" autocomplete="${signup?'new-password':'current-password'}"`)}${signup?`<div class="formgrid">${select('language','Preferred language',langOptions(),'en')}${select('country','Business registration country',countryOptions(),'NL')}</div>${planChoices('professional')}<p class="hint">14 days free. Limited records. No card or charges in this beta.</p>`:''}<button>${signup?'Create test account':'Sign in'}</button></form><div class="line"></div>`:''}<button class="${mode==='server'?'ghost':'secondary'}" onclick="startDemo()">${mode==='server'?'Try local demo instead':'Open interactive demo'}</button><p class="hint authfooter">The demo is not a secure account or cloud service. Use fictional data only.</p></main></div>`}
 function planChoices(chosen){return `<div class="stack">${Object.entries(PLANS).map(([k,[name,price]])=>`<label class="planopt"><input type="radio" name="plan" value="${k}" ${chosen===k?'checked':''}><span class="desc"><strong>${name}</strong><br><small>${ui(k==='essential'?'Core tools':k==='professional'?'Full solo workspace':'Team tier preview')}</small></span><strong>€${price.toFixed(2)}/mo</strong></label>`).join('')}</div>`}
 async function authenticate(f){if(busy)return;busy=true;try{let r=await api(authTab==='signup'?'/api/register':'/api/login','POST',formData(f));account=r.account;db=r.db;version=r.version;mode='server';go('dashboard')}catch(e){toast(e.message,true)}finally{busy=false}}
@@ -879,7 +976,7 @@ function addDemoExamples(workspace,day) {
     pack('elderflower','Elderflower liqueur','Spirits',700,1,[260],23,500,'Backbar','round'),
     pack('vermouth','Dry vermouth','Wine',750,1,[300],12,500,'Fridge','wine'),
     pack('bitters','Aromatic bitters','Bitters',200,1,[75],13,80,'Bar kit','bitters'),
-    pack('sparkling','Sparkling water','Mixers',200,24,[],0.65,1200,'Drinks fridge'),
+    {...pack('sparkling','Sparkling water','Mixers',200,24,[],0.65,1200,'Drinks fridge'),casePacks:{24:1}},
     pack('tonic','Tonic water','Mixers',200,18,[],0.8,1200,'Drinks fridge'),
     pack('syrup','Simple syrup','Syrups',500,2,[150],2.2,400,'Fridge'),
     pack('tea','Green tea infusion','Infusions',750,1,[340],2.75,500,'Fridge'),
@@ -995,8 +1092,11 @@ function dashboardNextMove(event, gearShortages, prep, readiness=[]) {
   if (gearShortages>0||readiness.some(row=>row.id==='equipment'&&row.status==='blocked')) return 'gear';
   if (readiness.some(row=>['booking','crew'].includes(row.id)&&row.status==='blocked')) return 'readiness';
   if (readiness.some(row=>row.reason==='stockShortage')||prep?.items.some(row=>row.shortage>0)) return 'stock';
-  if (!(prep?.planned.some(row=>row.serves>0))) return 'menu';
-  if (prep?.issues.length) return 'stock';
+  if (prep?.issues.length||readiness.some(row=>row.id==='menu'&&row.status==='blocked')) return 'stock';
+  if (readiness.some(row=>row.id==='crew'&&row.status==='unconfirmed')) return 'crew';
+  if (readiness.some(row=>row.id==='schedule'&&row.status==='unconfirmed')) return 'schedule';
+  if (!(prep?.planned.some(row=>row.serves>0))||
+      readiness.some(row=>row.id==='menu'&&row.status==='unconfirmed')) return 'menu';
   return 'packing';
 }
 function dashboard() {
@@ -1024,12 +1124,14 @@ function dashboard() {
   const max=Math.max(1,...months.map(row=>row.total));
   const calls={
     create:[local('Create your first booking','Maak je eerste boeking'),local('Start with a date and guest count. Add the team, bar and menu when you’re ready.','Begin met een datum en gastenaantal. Voeg daarna de crew, bar en het menu toe.'),'newEvent()'],
-    gear:[local('Resolve equipment shortage','Los het materiaaltekort op'),local('Check the booked material before it goes on the packing list.','Controleer het geboekte materiaal voordat het op de paklijst komt.'),"edit('events',this.dataset.event)"],
+    gear:[nextShort?local('Resolve equipment shortage','Los het materiaaltekort op'):local('Review event equipment','Controleer het evenementmateriaal'),local('Check the reservation or pickup and return dates before packing.','Controleer de reservering of de ophaal- en retourdata voordat je inpakt.'),"openEventTask(this.dataset.event,'equipment')"],
+    crew:[readiness.some(row=>row.reason==='noShifts')?local('Plan crew or mark as solo','Plan crew of markeer als solo'):local('Review crew planning','Controleer de crewplanning'),local('Assign shifts, check any gaps, or mark the booking as solo if no extra crew is needed.','Plan diensten, controleer ontbrekende gegevens of markeer de boeking als solo als je geen extra crew nodig hebt.'),"openEventTask(this.dataset.event,'crew')"],
+    schedule:[readiness.some(row=>row.reason==='untimedRunSheet')?local('Add times to the run of show','Voeg tijden toe aan het draaiboek'):local('Add the run of show','Voeg het draaiboek toe'),local('Enter timed activities so the agenda is ready for service.','Vul activiteiten met tijden in, zodat de agenda klaar is voor de service.'),"openEventTask(this.dataset.event,'schedule')"],
     readiness:[local('Review what’s blocked','Bekijk wat er blokkeert'),local('Check the booking or crew conflict before preparing for service.','Controleer de boeking of het crewconflict voordat je de service voorbereidt.'),"viewEventReadiness(this.dataset.event)"],
     stock:[local('Review event prep','Controleer de preplijst'),ingredients
       ?local('Check the ingredients that are short against the planned menu.','Controleer welke ingrediënten ontbreken voor het geplande menu.')
       :local('Check recipes that could not be calculated.','Controleer recepten die niet konden worden doorgerekend.'),"eventPrep(this.dataset.event)"],
-    menu:[local('Plan the cocktail menu','Plan het cocktailmenu'),local('Set the planned servings so the prep list matches the booking.','Vul de geplande porties in zodat de preplijst bij de boeking past.'),"edit('events',this.dataset.event)"],
+    menu:[local('Plan the cocktail menu','Plan het cocktailmenu'),local('Set the planned servings so the prep list matches the booking.','Vul de geplande porties in zodat de preplijst bij de boeking past.'),"openEventTask(this.dataset.event,'menu')"],
     packing:[local('Open prep & packing sheet','Open de prep- en paklijst'),local('Review what to prep and what to pack for this booking.','Bekijk wat je voor deze boeking moet voorbereiden en inpakken.'),"showPackingSheet(this.dataset.event)"]
   };
   const move=calls[dashboardNextMove(next,nextShort,prep,readiness)];
@@ -1039,6 +1141,7 @@ function dashboard() {
     ['bulk','Batch calculator','Batchcalculator'],['team','Team','Team'],['clients','Clients','Klanten']
   ];
   const renderDate=event=>E(dateFmt(event.date))+(event.brief?.endDate&&event.brief.endDate!==event.date?' – '+E(dateFmt(event.brief.endDate)):'');
+  const equipmentAlerts=rows=>rows.map(({event,count})=>`<li><button type="button" data-event="${E(event.id)}" onclick="openEventTask(this.dataset.event,'equipment')"><strong aria-hidden="true">${count}</strong><span class="desk-alert-booking"><b>${E(event.name)}</b><small>${renderDate(event)} · ${count} ${copy(count===1?'equipment shortage':'equipment shortages',count===1?'materiaaltekort':'materiaaltekorten')}</small></span></button></li>`).join('');
   return `<div class="operations-dashboard premium-desk">
     <div class="desk-masthead">
       <span class="desk-identity">${E(p.name||ui('Your business'))}</span>
@@ -1074,9 +1177,10 @@ function dashboard() {
       <section class="card desk-panel" aria-labelledby="desk-attention-title">
         <div class="sectionhead"><h2 id="desk-attention-title">${copy('Needs attention','Vraagt aandacht')}</h2></div>
         ${problems.length||lowStock?`<ul class="desk-alerts">
-          ${problems.length?`<li><button type="button" data-event="${E(problems[0].event.id)}" onclick="edit('events',this.dataset.event)"><strong>${problems.length}</strong><span>${copy(problems.length===1?'Event with an equipment shortage':'Events with equipment shortages',problems.length===1?'Evenement met materiaaltekort':'Evenementen met materiaaltekort')}</span></button></li>`:''}
+          ${equipmentAlerts(problems.slice(0,3))}
           ${lowStock?`<li><button type="button" onclick="go('stock')"><strong>${lowStock}</strong><span>${copy(lowStock===1?'Item below minimum stock':'Items below minimum stock',lowStock===1?'Artikel onder minimumvoorraad':'Artikelen onder minimumvoorraad')}</span></button></li>`:''}
         </ul>`:`<p class="desk-empty">${copy('No equipment or minimum-stock alerts.','Geen meldingen over materiaal of minimumvoorraad.')}</p>`}
+        ${problems.length>3?`<details class="desk-alert-more"><summary>${copy('More bookings with equipment shortages','Meer boekingen met materiaaltekorten')} (${problems.length-3})</summary><ul class="desk-alerts">${equipmentAlerts(problems.slice(3))}</ul></details>`:''}
         <div class="desk-shortcuts" role="group" aria-label="${copy('Quick access','Snel naar')}">
           ${shortcuts.map(([route,en,nl])=>`<button type="button" class="desk-utility" onclick="go('${route}')">${copy(en,nl)}</button>`).join('')}
         </div>
@@ -1140,12 +1244,29 @@ function catalogAmount(value,unit){return E(catalogDisplayNumber(value))+' '+E(u
 function catalogAction(label,name,handler,kind='ghost'){
   return `<button type="button" class="${kind} small" aria-label="${E(label+' · '+name)}" onclick="${handler}">${E(label)}</button>`;
 }
+function stockExpiryMarkup(r,lots){
+  if(!lots.length)return '';
+  const undated=Math.max(0,stockEntries.physical(r)-lots.reduce((sum,row)=>sum+row.quantity,0));
+  return `<section class="stock-expiry-detail"><h3>${E(stockCopy('Expiry by batch','Houdbaarheid per partij'))}</h3>
+    <dl>${lots.map(row=>`<div><dt><time datetime="${E(row.date)}">${E(dateFmt(row.date))}</time>
+      ${row.date<today()?`<small class="pill warn">${E(stockCopy('Past date','Over datum'))}</small>`:''}</dt>
+      <dd>${catalogAmount(row.quantity,r.unit)}</dd></div>`).join('')}
+      ${undated>1e-8?`<div><dt>${E(stockCopy('No expiry recorded','Geen houdbaarheidsdatum vastgelegd'))}</dt><dd>${catalogAmount(undated,r.unit)}</dd></div>`:''}
+    </dl></section>`;
+}
 function stockCatalogCard(r){
   const q=stockReservations.usable(r,db.events,stockReservations.referenceDay()),low=stockAmount(r)<r.minimum;
   const title=E(r.name), category=E(ui(recordCategory('stock',r)));
   const detailsLabel=E(reviewText('View stock details','Voorraaddetails bekijken')+' · '+r.name);
   const closed=E(catalogDisplayNumber(r.closed||0)),open=E(catalogDisplayNumber(r.open||0));
-  const packInfo=r.unitSize?`<small>${closed} ${E(reviewText('sealed','dicht'))} · ${open} ${E(reviewText('open','open'))}</small>`:'';
+  const cases=stockCases.valid(r)?stockCases.normalize(r.casePacks||{}):{};
+  const caseSizes=Object.keys(cases).map(Number);
+  const looseCount=caseSizes.length?stockCases.loose(r):r.closed;
+  const breakdown=caseSizes.length?`<small class="catalog-case-count">${caseSizes.map(size=>E((cases[size]||0)+' × '+size+'-pack')).join(' · ')} · ${E(catalogDisplayNumber(looseCount))} ${E(reviewText('loose sealed','los dicht'))}</small>`:'';
+  const isProduce=produceStock(r),lots=stockEntries.expiryRows(r);
+  const packInfo=isProduce?(r.producePacks||[]).map(row=>`<small class="catalog-case-count">${E(catalogDisplayNumber(row.count))} × ${E(row.kind==='bundle'?stockCopy('bundle','bundel'):stockCopy('case','kist / doos'))} · ${catalogAmount(row.amount,r.unit)} ${E(stockCopy('each','per stuk'))}</small>`).join(''):
+    r.unitSize?`<small>${closed} ${E(reviewText('sealed','dicht'))} · ${open} ${E(reviewText('open','open'))}</small> ${breakdown}`:'';
+  const expirySummary=lots.length?`<small class="catalog-case-count">${catalogAmount(lots[0].quantity,r.unit)} · ${E(stockCopy('Expiry','Houdbaar tot'))} ${E(dateFmt(lots[0].date))}${lots.length>1?' +'+(lots.length-1):''}</small>`:'';
   const warning=q.excess>1e-8||q.incompatible;
   const metrics=[
     [reviewText('Physical','Fysiek'),q.present], [reviewText('Reserved','Gereserveerd'),q.reserved], [reviewText('Free','Vrij'),q.available]
@@ -1153,7 +1274,7 @@ function stockCatalogCard(r){
   return `<article class="record catalog-entry catalog-stock">
     <details class="stock-details" data-stock-id="${E(r.id)}" ${openStockDetails.has(r.id)?'open':''} ontoggle="stockDetailsToggle(this)">
       <summary><div class="stock-summary catalog-summary">
-        <div class="catalog-head"><div class="catalog-identity"><p class="catalog-kicker">${category}</p><strong class="catalog-name">${title}</strong>${packInfo}</div>
+        <div class="catalog-head"><div class="catalog-identity"><p class="catalog-kicker">${category}</p><strong class="catalog-name">${title}</strong>${packInfo}${expirySummary}</div>
           <div class="catalog-badges">${low?`<span class="pill warn">${E(reviewText('Low stock','Lage voorraad'))}</span>`:''}${warning?`<span class="pill red">${E(reviewText('Check holds','Check reserveringen'))}</span>`:''}</div></div>
         <dl class="catalog-metrics" aria-label="${detailsLabel}">${metrics.map(([label,qty])=>`<div><dt>${E(label)}</dt><dd>${catalogAmount(qty,q.unit)}</dd></div>`).join('')}</dl>
       </div></summary>
@@ -1162,11 +1283,13 @@ function stockCatalogCard(r){
         <dl class="catalog-facts">
           <div><dt>${E(reviewText('Stock value','Voorraadwaarde'))}</dt><dd>${money(stockValue(r))}</dd></div>
           ${r.location?`<div><dt>${E(reviewText('Location','Locatie'))}</dt><dd>${E(r.location)}</dd></div>`:''}
-          ${r.expiry?`<div><dt>${E(reviewText('Expiry','Houdbaar tot'))}</dt><dd>${E(dateFmt(r.expiry))}</dd></div>`:''}
         </dl>
-        ${bottleVisual(r)}
+        ${stockExpiryMarkup(r,lots)}
+        ${isProduce?'':bottleVisual(r)}
         <div class="catalog-actions">
-          ${r.unitSize>0&&r.closed>0&&canWrite()?catalogAction(ui(bottleKind(r)?'Open one bottle':'Open one pack'),r.name,`openPack('${r.id}')`,'secondary'):''}
+          ${canWrite()?catalogAction(stockCopy('Add stock','Voorraad toevoegen'),r.name,`newStockItem('${r.id}')`,'secondary'):''}
+          ${canWrite()&&!isProduce?caseSizes.map(size=>catalogAction(reviewText('Unpack one '+size+'-pack','Maak één '+size+'-pack los'),r.name,`unpackStockCase('${r.id}',${size})`,'ghost stock-unpack')).join(''):''}
+          ${!isProduce&&r.unitSize>0&&looseCount>0&&canWrite()?catalogAction(ui(bottleKind(r)?'Open one bottle':'Open one pack'),r.name,`openPack('${r.id}')`,'secondary'):''}
           ${catalogAction(ui('Edit'),r.name,`edit('stock','${r.id}')`)}
           ${catalogAction(ui('Delete'),r.name,`remove('stock','${r.id}')`,'danger')}
         </div>
@@ -1225,7 +1348,20 @@ function invoiceEventNotice(pref){
       <label><input type="checkbox" name="confirmRepeatedInvoice" required> ${E(reviewText('I checked the existing invoices and want another of this type.','Ik heb de bestaande facturen gecontroleerd en wil nog een van dit type.'))}</label>`:''}
   </div>`;
 }
-let invoicePrefill=null;function invoices(){let p=profile(),pref=invoicePrefill;let number=`INV-${String(db.sequence).padStart(4,'0')}`;return `<div class="grid"><section class="card"><div class="sectionhead"><div><h2>${ui("Create invoice")}</h2><p>Number ${number} · ${E(p.currency)}</p></div></div>${notice(showLimit('invoices'))}${!p.address||!p.name?notice('Complete your business name and address in Settings before issuing a real invoice.'):''}${p.taxMode==='standard'&&p.tax===''?notice('No verified tax rate for your country. Enter the applicable tax on each line.'):''}${db.clients.length?'':notice('Add a client in the address book before creating an invoice.') }<form class="formgrid" id="invoiceForm" onsubmit="event.preventDefault();saveInvoice(this)">${invoiceEventNotice(pref)}${select('client','Bill to',[['','Select a client'],...db.clients.filter(x=>!pref||x.id===pref.client).map(x=>[x.id,x.name])],pref?.client||'','required onchange="invoiceClientChanged(this)"')}${field('reference','Booking reference',pref?eventInvoices.reference(pref):'')}${field('issue','Invoice date',today(),'date','required onchange="this.form.due.value=plusDays(this.value,num(profile().terms))"')}${field('due','Due date',plusDays(today(),num(p.terms)),'date','required')}${field('service','Service date',pref?.date||today(),'date','required')}${field('taxNote','Tax note (if applicable)',p.taxMode==='standard'?'':p.taxMode==='exempt'?'Tax exemption — confirm legal wording':'Reverse charge — confirm legal wording')}<div class="wide"><h3>${ui("Invoice items")}</h3><div class="ingredients" id="invoiceRows">${invoiceRow(pref?pref.kind==='standard'
+function invoiceDateField(name,label,value){
+  return `<label class="invoice-date-label">${E(uiLabel(label))}<span class="invoice-date-control"><span class="invoice-date-face" aria-hidden="true">${E(dateFmt(value))}</span><input type="date" name="${E(name)}" required value="${E(value)}" oninput="refreshInvoiceDate(this)" onchange="invoiceDateChanged(this)"></span></label>`;
+}
+function refreshInvoiceDate(input){
+  input.closest('.invoice-date-control').querySelector('.invoice-date-face').textContent=dateFmt(input.value);
+}
+function invoiceDateChanged(input){
+  refreshInvoiceDate(input);
+  if(input.name!=='issue'||!input.value)return;
+  const due=input.form.elements.namedItem('due');
+  due.value=plusDays(input.value,num(profile().terms));
+  refreshInvoiceDate(due);
+}
+let invoicePrefill=null;function invoices(){let p=profile(),pref=invoicePrefill;let number=`INV-${String(db.sequence).padStart(4,'0')}`;return `<div class="grid"><section class="card"><div class="sectionhead"><div><h2>${ui("Create invoice")}</h2><p>Number ${number} · ${E(p.currency)}</p></div></div>${notice(showLimit('invoices'))}${!p.address||!p.name?notice('Complete your business name and address in Settings before issuing a real invoice.'):''}${p.taxMode==='standard'&&p.tax===''?notice('No verified tax rate for your country. Enter the applicable tax on each line.'):''}${db.clients.length?'':notice('Add a client in the address book before creating an invoice.') }<form class="formgrid" id="invoiceForm" onsubmit="event.preventDefault();saveInvoice(this)">${invoiceEventNotice(pref)}${select('client','Bill to',[['','Select a client'],...db.clients.filter(x=>!pref||x.id===pref.client).map(x=>[x.id,x.name])],pref?.client||'','required onchange="invoiceClientChanged(this)"')}${field('reference','Booking reference',pref?eventInvoices.reference(pref):'')}${invoiceDateField('issue','Invoice date',today())}${invoiceDateField('due','Due date',plusDays(today(),num(p.terms)))}${invoiceDateField('service','Service date',pref?.date||today())}${field('taxNote','Tax note (if applicable)',p.taxMode==='standard'?'':p.taxMode==='exempt'?'Tax exemption — confirm legal wording':'Reverse charge — confirm legal wording')}<div class="wide"><h3>${ui("Invoice items")}</h3><div class="ingredients" id="invoiceRows">${invoiceRow(pref?pref.kind==='standard'
       ? {description:pref.name||'Bartending services',quantity:pref.hours||1,rate:db.clients.find(x=>x.id===pref.client)?.rate??p.rate}
       : {description:eventInvoiceLabel(pref.kind)+' · '+pref.name,quantity:1,rate:''}
       : {})}</div><p>${btn('+ Add item',"$('invoiceRows').insertAdjacentHTML('beforeend',invoiceRow({description:''}));invoiceCalc()",'ghost small')}</p></div>${area('notes','Payment instructions / notes','')}<div class="wide totalbox" id="invoiceTotal"></div><div class="wide"><button ${!canAdd('invoices')||!db.clients.length?'disabled':''}>${pref?E(reviewText('Issue invoice','Factuur uitgeven')):ui("Create invoice")}</button><p class="hint">${ui("Invoice records are saved with a snapshot of your billing details. Verify all amounts before sending.")}</p></div></form></section>${recordsPanel('invoices','Invoice register')}</div>`}
@@ -1257,7 +1393,8 @@ const briefingGroups=[
 function eventBriefFields(r){
   const b=r.brief||{};
   function renderField([key,label]){
-    if(['setup','teardown','schedule','serviceNotes'].includes(key))return area('brief_'+key,label,b[key]||'');
+    if(key==='schedule')return `<label class="wide">${E(uiLabel(label))}<textarea name="brief_schedule" aria-describedby="event-run-sheet-format">${E(b[key]||'')}</textarea><small id="event-run-sheet-format" class="hint">${E(reviewText('One activity per line. Start with a time, e.g. 16:00 Load in. For multi-day events, start with the date (YYYY-MM-DD) and time.','Eén activiteit per regel. Begin met een tijd, bijv. 16:00 Opbouw. Begin bij meerdaagse evenementen met de datum (JJJJ-MM-DD) en tijd.'))}</small></label>`;
+    if(['setup','teardown','serviceNotes'].includes(key))return area('brief_'+key,label,b[key]||'');
     if(briefChoices[key])return choiceField('brief_'+key,label,briefChoices[key],b[key]||'');
     if(['eventManager','venueContact'].includes(key))return suggestedField('brief_'+key,label,b[key]||'',[...db.clients.map(x=>x.contact),...db.events.map(x=>x.brief?.[key])]);
     return field('brief_'+key,label,b[key]||'',key==='endDate'?'date':'text',key==='endDate'?'onchange="refreshEquipmentBooking()"':'');
@@ -1301,6 +1438,20 @@ function agendaSchedule(schedule) {
     ${row.start?`<div class="brief-time">${row.day?`<small>${E(row.day)}</small>`:''}<time datetime="${row.start}">${row.start}</time>${row.end?`<span aria-hidden="true">–</span><time datetime="${row.end}">${row.end}</time>`:''}</div>`:''}
     <p>${E(row.text)}</p>
   </li>`).join('')}</ol>`;
+}
+function agendaCrewStart(event) {
+  const multipleDays=Boolean(event.brief?.endDate&&event.brief.endDate!==event.date);
+  const known=(event.staff||[]).filter(shift=>shift.memberId&&/^([01]\d|2[0-3]):[0-5]\d$/.test(shift.start||''))
+    .map(shift=>({day:shift.shiftDate||(multipleDays?'':event.date),start:shift.start}))
+    .filter(shift=>/^\d{4}-\d{2}-\d{2}$/.test(shift.day)&&shift.day>=event.date&&shift.day<=(event.brief?.endDate||event.date))
+    .sort((a,b)=>a.day.localeCompare(b.day)||a.start.localeCompare(b.start));
+  return known[0]||null;
+}
+function agendaCrewStartMarkup(event) {
+  const first=agendaCrewStart(event);
+  if(!first)return '';
+  const day=event.brief?.endDate&&event.brief.endDate!==event.date?E(dateFmt(first.day))+' · ':'';
+  return `<p class="brief-schedule-crew no-print"><a href="#agenda-crew">${E(reviewText('First scheduled crew start','Eerste geplande crewstart'))}</a><strong>${day}<time datetime="${first.start}">${first.start}</time></strong></p>`;
 }
 function agendaDateRange(from,until) {
   return dateFmt(from)+(until&&until!==from?' – '+dateFmt(until):'');
@@ -1399,9 +1550,9 @@ function agendaMarkup(event) {
     <div class="brief-toolbar no-print">
       <span class="brief-toolbar-label">${icon('calendar')}${ui('Event agenda')}</span>
       <div class="brief-actions">
-        <button class="ghost small" type="button" data-readiness-event="${E(event.id)}" onclick="viewEventReadiness(this.dataset.readinessEvent)">${E(reviewText('Event checklist','Evenementchecklist'))}</button>
+        <button class="agenda-checklist small" type="button" data-readiness-event="${E(event.id)}" onclick="viewEventReadiness(this.dataset.readinessEvent)">${E(reviewText('Event checklist','Evenementchecklist'))}</button>
         ${btn('Edit event',`$('eventAgenda').close();edit('events','${event.id}')`,'ghost small')}
-        ${btn('Print / Save PDF','window.print()','secondary small')}
+        ${btn('Print / Save PDF','window.print()','ghost small')}
         <button type="button" class="ghost small" aria-controls="crewSharePanel" onclick="openCrewShare(this)">${E(reviewText('Crew briefing','Crewbriefing'))}</button>
         <button type="button" class="brief-close ghost small" aria-label="${E(ui('Close'))}" onclick="$('eventAgenda').close()" autofocus>×</button>
       </div>
@@ -1419,7 +1570,7 @@ function agendaMarkup(event) {
     <section class="brief-panel no-print" id="crewSharePanel" hidden></section>
     <div class="brief-body">
       <section class="brief-panel brief-run" id="agenda-run">
-        <h3>${ui('Run of show')}</h3>${agendaSchedule(brief.schedule)}
+        <h3>${ui('Run of show')}</h3>${agendaCrewStartMarkup(event)}${agendaSchedule(brief.schedule)}
       </section>
       <div class="brief-rail">
         <section class="brief-panel" id="agenda-crew"><h3>${ui('Assigned team')}</h3>${agendaCrew(event)}</section>
@@ -1657,7 +1808,8 @@ const readinessCopy={
     noRunSheet:['Add the run of show.','Voeg het draaiboek toe.'],
     untimedRunSheet:['Notes are present; add times to the run of show.','Er staan notities; voeg tijden toe aan het draaiboek.'],
     timedRunSheet:['At least one timed activity is recorded.','Er staat minstens één activiteit met tijd in het draaiboek.'],
-    noShifts:['No shifts are listed. Check whether crew is needed.','Er staan geen diensten. Controleer of crew nodig is.'],
+    noShifts:['Assign crew shifts or mark this booking as solo.','Plan crewdiensten of markeer deze boeking als solo.'],
+    soloBooking:['Solo booking; no additional crew is planned.','Soloboeking; er is geen extra crew gepland.'],
     shiftOutsideDates:['A crew shift starts outside the event dates.','Een crewdienst start buiten de evenementdata.'],
     crewConflict:['At least one recorded shift overlaps.','Minstens één ingeplande dienst overlapt.'],
     possibleCrewConflict:['At least one shift may overlap. Verify the dates and times.','Minstens één dienst kan overlappen. Controleer data en tijden.'],
@@ -1757,16 +1909,18 @@ function openReadinessAction(button){
   const dialog=button.closest('#eventReadinessDialog');
   if(!dialog)return;
   const id=dialog.dataset.eventId,target=button.dataset.readyTarget;
+  if(target==='prep'){eventPrep(id);return;}
+  if(!canWrite())return;
+  dialog.remove();
+  openEventTask(id,target);
+}
+function openEventTask(id,target){
   const selectors={
     booking:'[name="date"]',contacts:'[name="brief_venueContact"]',schedule:'[name="brief_schedule"]',
-    crew:'#staffRows',equipment:'#equipmentBooking',menu:'#menuRows'
+    crew:'[name="staffingMode"]',equipment:'#equipmentBooking',menu:'#menuRows'
   };
-  if(target==='prep'){
-    eventPrep(id);
-    return;
-  }
-  if(!canWrite()||!Object.hasOwn(selectors,target))return;
-  dialog.remove();
+  if(!Object.hasOwn(selectors,target)||!db.events.some(event=>event.id===id))return;
+  if(!canWrite()){viewEventReadiness(id);return;}
   edit('events',id);
   const field=$('editor')?.querySelector(selectors[target]);
   if(!field)return;
@@ -2061,11 +2215,12 @@ const readDraft=key=>scopedDrafts().get(key);
 function clearDraft(key){if(scopedDrafts().delete(key))persistDrafts()}
 function clearAllDrafts(){scopedDrafts().clear();persistDrafts()}
 const draftRowContainers=['eventGearRows','menuRows','staffRows'];
-const draftControls=(root,excludeRows=false)=>[...root.querySelectorAll('input,select,textarea')].filter(el=>!excludeRows||!el.closest('#eventGearRows,#menuRows,#staffRows'));
+const draftControls=(root,excludeRows=false)=>[...root.querySelectorAll('input,select,textarea')].filter(el=>!excludeRows||(!el.closest('#eventGearRows,#menuRows,#staffRows')&&el.name!=='staffingMode'));
 const collectDraftValues=(root,excludeRows=false)=>draftControls(root,excludeRows).map(el=>el.type==='checkbox'?el.checked:el.value);
 function draftFields(form){
   return {
     base:collectDraftValues(form,true),
+    staffingMode:form.elements.namedItem('staffingMode')?.value,
     rows:Object.fromEntries(draftRowContainers.map(key=>[key,[...form.querySelector('#'+key).children].map(el=>collectDraftValues(el))]))
   };
 }
@@ -2095,6 +2250,8 @@ function applyDraftValues(root,values,excludeRows=false){
 }
 function applyEventDraft(form,draft){
   applyDraftValues(form,draft.base,true);
+  const staffing=form.elements.namedItem('staffingMode');
+  if(staffing&&['','solo'].includes(draft.staffingMode))staffing.value=draft.staffingMode;
   const old=find('events');
   const factories={
     eventGearRows:[equipmentBookingRow,old.equipment,'equipmentId'],
@@ -2467,6 +2624,8 @@ function eventEditor(event) {
     field('guests','Guest count',event.guests??100,'number','min="1" step="1" required oninput="eventCalc()"')+
     area('notes','Event details',event.notes);
   const crew = `<div class="wide">
+    ${select('staffingMode',reviewText('Staffing plan','Crewplanning'),[['',reviewText('Plan crew shifts','Crewdiensten plannen')],['solo',reviewText('Solo booking','Soloboeking')]],event.staffingMode||'')}
+    <p class="hint">${E(reviewText('Choose Solo booking if you are running this event without additional crew.','Kies Soloboeking als je dit evenement zonder extra crew draait.'))}</p>
     <p id="crewSaveFeedback" class="booking-feedback" role="status" tabindex="-1"></p>
     <div id="staffRows" class="stack">${(event.staff||[]).map(staffRow).join('')}</div>
     <p>${btn('+ Assign team member',"$('staffRows').insertAdjacentHTML('beforeend',staffRow());eventCalc()",'ghost small')}</p>
@@ -2556,7 +2715,12 @@ function eventCalc(){let el=$('eventEstimate'),f=$('editor')?.querySelector('for
     const picker=[...f.querySelectorAll('#equipmentBooking [name=gearId]')].find(input=>input.value===conflict.line.equipmentId);
     return reportGearProblem(f,conflict.line.name+' · '+reviewText('available: ','beschikbaar: ')+conflict.free,picker);
   }
-  if(r.brief.endDate&&r.brief.endDate<r.date)return toast('Last event date cannot precede event date.',true);r.guests=num(r.guests);r.drinks=num(r.drinks);r.hours=num(r.hours);r.staff=readStaff(f);if(blockCrewConflict(f))return;r.revenue=num(r.revenue);r.otherCosts=num(r.otherCosts);for(let k of ['memberId','start','end','breakMinutes','rate','shiftDate'])delete r[k];r.hours=num(f.querySelector('[name=hours]').value);upsert('events',r)}function eventInvoice(i,kind='standard'){
+  if(r.brief.endDate&&r.brief.endDate<r.date)return toast('Last event date cannot precede event date.',true);r.guests=num(r.guests);r.drinks=num(r.drinks);r.hours=num(r.hours);r.staff=readStaff(f);if(r.staffingMode!=='solo')delete r.staffingMode;
+  if(r.staffingMode==='solo'&&r.staff.length){
+    const feedback=$('crewSaveFeedback');feedback.textContent=reviewText('Remove assigned shifts or switch back to crew planning before saving.','Verwijder toegewezen diensten of kies weer voor crewplanning voordat je opslaat.');
+    feedback.closest('details').open=true;feedback.focus();return;
+  }
+  if(blockCrewConflict(f))return;r.revenue=num(r.revenue);r.otherCosts=num(r.otherCosts);for(let k of ['memberId','start','end','breakMinutes','rate','shiftDate'])delete r[k];r.hours=num(f.querySelector('[name=hours]').value);upsert('events',r)}function eventInvoice(i,kind='standard'){
   const event=db.events.find(x=>x.id===i);
   if(!event||!eventInvoices.kinds.includes(kind)||!db.clients.some(x=>x.id===event.client))return;
   invoicePrefill={...event,kind};
@@ -2720,8 +2884,18 @@ function sumBottles(a){return Math.round(a.reduce((n,v)=>n+v,0)*1e9)/1e9}
 function combinePair(amounts,capacity){if(!Array.isArray(amounts)||amounts.length<2)return null;let sorted=amounts.map((v,i)=>({v,i})).sort((a,b)=>a.v-b.v);let first=sorted[0],second=sorted[1];return sumBottles([first.v,second.v])<=capacity?{first:first.i,second:second.i,total:sumBottles([first.v,second.v])}:null}
 const bottleShapes={tall:'M27 12H45V37Q45 43 53 48Q59 52 59 62V132Q59 138 53 138H19Q13 138 13 132V62Q13 52 19 48Q27 43 27 37Z',square:'M26 12H46V34L61 46V132Q61 138 55 138H17Q11 138 11 132V46L26 34Z',round:'M27 12H45V35Q45 42 57 53Q66 65 66 91V123Q66 138 51 138H21Q6 138 6 123V91Q6 65 15 53Q27 42 27 35Z',wine:'M29 12H43V46Q43 58 51 68Q57 78 57 88V133Q57 138 52 138H20Q15 138 15 133V88Q15 78 21 68Q29 58 29 46Z',bitters:'M27 12H45V43Q45 51 54 57Q59 62 59 73V132Q59 138 53 138H19Q13 138 13 132V73Q13 62 18 57Q27 51 27 43Z'};
 const brandedBottles={
-  absolut:{path:'M29 13H43V34C43 44 51 49 58 54Q64 59 64 68V127Q64 137 54 138H18Q8 137 8 127V68Q8 59 14 54C21 49 29 44 29 34Z',top:20,bottom:132,glass:'#e8f4f8',liquid:'#a9d8e9',stroke:'#607b8b',cap:'<rect x="27" y="6" width="18" height="12" rx="2" fill="#adb9c3"/>',label:'<text x="36" y="83" text-anchor="middle" fill="#174c95" font-size="9" font-family="system-ui,sans-serif" font-weight="800">ABSOLUT</text><text x="36" y="93" text-anchor="middle" fill="#174c95" font-size="6.5" font-family="system-ui,sans-serif" font-weight="700">VODKA</text>'},
-  kahlua:{path:'M29 16H43V43Q44 51 54 55Q59 58 59 65V121Q59 134 50 137H22Q13 134 13 121V65Q13 58 18 55Q28 51 29 43Z',top:24,bottom:132,glass:'#b8927b',liquid:'#3f2019',stroke:'#44241b',cap:'<rect x="27" y="7" width="18" height="14" rx="2" fill="#8f4724"/><path d="M28 17h16" stroke="#e0b362"/>',label:'<path d="M16 82q20-9 40 0v30q-20 8-40 0Z" fill="#f3cf75" stroke="#884726" stroke-width="1"/><text x="36" y="96" text-anchor="middle" fill="#822b21" font-size="10" font-family="system-ui,sans-serif" font-weight="800">KAHLÚA</text><text x="36" y="105" text-anchor="middle" fill="#623627" font-size="5" font-family="system-ui,sans-serif">COFFEE LIQUEUR</text>'},
+  absolut:{
+    path:'M27 17H45V37Q45 44 49 48L55 52Q64 57 64 66V126Q64 135 57 138H15Q8 135 8 126V66Q8 57 17 52L23 48Q27 44 27 37Z',
+    top:28,bottom:132,glass:'#eaf4f5',liquid:'#a2c9d6',stroke:'#607686',
+    cap:'<rect x="25" y="5" width="22" height="16" rx="2.1" fill="#b9c9d7" stroke="#647987" stroke-width=".7"/><path d="M28 8v9m4-9v9m4-9v9m4-9v9m4-9v9M27 18h18" stroke="#6b8190" stroke-width=".6"/><path d="M13 68v54m46-49v47M17 133h38" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.7"/>',
+    label:'<circle cx="36" cy="61" r="6" fill="#b1bac1" stroke="#797f88" stroke-width=".5"/><path d="M36 58v5m-2-2h4" stroke="#e9eef0" stroke-width=".7"/><text x="36" y="83" text-anchor="middle" fill="#164481" font-size="9" font-family="system-ui,sans-serif" font-weight="850">ABSOLUT</text><text x="36" y="91" text-anchor="middle" fill="#164481" font-size="6.1" font-family="system-ui,sans-serif" font-weight="750">VODKA</text><path d="M23 97h26m-23 3h20m-23 3h26m-20 3h14" stroke="#7d8f9b" stroke-width=".55"/>'
+  },
+  kahlua:{
+    path:'M27 21H45L44 36Q44 43 48 48L54 54Q59 60 59 69V121Q59 126 57 130L60 133Q61 136 57 138H15Q11 136 12 133L15 130Q13 126 13 121V69Q13 60 18 54L24 48Q28 43 28 36Z',
+    top:35,bottom:132,glass:'#45332d',liquid:'#140c0a',stroke:'#32201c',
+    cap:'<rect x="25" y="6" width="22" height="19" rx="2.4" fill="#a71e2a" stroke="#701722" stroke-width=".8"/><path d="M27 19h18m-18 3h18" stroke="#e4a95c" stroke-width=".8"/><path d="M29 9v8m4-8v8m6-8v8m4-8v8" stroke="#e55748" stroke-width=".7"/><path d="M17 68v55m38-48v47M18 134h36" fill="none" stroke="#d7a47e" stroke-opacity=".44" stroke-width="1.15"/>',
+    label:'<path d="M17 84Q17 65 36 65T55 84V121Q36 124 17 121Z" fill="#efbc44" stroke="#992832" stroke-width=".8"/><path d="M20 86Q20 69 36 69T52 86V119H20ZM21 94l4-3 4 3-4 3zm22 0 4-3 4 3-4 3z" fill="none" stroke="#c78038" stroke-width=".7"/><path d="M31 65h10v12H31Z" fill="#af2b34" stroke="#fae39d" stroke-width=".6"/><path d="M33 68h6v6h-6Z" fill="#f3cc69"/><text x="36" y="88" text-anchor="middle" fill="#9f202b" font-size="9.3" font-family="system-ui,sans-serif" font-weight="900">KAHLÚA</text><text x="36" y="94" text-anchor="middle" fill="#9f202b" font-size="4" font-family="system-ui,sans-serif" font-weight="850">THE ORIGINAL</text><text x="36" y="103" text-anchor="middle" fill="#9f202b" font-size="5" font-family="system-ui,sans-serif" font-weight="850">COFFEE</text><text x="36" y="109" text-anchor="middle" fill="#9f202b" font-size="5" font-family="system-ui,sans-serif" font-weight="850">LIQUEUR</text><path d="M24 113h24v7H24Z" fill="#b8232f"/><path d="M27 116h18m-15 2h12" stroke="#f1ca72" stroke-width=".55"/>'
+  },
   angostura:{path:'M28 39H44V60Q45 66 50 70Q54 73 54 81V123Q54 131 48 132H24Q18 131 18 123V81Q18 73 22 70Q27 66 28 60Z',top:45,bottom:127,glass:'#b48860',liquid:'#692819',stroke:'#503024',cap:'<rect x="27" y="30" width="18" height="14" rx="2" fill="#ebbb37"/><path d="M30 33v7m4-7v7m4-7v7m4-7v7" stroke="#a97820" stroke-width=".7"/>',label:'<path d="M13 80l45-2v38l-45 3Z" fill="#f7eedc" stroke="#a28d6b" stroke-width=".6"/><text x="36" y="91" text-anchor="middle" fill="#362b24" font-size="6" font-family="system-ui,sans-serif" font-weight="800">ANGOSTURA</text><path d="M20 97h32m-32 4h27m-26 4h31m-29 4h25" stroke="#876f57" stroke-width=".65"/>'}
 };
 function stockShape(r){
@@ -2733,20 +2907,70 @@ function stockShape(r){
   return r.category==='Wine'?'wine':r.category==='Bitters'?'bitters':'tall';
 }
 function levelFromFraction(f,capacity,unit){let step=unit==='l'||unit==='kg'?1000:1;return Math.min(capacity,Math.max(0,Math.round(Math.max(0,Math.min(1,f))*capacity*step)/step))}
+// 70 cl illustrative profiles only. Relative inner diameters are inferred, not measured.
+const bottleDiameterProfile={
+  absolut:[[28,13],[37,13],[44,17],[52,37],[59,51],[66,51],[125,51],[132,43]],
+  kahlua:[[35,13],[44,14],[50,21],[59,35],[69,41],[121,41],[132,36]]
+};
+function bottleFillModel(shape,capacity,unit){
+  return (unit==='ml'&&capacity===700||unit==='l'&&capacity===0.7)&&Object.hasOwn(bottleDiameterProfile,shape)?shape:'linear';
+}
+function bottleSliceVolume(y1,y2,d1,d2){
+  // Circular cross-section with a linearly changing diameter; common π/4 factor cancels.
+  return (y2-y1)*(d1*d1+d1*d2+d2*d2)/3;
+}
+function bottleVolumeAtHeight(model,top,bottom,y){
+  const level=Math.max(top,Math.min(bottom,y));
+  if(!Object.hasOwn(bottleDiameterProfile,model))return (bottom-level)/(bottom-top);
+  const points=bottleDiameterProfile[model];
+  let total=0,below=0;
+  for(let i=1;i<points.length;i++){
+    const [y1,d1]=points[i-1],[y2,d2]=points[i];
+    total+=bottleSliceVolume(y1,y2,d1,d2);
+    if(level<y2){
+      const start=Math.max(level,y1),diameter=d1+(d2-d1)*(start-y1)/(y2-y1);
+      below+=bottleSliceVolume(start,y2,diameter,d2);
+    }
+  }
+  return below/total;
+}
+function bottleHeightAtVolume(model,top,bottom,pct){
+  if(pct<=0)return bottom;
+  if(pct>=1)return top;
+  if(!Object.hasOwn(bottleDiameterProfile,model))return bottom-(bottom-top)*pct;
+  let lo=top,hi=bottom;
+  for(let i=0;i<20;i++){
+    const middle=(lo+hi)/2;
+    if(bottleVolumeAtHeight(model,top,bottom,middle)>pct)lo=middle;
+    else hi=middle;
+  }
+  return (lo+hi)/2;
+}
+function bottleGuide(r){
+  const defined=bottleFillModel(stockShape(r),r.unitSize,r.unit)!=='linear';
+  return defined?reviewText(
+    '70 cl shape estimate. Drag the line to estimate, or type the measured amount. Calibration needs measured fill marks from this exact bottle.',
+    'Vormschatting voor 70 cl. Versleep de lijn om te schatten of voer de gemeten hoeveelheid in. Kalibratie vereist gemeten vulhoogtes van precies deze fles.'
+  ):reviewText(
+    'Generic height estimate. Bottle shapes and sizes vary. Type the measured amount when accuracy matters.',
+    'Algemene hoogteschatting. Flesvormen en maten verschillen. Voer de gemeten hoeveelheid in als nauwkeurigheid belangrijk is.'
+  );
+}
 function changeBottleAmounts(r,values){if(!Array.isArray(values)||values.length!==r.open||!values.every(v=>Number.isFinite(v)&&v>=0&&v<=r.unitSize))return false;r.bottleAmounts=values.slice();r.remaining=sumBottles(values);return true}
 function bottleSvg(r,v,i,editable){
   const shape=stockShape(r),brand=brandedBottles[shape];
   const pct=Math.max(0,Math.min(1,v/r.unitSize));
-  const top=brand?.top??12,bottom=brand?.bottom??138,span=bottom-top,y=bottom-span*pct;
+  const top=brand?.top??12,bottom=brand?.bottom??138,model=bottleFillModel(shape,r.unitSize,r.unit);
+  const y=bottleHeightAtVolume(model,top,bottom,pct);
   const key='bclip-'+r.id+'-'+i,path=brand?.path||bottleShapes[shape];
-  return `<svg viewBox="0 0 72 144" data-bottle-model="${shape}" data-fill-top="${top}" data-fill-bottom="${bottom}" class="${editable?'adjustable':''}" aria-hidden="true" ${editable?'onpointerdown="dragBottle(event,this)" onpointermove="moveBottle(event,this)" onpointerup="endBottleDrag(event,this)" onpointercancel="endBottleDrag(event,this)"':''}><defs><clipPath id="${E(key)}"><path d="${path}"/></clipPath></defs><path d="${path}" fill="${brand?.glass||'#f3f5ef'}"/><rect class="bottle-liquid" x="0" y="${y}" width="72" height="${span*pct}" fill="${brand?.liquid||'#c59b50'}" fill-opacity="${brand?'.87':'.72'}" clip-path="url(#${E(key)})"/><path d="${path}" fill="none" stroke="${brand?.stroke||'#204d3d'}" stroke-width="1.6"/>${brand?.cap||'<rect x="25" y="5" width="22" height="8" rx="2" fill="#204d3d"/>'}${brand?.label||'<path d="M20 93H52V113H20Z" fill="#fff" fill-opacity=".45"/>'}<line class="bottle-level-line" x1="0" y1="${y}" x2="72" y2="${y}" clip-path="url(#${E(key)})" visibility="${pct>0&&pct<1?'visible':'hidden'}"/></svg>`;
+  return `<svg viewBox="0 0 72 144" data-bottle-model="${shape}" data-fill-model="${model}" data-fill-top="${top}" data-fill-bottom="${bottom}" class="${editable?'adjustable':''}" aria-hidden="true" ${editable?'onpointerdown="dragBottle(event,this)" onpointermove="moveBottle(event,this)" onpointerup="endBottleDrag(event,this)" onpointercancel="endBottleDrag(event,this)"':''}><defs><clipPath id="${E(key)}"><path d="${path}"/></clipPath></defs><path d="${path}" fill="${brand?.glass||'#f3f5ef'}"/><rect class="bottle-liquid" x="0" y="${y}" width="72" height="${bottom-y}" fill="${brand?.liquid||'#c59b50'}" fill-opacity="${brand?'.87':'.72'}" clip-path="url(#${E(key)})"/><path d="${path}" fill="none" stroke="${brand?.stroke||'#204d3d'}" stroke-width="1.6"/>${brand?.cap||'<rect x="25" y="5" width="22" height="8" rx="2" fill="#204d3d"/>'}${brand?.label||'<path d="M20 93H52V113H20Z" fill="#fff" fill-opacity=".45"/>'}<line class="bottle-level-line" x1="0" y1="${y}" x2="72" y2="${y}" clip-path="url(#${E(key)})" visibility="${pct>0&&pct<1?'visible':'hidden'}"/></svg>`;
 }
-function bottleVisual(r){if(!(r.unitSize>0)||!r.open)return '';let amounts=bottleAmounts(r),noun=bottleKind(r)?'bottle':'pack';if(!amounts)return `<p class="notice">Individual levels not recorded. ${E(r.remaining)} ${E(r.unit)} total across ${r.open} open ${noun}s. Edit to enter each level.</p>`;let pair=combinePair(amounts,r.unitSize),editable=canWrite()&&!editId&&bottleKind(r);return `<form class="bottle-quick" data-capacity="${r.unitSize}" data-unit="${E(r.unit)}" onsubmit="event.preventDefault();saveBottleLevels(this,'${r.id}')"><div class="bottle-grid">${amounts.map((v,i)=>`<div class="bottle-tile"><small>${ui(noun)} ${i+1}</small>${bottleSvg(r,v,i,editable)}<strong class="bottle-percent">${Math.round(v/r.unitSize*100)}% ${profile().language==='nl'?'vol':'full'}</strong>${editable?`<input type="range" min="0" max="${r.unitSize}" step="any" value="${v}" aria-label="Adjust bottle ${i+1} level" oninput="slideBottle(this)"><label>${ui('Remaining')} (${E(r.unit)})<input name="quickLevel" type="number" min="0" max="${r.unitSize}" step="any" required value="${v}" oninput="typeBottle(this)"></label>`:`<strong>${E(v)} ${E(r.unit)}</strong>`}</div>`).join('')}</div>${editable?`<p class="hint">${ui("Drag the liquid level on a bottle, use the slider, or enter an exact amount. Illustrations estimate volume, not calibrated height.")}</p><p class="bottle-status" aria-live="polite">${ui('Opened volume: ')}${E(r.remaining)} ${E(r.unit)}</p><button class="secondary small" disabled>${ui("Save bottle levels")}</button>`:''}</form>${pair&&canWrite()&&bottleKind(r)?btn(ui('Combine bottles')+' · '+amounts[pair.first]+' + '+amounts[pair.second]+' '+r.unit,`combineBottles('${r.id}')`,'secondary small'):''}`}
+function bottleVisual(r){if(!(r.unitSize>0)||!r.open)return '';let amounts=bottleAmounts(r),noun=bottleKind(r)?'bottle':'pack';if(!amounts)return `<p class="notice">Individual levels not recorded. ${E(r.remaining)} ${E(r.unit)} total across ${r.open} open ${noun}s. Edit to enter each level.</p>`;let pair=combinePair(amounts,r.unitSize),editable=canWrite()&&!editId&&bottleKind(r);return `<form class="bottle-quick" data-capacity="${r.unitSize}" data-unit="${E(r.unit)}" onsubmit="event.preventDefault();saveBottleLevels(this,'${r.id}')"><div class="bottle-grid">${amounts.map((v,i)=>`<div class="bottle-tile"><small>${ui(noun)} ${i+1}</small>${bottleSvg(r,v,i,editable)}<strong class="bottle-percent">${Math.round(v/r.unitSize*100)}% ${profile().language==='nl'?'vol':'full'}</strong>${editable?`<input type="range" min="0" max="${r.unitSize}" step="any" value="${v}" aria-label="Adjust bottle ${i+1} level" oninput="slideBottle(this)"><label>${ui('Remaining')} (${E(r.unit)})<input name="quickLevel" type="number" min="0" max="${r.unitSize}" step="any" required value="${v}" oninput="typeBottle(this)"></label>`:`<strong>${E(v)} ${E(r.unit)}</strong>`}</div>`).join('')}</div>${editable?`<p class="hint">${E(bottleGuide(r))}</p><p class="bottle-status" aria-live="polite">${ui('Opened volume: ')}${E(r.remaining)} ${E(r.unit)}</p><button class="secondary small" disabled>${ui("Save bottle levels")}</button>`:''}</form>${pair&&canWrite()&&bottleKind(r)?btn(ui('Combine bottles')+' · '+amounts[pair.first]+' + '+amounts[pair.second]+' '+r.unit,`combineBottles('${r.id}')`,'secondary small'):''}`}
 function refreshBottleTile(tile,v){
   const capacity=Number(tile.closest('[data-capacity]').dataset.capacity),pct=Math.max(0,Math.min(1,v/capacity));
-  const svg=tile.querySelector('svg'),bottom=Number(svg?.dataset.fillBottom??138),top=Number(svg?.dataset.fillTop??12),span=bottom-top,y=bottom-span*pct;
+  const svg=tile.querySelector('svg'),bottom=Number(svg?.dataset.fillBottom??138),top=Number(svg?.dataset.fillTop??12),y=bottleHeightAtVolume(svg?.dataset.fillModel,top,bottom,pct);
   const liquid=tile.querySelector('.bottle-liquid'),line=tile.querySelector('.bottle-level-line');
-  if(liquid){liquid.setAttribute('y',y);liquid.setAttribute('height',span*pct)}
+  if(liquid){liquid.setAttribute('y',y);liquid.setAttribute('height',bottom-y)}
   if(line){line.setAttribute('y1',y);line.setAttribute('y2',y);line.setAttribute('visibility',pct>0&&pct<1?'visible':'hidden')}
   tile.querySelector('.bottle-percent').textContent=Math.round(pct*100)+'% '+(profile().language==='nl'?'vol':'full');
 }
@@ -2755,14 +2979,55 @@ function bottleDraftChanged(tile){if(tile.closest('#bottleRows'))updateBottleTot
 function setBottleDraft(tile,v){let input=tile.querySelector('[name=quickLevel],[name=bottleAmount]'),range=tile.querySelector('[type=range]');input.value=v;if(range)range.value=v;refreshBottleTile(tile,v);bottleDraftChanged(tile)}
 function slideBottle(e){let tile=e.closest('.bottle-tile'),f=tile.closest('[data-capacity]'),c=Number(f.dataset.capacity);setBottleDraft(tile,levelFromFraction(Number(e.value)/c,c,f.dataset.unit))}
 function typeBottle(e){let tile=e.closest('.bottle-tile');if(e.value!==''&&e.checkValidity()){let range=tile.querySelector('[type=range]');if(range)range.value=e.value;refreshBottleTile(tile,Number(e.value))}bottleDraftChanged(tile)}
-function pointerBottle(e,svg){let bounds=svg.getBoundingClientRect(),tile=svg.closest('.bottle-tile'),f=tile.closest('[data-capacity]'),y=(e.clientY-bounds.top)/bounds.height*144;setBottleDraft(tile,levelFromFraction((Number(svg.dataset.fillBottom)-y)/(Number(svg.dataset.fillBottom)-Number(svg.dataset.fillTop)),Number(f.dataset.capacity),f.dataset.unit))}
+function pointerBottle(e,svg){
+  const bounds=svg.getBoundingClientRect();
+  if(!bounds.height)return;
+  const tile=svg.closest('.bottle-tile'),f=tile.closest('[data-capacity]'),y=(e.clientY-bounds.top)/bounds.height*144;
+  const capacity=Number(f.dataset.capacity),unit=f.dataset.unit,model=svg.dataset.fillModel;
+  const pct=bottleVolumeAtHeight(model,Number(svg.dataset.fillTop),Number(svg.dataset.fillBottom),y);
+  // A visual guess should not imply single-millilitre precision. Typed quantities remain exact.
+  const quantity=Object.hasOwn(bottleDiameterProfile,model) ? Math.round(pct*140)*5/(unit==='l'?1000:1) : levelFromFraction(pct,capacity,unit);
+  setBottleDraft(tile,quantity);
+}
 function dragBottle(e,svg){if(e.button!==0||!e.isPrimary)return;e.preventDefault();svg.setPointerCapture(e.pointerId);pointerBottle(e,svg)}
 function moveBottle(e,svg){if(svg.hasPointerCapture(e.pointerId))pointerBottle(e,svg)}
 function endBottleDrag(e,svg){if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId)}
-async function saveBottleLevels(f,id){if(!f.checkValidity()||busy)return;let n=clone(),r=n.stock.find(x=>x.id===id);if(!r||!bottleAmounts(r))return toast('Bottle record changed. Reload and try again.',true);let values=[...f.querySelectorAll('[name=quickLevel]')].map(e=>Number(e.value));if(!changeBottleAmounts(r,values))return toast('Invalid bottle levels.',true);if(await commit(n,'Bottle levels saved'))render()}
-async function openPack(i){let n=clone(),r=n.stock.find(x=>x.id===i);if(!r||!r.closed||!r.unitSize)return;let amounts=bottleAmounts(r);if(!amounts)return toast('Edit and record each existing open level first.',true);if(amounts.length>=500)return toast('Maximum 500 individual open packs.',true);r.closed--;r.bottleAmounts=[...amounts,r.unitSize];r.open=r.bottleAmounts.length;r.remaining=sumBottles(r.bottleAmounts);if(await commit(n,bottleKind(r)?'Bottle opened':'Pack opened'))render()}
+async function saveBottleLevels(f,id){if(!f.checkValidity()||busy)return;let n=clone(),r=n.stock.find(x=>x.id===id);if(!r||!bottleAmounts(r))return toast('Bottle record changed. Reload and try again.',true);let values=[...f.querySelectorAll('[name=quickLevel]')].map(e=>Number(e.value));const previous={...r};if(!changeBottleAmounts(r,values))return toast('Invalid bottle levels.',true);const reconciled=stockEntries.reconcile(previous,stockEntries.physical(r));for(const key of ['expiry','expiryLots','producePacks'])if(Object.hasOwn(reconciled,key))r[key]=reconciled[key];if(await commit(n,'Bottle levels saved'))render()}
+async function openPack(i){let n=clone(),r=n.stock.find(x=>x.id===i);if(!r||!r.closed||!r.unitSize)return;if(stockCases.loose(r)<1)return toast(reviewText('Unpack a case before opening one bottle or can.','Maak eerst een verpakking los voordat je één fles of blik opent.'),true);let amounts=bottleAmounts(r);if(!amounts)return toast('Edit and record each existing open level first.',true);if(amounts.length>=500)return toast('Maximum 500 individual open packs.',true);r.closed--;r.bottleAmounts=[...amounts,r.unitSize];r.open=r.bottleAmounts.length;r.remaining=sumBottles(r.bottleAmounts);if(await commit(n,bottleKind(r)?'Bottle opened':'Pack opened'))render()}
 async function combineBottles(i){let n=clone(),r=n.stock.find(x=>x.id===i);if(!r||!bottleKind(r))return;let amounts=bottleAmounts(r),p=combinePair(amounts,r.unitSize);if(!p)return toast('No two bottles fit into one.',true);if(!confirm('Combine bottle '+(p.first+1)+' ('+amounts[p.first]+' '+r.unit+') and bottle '+(p.second+1)+' ('+amounts[p.second]+' '+r.unit+')? Only combine identical products where permitted.'))return;r.bottleAmounts=amounts.filter((_,idx)=>idx!==p.first&&idx!==p.second);r.bottleAmounts.push(p.total);r.open=r.bottleAmounts.length;r.remaining=sumBottles(r.bottleAmounts);if(await commit(n,'Bottles combined; total stock unchanged'))render()}
-function bottleInputs(r){let a=bottleAmounts(r),size=r.unitSize??750;return `<div class="wide" id="bottleInputs"><h3>${ui('Individual open bottle / pack levels')}</h3>${!a&&r.open?`<p class="hint">${profile().language==='nl'?'Eerder totaal: ':'Previous total: '}${E(r.remaining)} ${E(r.unit)} · ${profile().language==='nl'?'Vul elk niveau afzonderlijk in.':'Enter each level individually.'}</p>`:''}<label>${profile().language==='nl'?'Voorinstelling voor alle geopende flessen':'Fill preset for all opened packs'}<select id="bottlePreset" onchange="applyStockFillPreset(this)" ${r.open&&size>0?'':'disabled'}><option value="">${profile().language==='nl'?'Kies vulniveau':'Choose fill level'}</option><option value="0.25">¼</option><option value="0.5">½</option><option value="0.75">¾</option><option value="1">100%</option></select></label><div id="bottleRows" class="bottle-grid editor-bottles" data-capacity="${size}" data-unit="${E(r.unit||'ml')}">${Array.from({length:size>0?Math.min(500,r.open||0):0},(_,i)=>bottleInput(i,a?.[i],{...r,id:'editor',unitSize:size,unit:r.unit||'ml'})).join('')}</div><p class="hint" id="bottleTotal"></p></div>`}
+async function unpackStockCase(id,size){
+  const next=clone(),item=next.stock.find(row=>row.id===id);
+  if(!item||!canWrite())return;
+  const packs=stockCases.unpack(item,size);
+  if(!packs)return;
+  item.casePacks=packs;
+  if(await commit(next,reviewText('Case unpacked. Total stock is unchanged.','Verpakking losgemaakt. Totale voorraad is ongewijzigd.'))){
+    render();
+    const card=[...document.querySelectorAll('.stock-details')].find(el=>el.dataset.stockId===id);
+    card?.querySelector('summary')?.focus({preventScroll:true});
+  }
+}
+function stockCaseFields(item){
+  return `<details class="wide stock-case-editor" ${stockCases.inCases(item.casePacks)?'open':''}>
+    <summary>${E(reviewText('Sealed cases (optional)','Gesloten verpakkingen (optioneel)'))}</summary>
+    <p class="hint">${E(reviewText('Enter full cases here. Count bottles or cans outside a case under Loose sealed containers. Set the size of one bottle or can above; if counting by can or bottle, use 1.','Vul hier volle verpakkingen in. Tel flessen of blikken buiten een verpakking bij Losse ongeopende verpakkingen. Vul hierboven de inhoud van één fles of blik in; tel je per blik of fles, gebruik dan 1.'))}</p>
+    <div class="stock-case-grid">${stockCases.sizes.map(size=>field('case'+size,size+'-packs',item.casePacks?.[size]||0,'number','min="0" max="1000000000" step="1" inputmode="numeric" oninput="refreshStockCaseTotal(this.form)"')).join('')}</div>
+    <p class="stock-case-total" id="stockCaseTotal" role="status"></p>
+  </details>`;
+}
+function readStockCases(fields){
+  return Object.fromEntries(stockCases.sizes.map(size=>[size,Number(fields['case'+size]?.value??0)]));
+}
+function refreshStockCaseTotal(form){
+  const total=form?.querySelector('#stockCaseTotal');
+  if(!total)return;
+  const packs=readStockCases(form.elements),sealed=stockCases.sealed(Number(form.elements.closed.value),packs);
+  total.textContent=sealed===null?reviewText('Use whole counts for cases and loose containers.','Gebruik hele aantallen voor verpakkingen en losse eenheden.'):
+    stockCases.inCases(packs)&&Number(form.elements.unitSize.value)<=0?
+      reviewText('Set the size of one bottle or can to track cases.','Vul de inhoud van één fles of blik in om verpakkingen bij te houden.'):
+      reviewText('Total sealed: ','Totaal ongeopend: ')+catalogDisplayNumber(sealed);
+}
+function bottleInputs(r){let a=bottleAmounts(r),size=r.unitSize??750;return `<div class="wide" id="bottleInputs"><h3>${ui('Individual open bottle / pack levels')}</h3>${!a&&r.open?`<p class="hint">${profile().language==='nl'?'Eerder totaal: ':'Previous total: '}${E(r.remaining)} ${E(r.unit)} · ${profile().language==='nl'?'Vul elk niveau afzonderlijk in.':'Enter each level individually.'}</p>`:''}<label>${profile().language==='nl'?'Voorinstelling voor alle geopende flessen':'Fill preset for all opened packs'}<select id="bottlePreset" onchange="applyStockFillPreset(this)" ${r.open&&size>0?'':'disabled'}><option value="">${profile().language==='nl'?'Kies vulniveau':'Choose fill level'}</option><option value="0.25">¼</option><option value="0.5">½</option><option value="0.75">¾</option><option value="1">100%</option></select></label><div id="bottleRows" class="bottle-grid editor-bottles" data-capacity="${size}" data-unit="${E(r.unit||'ml')}">${Array.from({length:size>0?Math.min(500,r.open||0):0},(_,i)=>bottleInput(i,a?.[i],{...r,id:'editor',unitSize:size,unit:r.unit||'ml'})).join('')}</div><p class="hint" id="bottleEditorGuide" ${bottleKind(r)&&r.open&&size>0?'':'hidden'}>${E(bottleGuide({...r,unitSize:size,unit:r.unit||'ml'}))}</p><p class="hint" id="bottleTotal"></p></div>`}
 function bottleInput(i,v,r){let missing=v===undefined||v==='',amount=missing?0:Number(v),size=r.unitSize,visual=bottleKind(r);return `<div class="bottle-tile"><small>${ui('Bottle / pack')} ${i+1}</small>${visual?bottleSvg(r,Math.min(size,Math.max(0,amount)),i,true):''}<strong class="bottle-percent">${missing?'—':Math.round(amount/size*100)+'%'}</strong>${visual?`<input type="range" min="0" max="${size}" step="any" value="${Math.min(size,Math.max(0,amount))}" aria-label="${E(ui('Remaining'))} ${i+1}" oninput="slideBottle(this)">`:''}<label>${ui('Remaining')} (${E(r.unit)})<input name="bottleAmount" type="number" min="0" max="${size}" step="any" required value="${E(v??'')}" oninput="typeBottle(this)"></label></div>`}
 function applyStockFillPreset(select){
   const rows=$('bottleRows'), fraction=Number(select.value);
@@ -2771,15 +3036,144 @@ function applyStockFillPreset(select){
   rows.querySelectorAll('.bottle-tile').forEach(tile=>setBottleDraft(tile,amount));
   select.value='';
 }
-function syncBottleInputs(){let rows=$('bottleRows');if(!rows)return;let f=rows.closest('form'),count=Number(f.elements.open.value),size=Number(f.elements.unitSize.value),old=[...rows.querySelectorAll('[name=bottleAmount]')].map(e=>e.value);if(!Number.isInteger(count)||count<0||count>500)return;$('bottleInputs').hidden=!(size>0);$('bottlePreset').disabled=!(size>0&&count>0);$('bottlePreset').value='';rows.dataset.capacity=size;rows.dataset.unit=f.elements.unit.value;let r={id:'editor',name:f.elements.namedItem('name').value,unitSize:size,unit:f.elements.unit.value,category:f.elements.category.value,bottleShape:f.elements.bottleShape.value};rows.innerHTML=Array.from({length:size>0?count:0},(_,i)=>bottleInput(i,old[i],r)).join('');updateBottleTotal()}
+function syncBottleInputs(){let rows=$('bottleRows');if(!rows)return;let f=rows.closest('form'),count=Number(f.elements.open.value),size=Number(f.elements.unitSize.value),old=[...rows.querySelectorAll('[name=bottleAmount]')].map(e=>e.value);if(!Number.isInteger(count)||count<0||count>500)return;$('bottleInputs').hidden=!(size>0);$('bottlePreset').disabled=!(size>0&&count>0);$('bottlePreset').value='';rows.dataset.capacity=size;rows.dataset.unit=f.elements.unit.value;let r={id:'editor',name:f.elements.namedItem('name').value,unitSize:size,unit:f.elements.unit.value,category:f.elements.category.value,bottleShape:f.elements.bottleShape.value};rows.innerHTML=Array.from({length:size>0?count:0},(_,i)=>bottleInput(i,old[i],r)).join('');const guide=$('bottleEditorGuide');if(guide){guide.hidden=!(bottleKind(r)&&count>0&&size>0);guide.textContent=bottleGuide(r)}updateBottleTotal()}
 function updateBottleTotal(){let rows=$('bottleRows');if(!rows)return;let f=rows.closest('form'),a=[...rows.querySelectorAll('[name=bottleAmount]')],size=Number(f.elements.unitSize.value);a.forEach(e=>e.max=String(size));$('bottleInputs').hidden=!(size>0);$('bottleTotal').textContent=ui('Total remaining: ')+sumBottles(a.map(e=>Number(e.value)||0))+' '+f.elements.unit.value}
-function newStockItem(){
-  if(!canAdd('stock'))return toast(showLimit('stock'),true);
+const stockCategoryNames=['Spirits','Wine','Bitters','Fruit & vegetables','Mixers','Syrups','Infusions','Other'];
+const stockCountUnits=['ml','l','g','kg','piece','bottle','can'];
+const produceCountUnits=['piece','g','kg'];
+const produceStock=r=>r.category==='Fruit & vegetables';
+const stockCopy=(en,nl)=>reviewText(en,nl);
+const stockUnitChoices=(category,legacy='')=>[...new Set([...(category==='Fruit & vegetables'?produceCountUnits:stockCountUnits),...(stockCountUnits.includes(legacy)?[legacy]:[])])].map(value=>[value,value]);
+function stockPackRow(row={}){
+  return `<div class="stock-pack-row" data-produce-row>
+    ${select('produceKind',stockCopy('Type','Type'),[['bundle',stockCopy('Bundle','Bundel')],['case',stockCopy('Case','Kist / doos')]],row.kind||'bundle')}
+    ${field('produceCount',stockCopy('Number of packs','Aantal verpakkingen'),row.count??'','number','required min="1" max="1000000000" step="1" inputmode="numeric"')}
+    ${field('produceAmount',stockCopy('Amount per pack','Hoeveelheid per verpakking'),row.amount??'','number','required min="0.000001" max="1000000000" step="any" inputmode="decimal"')}
+    <button type="button" class="ghost small" data-stock-remove onclick="removeStockGroup(this)">${E(ui('Remove'))}</button>
+  </div>`;
+}
+function stockLotRow(row={}){
+  return `<div class="stock-lot-row" data-expiry-row>
+    ${field('lotDate',stockCopy('Expiry date','Houdbaar tot'),row.date||'','date','required')}
+    ${field('lotQuantity',stockCopy('Amount expiring','Hoeveelheid die verloopt'),row.quantity??'','number','required min="0.000001" max="1000000000" step="any" inputmode="decimal"')}
+    <button type="button" class="ghost small" data-stock-remove onclick="removeStockGroup(this)">${E(ui('Remove'))}</button>
+  </div>`;
+}
+function addStockGroup(button,kind){
+  const list=kind==='produce'?'producePackRows':'stockLotRows';
+  const holder=button.form.querySelector('#'+list);
+  if(holder.children.length>=100)return toast(stockCopy('Maximum 100 separate rows. Combine rows with the same details.','Maximaal 100 afzonderlijke regels. Voeg regels met dezelfde details samen.'),true);
+  holder.insertAdjacentHTML('beforeend',kind==='produce'?stockPackRow():stockLotRow());
+  holder.lastElementChild.querySelector('input,select')?.focus();
+  refreshStockPackaging(button.form);
+}
+function removeStockGroup(button){const form=button.form;button.closest('[data-produce-row],[data-expiry-row]').remove();refreshStockPackaging(form);}
+function readProducePacks(form){
+  return [...form.querySelectorAll('[data-produce-row]')].map(row=>({kind:row.querySelector('[name=produceKind]').value,count:Number(row.querySelector('[name=produceCount]').value),amount:Number(row.querySelector('[name=produceAmount]').value)}));
+}
+function refreshStockPackaging(form){
+  if(!form?.elements.category)return;
+  const produce=form.elements.category.value==='Fruit & vegetables';
+  if(!produce)return refreshStockCaseTotal(form);
+  const target=form.querySelector('#produceStockTotal');
+  let qty=Number(form.elements.produceLoose.value)+stockEntries.packAmount(readProducePacks(form));
+  target.textContent=stockCopy('Total in stock: ','Totaal op voorraad: ')+catalogDisplayNumber(qty)+' '+form.elements.unit.value;
+}
+function toggleStockGroup(form,selector,hidden){
+  const group=form.querySelector(selector);
+  group.hidden=hidden;
+  for(const control of group.querySelectorAll('input,select,button'))control.disabled=hidden;
+}
+function stockCategoryChanged(form,resetUnit=false){
+  if(!form?.elements.category)return;
+  const category=form.elements.category.value,produce=category==='Fruit & vegetables';
+  let unit=form.elements.unit.value;
+  const legacy=db.stock.find(x=>x.id===(editId||stockReceiptId));
+  const choices=stockUnitChoices(category,legacy?.category===category?legacy.unit:'');
+  if(!choices.some(v=>v[0]===unit))unit=produce?'piece':'ml';
+  if(resetUnit&&produce)unit=produceCountUnits.includes(unit)?unit:'piece';
+  if(resetUnit&&!produce&&unit==='piece'&&['Spirits','Wine','Bitters','Mixers','Syrups','Infusions'].includes(category))unit='ml';
+  form.elements.unit.innerHTML=opts(choices,unit);
+  if(resetUnit&&!editId&&!stockReceiptId&&category==='Other'&&form.elements.unitSize.value==='750'){
+    form.elements.unitSize.value='0';
+    if(unit==='ml'){unit='piece';form.elements.unit.value=unit;}
+  }
+  toggleStockGroup(form,'#produceStockFields',!produce);
+  toggleStockGroup(form,'#containerStockFields',produce);
+  if(!produce){
+    syncBottleInputs();
+    const size=Number(form.elements.unitSize.value);
+    form.querySelector('#stockShapeField').hidden=!(size>0&&bottleKind({category,unit}));
+    form.elements.open.closest('label').hidden=!(size>0);
+    form.elements.quantity.closest('label').hidden=size>0;
+  }
+  refreshStockPackaging(form);
+}
+function matchingStock(name){const key=stockEntries.normalizeName(name);return key?db.stock.filter(item=>stockEntries.normalizeName(item.name)===key):[];}
+function stockNameChanged(field){
+  const f=field.form,matches=matchingStock(field.value);
+  const information=f.querySelector('#stockMatchNotice');
+  if(!editId&&!stockReceiptId&&matches.length===1){
+    const same=matches[0];
+    f.elements.category.value=same.category;
+    stockCategoryChanged(f);
+    if([...f.elements.unit.options].some(option=>option.value===same.unit))f.elements.unit.value=same.unit;
+    f.elements.unitSize.value=same.unitSize;
+    f.elements.bottleShape.value=same.bottleShape||'';
+    stockCategoryChanged(f);
+    information.textContent=stockCopy('Matching product found. Saving will add to ','Bestaand product gevonden. Opslaan telt op bij ')+same.name+'.';
+  }else if(!editId&&matches.length>1&&!stockReceiptId)information.textContent=stockCopy('More than one existing entry matches. Use Add stock on the intended product.','Meerdere records komen overeen. Kies Voorraad toevoegen bij het bedoelde product.');
+  else if(!editId&&!stockReceiptId)information.textContent='';
+}
+function stockProductEditor(r,receipt,editing){
+  const produce=produceStock(r), hasLegacyProduce=produce&&r.unitSize>0;
+  const production=stockEntries.packAmount(r.producePacks||[]);
+  const produceLoose=editing&&produce?Math.max(0,stockEntries.physical(r)-production):0;
+  const modelNotice=receipt?stockCopy('Only enter the new stock arriving. It will add to ','Vul alleen de nieuwe ontvangst in. Die wordt opgeteld bij ')+receipt.name+'.':'';
+  const expiry=editing?`<details class="wide stock-case-editor" ${stockEntries.expiryRows(r).length?'open':''}>
+    <summary>${E(stockCopy('Expiry quantities','Hoeveelheden per houdbaarheidsdatum'))}</summary>
+    <p class="hint">${E(stockCopy('Enter the amount for each expiry date in the selected counting unit. The rest has no recorded date.','Vul per houdbaarheidsdatum de hoeveelheid in de gekozen eenheid in. De rest heeft geen geregistreerde datum.'))}</p>
+    <div id="stockLotRows" class="stock-group-rows">${stockEntries.expiryRows(r).map(stockLotRow).join('')}</div>
+    ${btn(stockCopy('+ Add expiry date','+ Voeg houdbaarheidsdatum toe'),"addStockGroup(this,'expiry')",'ghost small')}
+  </details>`:field('receiveExpiry',stockCopy('Expiry of this delivery (optional)','Houdbaar tot voor deze ontvangst (optioneel)'),'','date');
+  const spec=r.unitSize??750;
+  const renderBottles=produce?{...r,unitSize:0,open:0}:r;
+  return editor('stock',
+    suggestedField('name','Product name',r.name,db.stock.map(x=>x.name),'required maxlength="300" oninput="stockNameChanged(this)" onchange="stockNameChanged(this)"'+(receipt?' readonly':''))+
+    select('category','Category',stockCategoryNames.map(v=>[v,v]),r.category,'onchange="stockCategoryChanged(this.form,true)"')+
+    `<p class="wide hint" id="stockMatchNotice" role="status">${E(modelNotice)}</p>`+
+    select('unit','Counting unit',stockUnitChoices(r.category,editing||receipt?r.unit:''),stockUnitChoices(r.category,editing||receipt?r.unit:'').some(pair=>pair[0]===r.unit)?r.unit:(produce?'piece':'ml'),'onchange="stockCategoryChanged(this.form)"')+
+    `<div class="wide formgrid stock-pack-section" id="produceStockFields" ${produce?'':'hidden'}>
+      ${field('produceLoose',stockCopy('Loose amount','Losse hoeveelheid'),produceLoose,'number','min="0" max="1000000000" step="any" inputmode="decimal"')}
+      ${hasLegacyProduce?`<p class="wide hint">${E(stockCopy('Existing bottle-format stock is shown as its total loose amount. Saving keeps that total unless you edit it.','Bestaande voorraad in flesformaat staat als totale losse hoeveelheid. Opslaan behoudt dit totaal tenzij je het wijzigt.'))}</p>`:''}
+      <details class="wide stock-case-editor" ${r.producePacks?.length?'open':''}><summary>${E(stockCopy('Bundles or cases (optional)','Bundels of kisten (optioneel)'))}</summary>
+        <p class="hint">${E(stockCopy('Count full bundles or cases and enter the amount in each, in the selected unit. Count anything outside a pack as loose.','Tel volle bundels of kisten en vul de hoeveelheid per verpakking in, in de gekozen eenheid. Tel losse voorraad apart.'))}</p>
+        <div id="producePackRows" class="stock-group-rows">${(r.producePacks||[]).map(stockPackRow).join('')}</div>
+        ${btn(stockCopy('+ Add bundle or case','+ Voeg bundel of kist toe'),"addStockGroup(this,'produce')",'ghost small')}
+      </details><p class="wide stock-case-total" id="produceStockTotal" role="status"></p></div>`+
+    `<div class="wide formgrid stock-pack-section" id="containerStockFields" ${produce?'hidden':''}>
+      ${field('unitSize',stockCopy('Amount per container (0 for loose stock)','Inhoud per verpakking (0 voor losse voorraad)'),spec,'number','min="0" step="any" onchange="stockCategoryChanged(this.form)"')}
+      ${field('closed',stockCopy('Loose sealed containers','Losse ongeopende verpakkingen'),stockCases.loose(r),'number','min="0" max="1000000000" step="1" inputmode="numeric" oninput="refreshStockCaseTotal(this.form)"')}
+      ${stockCaseFields(r)}
+      ${field('open',stockCopy('Opened containers','Geopende verpakkingen'),r.open??0,'number','min="0" max="500" step="1" onchange="syncBottleInputs()"')}
+      ${bottleInputs(renderBottles)}
+      <div id="stockShapeField" ${bottleKind(r)?'':'hidden'}>${select('bottleShape','Bottle shape (visual estimate)',[['','Automatic'],['tall','Tall round spirit bottle'],['square','Square spirit bottle'],['round','Rounded / wide bottle'],['wine','Wine bottle'],['bitters','Bitters bottle'],['absolut','Absolut Original'],['kahlua','Kahlúa Original'],['angostura','Angostura Aromatic Bitters']],r.bottleShape||'','onchange="syncBottleInputs()"')}</div>
+      ${field('quantity',stockCopy('Loose quantity (if container size is 0)','Losse hoeveelheid (als inhoud per verpakking 0 is)'),r.quantity??0,'number','min="0" step="any"')}
+    </div>`+expiry+
+    field('cost',stockCopy('Cost per container or counting unit','Kosten per verpakking of teleenheid'),r.cost??0,'number','min="0" step="any"')+
+    field('minimum','Minimum stock in selected unit',r.minimum??0,'number','min="0" step="any"')+
+    suggestedField('supplier','Supplier',r.supplier,db.stock.map(x=>x.supplier))+
+    suggestedField('location','Storage location',r.location,['Bar','Backbar','Storage','Warehouse','Fridge','Freezer',...db.stock.map(x=>x.location)])+
+    area('notes','Notes',r.notes),'saveStock');
+}
+function newStockItem(receiptId=''){
+  if(!canWrite()||(!receiptId&&!canAdd('stock')&&!db.stock.length))return toast(showLimit('stock')||ui('Trial ended.'),true);
+  stockReceiptId=receiptId;
   editId=null;
   stockFormOpen=true;
   render();
   $('editor')?.scrollIntoView({block:'start'});
-  $('editor')?.querySelector('[name=name]')?.focus({preventScroll:true});
+  $('editor')?.querySelector(receiptId?'[name=unit]':'[name=name]')?.focus({preventScroll:true});
 }
 function stock(){
   const active=stockFormOpen||Boolean(editId);
@@ -2793,9 +3187,78 @@ function stock(){
     [reviewText('Past recorded expiry','Over datum'),catalogDisplayNumber(db.stock.filter(x=>x.expiry&&x.expiry<today()).length)]
   ];
   const inventory=`<div class="stack catalog-stockroom"><section class="catalog-ledger" aria-label="${E(reviewText('Stock overview','Voorraadoverzicht'))}"><dl>${metrics.map(([label,value])=>`<div><dt>${E(label)}</dt><dd>${E(value)}</dd></div>`).join('')}</dl></section>${recordsPanel('stock','Stock inventory',toolbar)}</div>`;
-  let r={category:'Spirits',unit:'ml',...find('stock')};
-  return `<div class="recipe-workspace stock-workspace ${active?'is-editing':''}">${active?editor('stock',suggestedField('name','Product name',r.name,[...db.stock.map(x=>x.name),...db.recipes.flatMap(x=>x.ingredients.map(i=>i.name))],'required onchange="syncBottleInputs()"')+select('category','Category',['Spirits','Wine','Bitters','Fruit & vegetables','Mixers','Syrups','Infusions','Other'].map(v=>[v,v]),r.category||'Spirits','onchange="syncBottleInputs()"')+select('unit','Counting unit',['ml','l','g','kg','piece','bottle','can'].map(v=>[v,v]),r.unit||'ml','onchange="syncBottleInputs()"')+field('unitSize','Bottle / pack size (0 for loose stock)',r.unitSize??750,'number','min="0" step="any" onchange="syncBottleInputs()"')+field('closed','Unopened bottles / packs',r.closed??0,'number','min="0" step="1"')+field('open','Opened bottles / packs',r.open??0,'number','min="0" max="500" step="1" onchange="syncBottleInputs()"')+bottleInputs(r)+select('bottleShape','Bottle shape (visual estimate)',[['','Automatic'],['tall','Tall round spirit bottle'],['square','Square spirit bottle'],['round','Rounded / wide bottle'],['wine','Wine bottle'],['bitters','Bitters bottle'],['absolut','Absolut Original'],['kahlua','Kahlúa Original'],['angostura','Angostura Aromatic Bitters']],r.bottleShape||'','onchange="syncBottleInputs()"')+field('quantity','Loose quantity (if pack size is 0)',r.quantity??0,'number','min="0" step="any"')+field('cost','Cost per pack or loose unit',r.cost??0,'number','min="0" step="any"')+field('minimum','Minimum stock in selected unit',r.minimum??0,'number','min="0" step="any"')+suggestedField('supplier','Supplier',r.supplier,db.stock.map(x=>x.supplier))+suggestedField('location','Storage location',r.location,['Bar','Backbar','Storage','Warehouse','Fridge','Freezer',...db.stock.map(x=>x.location)])+field('expiry','Earliest expiry',r.expiry,'date')+area('notes','Notes',r.notes),'saveStock'):''}${inventory}</div>`}
-function saveStock(f){let r=formData(f);delete r.bottleAmount;for(let k of ['closed','open','quantity','unitSize','cost','minimum'])r[k]=num(r[k]);let inputs=[...f.querySelectorAll('[name=bottleAmount]')];if(r.unitSize>0){if(inputs.length!==r.open||r.open>500||inputs.some(e=>e.value===''||!Number.isFinite(Number(e.value))||Number(e.value)<0||Number(e.value)>r.unitSize))return toast('Enter a valid remaining amount for each opened bottle or pack.',true);r.bottleAmounts=inputs.map(e=>Number(e.value));r.remaining=sumBottles(r.bottleAmounts)}else{r.open=0;r.closed=0;r.bottleAmounts=[];r.remaining=0}upsert('stock',r)}
+  const receipt=stockReceiptId?db.stock.find(item=>item.id===stockReceiptId):null;
+  const existing=editId?db.stock.find(item=>item.id===editId):null;
+  const r=receipt?{name:receipt.name,category:receipt.category,unit:receipt.unit,unitSize:receipt.unitSize,
+    bottleShape:receipt.bottleShape,cost:receipt.cost,minimum:receipt.minimum,supplier:receipt.supplier,location:receipt.location,open:0}:
+    existing||{category:'Spirits',unit:'ml'};
+  return `<div class="recipe-workspace stock-workspace ${active?'is-editing':''}">${active?stockProductEditor(r,receipt,Boolean(existing)):''}${inventory}</div>`;
+}
+async function saveStock(f){
+  const read=formData(f), old=editId?db.stock.find(item=>item.id===editId):null;
+  const r={name:String(read.name||'').trim(),category:read.category,unit:read.unit,supplier:read.supplier||'',
+    location:read.location||'',notes:read.notes||'',cost:num(read.cost),minimum:num(read.minimum),expiry:'',
+    unitSize:0,quantity:0,closed:0,open:0,remaining:0,bottleAmounts:[],bottleShape:'',casePacks:{},producePacks:[]};
+  // Keep old arbitrary category records readable, but new produce always uses weight or count.
+  if(!r.name)return toast(stockCopy('Enter a product name.','Voer een productnaam in.'),true);
+  if(old&&old.unit!==r.unit&&stockEntries.physical(old)>0)return toast(stockCopy('Keep the counting unit for existing stock. To switch units, start a separately named stock item.','Behoud de teleenheid voor bestaande voorraad. Maak voor een andere eenheid een voorraadartikel met een eigen naam.'),true);
+  if(produceStock(r)){
+    r.producePacks=readProducePacks(f);
+    r.quantity=num(read.produceLoose)+stockEntries.packAmount(r.producePacks);
+  }else{
+    delete r.producePacks;
+    r.unitSize=num(read.unitSize);r.quantity=num(read.quantity);
+    r.bottleShape=read.bottleShape||'';
+    const cases=stockCases.normalize(readStockCases(f.elements)),sealed=cases&&stockCases.sealed(num(read.closed),cases);
+    if(sealed===null)return toast(stockCopy('Use valid whole bottle and case counts.','Vul geldige hele aantallen flessen en verpakkingen in.'),true);
+    if(stockCases.inCases(cases)&&!(r.unitSize>0))return toast(stockCopy('Set the amount in one container before saving sealed cases.','Vul de inhoud per verpakking in om gesloten verpakkingen op te slaan.'),true);
+    if(r.unitSize>0){
+      const amounts=[...f.querySelectorAll('[name=bottleAmount]')];r.open=num(read.open);r.closed=sealed;r.casePacks=cases;
+      if(amounts.length!==r.open||r.open>500||amounts.some(input=>input.value===''||!Number.isFinite(Number(input.value))||Number(input.value)<0||Number(input.value)>r.unitSize)){
+        return toast(stockCopy('Enter a valid remaining amount for each opened container.','Voer per geopende verpakking een geldige resterende hoeveelheid in.'),true);
+      }
+      r.bottleAmounts=amounts.map(input=>Number(input.value));r.remaining=sumBottles(r.bottleAmounts);
+    }
+  }
+  const total=stockEntries.physical(r);
+  try{
+    const rows=old?[...f.querySelectorAll('[data-expiry-row]')].map(row=>({date:row.querySelector('[name=lotDate]').value,quantity:Number(row.querySelector('[name=lotQuantity]').value)})):
+      read.receiveExpiry&&total>0?[{date:read.receiveExpiry,quantity:total}]:[];
+    if(!old&&read.receiveExpiry&&total<=0)return toast(stockCopy('Enter the quantity arriving before adding an expiry date.','Vul de ontvangen hoeveelheid in voordat je een houdbaarheidsdatum invoert.'),true);
+    r.expiryLots=stockEntries.mergeLots([],rows);
+    if(!r.expiryLots)return toast(stockCopy('Check the quantities and dates in the expiry list.','Controleer de hoeveelheden en datums in de lijst.'),true);
+    r.expiry=r.expiryLots[0]?.date||'';
+  }catch{return toast(stockCopy('Check the quantities and dates in the expiry list.','Controleer de hoeveelheden en datums in de lijst.'),true);}
+  if(!stockEntries.validate(r))return toast(stockCopy('Check that package and expiry quantities fit within total stock.','Controleer of verpakkingen en hoeveelheden per datum binnen de totale voorraad passen.'),true);
+  const matches=matchingStock(r.name).filter(item=>item.id!==editId);
+  if(old){
+    if(matches.length&&stockEntries.normalizeName(old.name)!==stockEntries.normalizeName(r.name))return toast(stockCopy('That product already exists. Use Add stock instead of renaming this item.','Dat product bestaat al. Gebruik Voorraad toevoegen in plaats van dit artikel te hernoemen.'),true);
+    // Explicit undefined clears packaging metadata inherited by the general edit helper on category change.
+    r.producePacks=produceStock(r)?r.producePacks:undefined;
+    return upsert('stock',r);
+  }
+  const target=stockReceiptId?matches.find(item=>item.id===stockReceiptId):matches.length===1?matches[0]:null;
+  if(stockReceiptId&&!target||!target&&matches.length>1)return toast(stockCopy('Choose Add stock on the existing product you want to update.','Kies Voorraad toevoegen bij het product dat je wilt aanvullen.'),true);
+  if(!target){stockReceiptId='';return upsert('stock',r);}
+  if(!(total>0))return toast(stockCopy('Enter the new quantity to add.','Vul de nieuwe hoeveelheid in die je wilt toevoegen.'),true);
+  let combined;
+  try{combined=stockEntries.combine(target,r);}
+  catch(error){
+    const words=error.message==='legacy_levels'?stockCopy('Edit the existing product and record its current open levels before adding this delivery.','Bewerk het bestaande product en registreer de geopende hoeveelheden voordat je deze ontvangst toevoegt.'):
+      error.message==='overflow'?stockCopy('This delivery would exceed the stock or batch limit. Check the quantities.','Deze ontvangst overschrijdt de voorraad- of partijlimiet. Controleer de hoeveelheden.'):
+      stockCopy('That product already exists with a different category, unit or container size. Use Add stock on it, or give this variant a distinct name.','Dat product heeft al een andere categorie, eenheid of verpakkingsinhoud. Gebruik Voorraad toevoegen bij dat product, of geef deze variant een eigen naam.');
+    return toast(words,true);
+  }
+  const next=clone();
+  next.stock=next.stock.map(item=>item.id===target.id?combined:item);
+  if(await commit(next,stockCopy('Stock added to ','Voorraad toegevoegd aan ')+target.name)){
+    stockReceiptId='';stockFormOpen=false;editId=null;openStockDetails.add(target.id);
+    search='';categoryFilters.stock='';
+    render();
+    const card=[...document.querySelectorAll('.stock-details')].find(el=>el.dataset.stockId===target.id);
+    card?.scrollIntoView({block:'start'});card?.querySelector('summary')?.focus({preventScroll:true});
+  }
+}
 function team(){let r=find('team');return `<div class="grid">${editor('team',field('name','Full name',r.name,'text','required')+choiceField('role','Role',['Bartender','Barback','Logistics','Event manager','Runner','Host'],r.role||'Bartender')+field('email','Email address',r.email,'email')+field('phone','Phone',r.phone,'tel')+select('status','Engagement',[['Freelancer','Freelancer'],['Employee','Employee'],['Other','Other']],r.status||'Freelancer')+field('rate','Hourly cost',r.rate??30,'number','min="0" step="0.01" required')+area('notes','Availability / notes',r.notes),'saveTeam')}${recordsPanel('team','Team directory')}</div>`}
 function saveTeam(f){let r=formData(f);r.rate=num(r.rate);upsert('team',r)}
 function staffRow(t={}){return `<div class="staffrow formgrid">${select('memberId','Team member',[['','Select team member'],...db.team.map(x=>[x.id,x.name]),...(t.memberId&&!db.team.some(x=>x.id===t.memberId)?[[t.memberId,t.name+' (removed)']]:[])],t.memberId||'','onchange="staffSelected(this)" required')}${field('start','Start',t.start||'','time','onchange="eventCalc()"')}${field('end','End (next day if earlier)',t.end||'','time','onchange="eventCalc()"')}${field('breakMinutes','Unpaid break (minutes)',t.breakMinutes??0,'number','min="0" step="1" oninput="eventCalc()"')}${field('rate','Hourly cost',t.rate??0,'number','min="0" step="0.01" oninput="eventCalc()"')}${field('hours','Hours if no times',t.hours??0,'number','min="0" max="168" step="0.25" oninput="eventCalc()"')}${field('shiftDate','Shift date',t.shiftDate||'','date')}<div class="wide"><button type="button" class="danger small" onclick="this.closest('.staffrow').remove();eventCalc()">${ui("Remove assignment")}</button></div><p class="wide crew-warning" aria-live="polite"></p></div>`}

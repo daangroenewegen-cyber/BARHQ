@@ -68,3 +68,27 @@ test('dashboard shortcuts are buttons and keep every destination',()=>{
   const routes=[...group.matchAll(/<button type="button" class="desk-utility" onclick="go\('([^']+)'\)">[^<]+<\/button>/g)].map(match=>match[1]);
   assert.deepEqual(routes,['equipment','stock','recipes','bulk','team','clients']);
 });
+
+test('crew and run sheet checks come before packing and open the exact editor section',()=>{
+  const ready=(crew,schedule)=>()=>({rows:[crew,schedule]});
+  const noCrew={id:'crew',status:'unconfirmed',reason:'noShifts'},solo={id:'crew',status:'complete',reason:'soloBooking'};
+  const noSchedule={id:'schedule',status:'unconfirmed',reason:'noRunSheet'};
+  const crew=create({},'en',ready(noCrew,noSchedule)).dashboard();
+  assert.match(crew,/openEventTask\(this\.dataset\.event,'crew'\)">Plan crew or mark as solo/);
+  const schedule=create({},'en',ready(solo,noSchedule)).dashboard();
+  assert.match(schedule,/openEventTask\(this\.dataset\.event,'schedule'\)">Add the run of show/);
+  const timed=create({},'en',ready(solo,{id:'schedule',status:'complete'})).dashboard();
+  assert.match(timed,/Open prep &amp; packing sheet/);
+  assert.match(create({},'en',ready(solo,{...noSchedule,reason:'untimedRunSheet'})).dashboard(),/Add times to the run of show/);
+});
+
+test('each affected booking has its own equipment shortcut, including those under More',()=>{
+  const events=[booking,...['one','two','three','four'].map((id,i)=>({...later,id,name:id+' & <venue>',date:'2026-12-0'+(i+4),shortages:[{}]}))];
+  const text=create({events}).dashboard();
+  const panel=text.split('aria-labelledby="desk-attention-title"')[1].split('</section>')[0];
+  const buttons=[...panel.matchAll(/data-event="([^"]+)" onclick="openEventTask\(this\.dataset\.event,'equipment'\)"/g)];
+  assert.deepEqual(buttons.map(b=>b[1]),['one','two','three','four']);
+  assert.match(panel,/More bookings with equipment shortages \(1\)/);
+  assert.match(panel,/four &amp; &lt;venue&gt;/);
+  assert.doesNotMatch(panel,/data-event="next"/);
+});

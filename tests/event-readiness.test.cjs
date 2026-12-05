@@ -45,3 +45,12 @@ test('possible crew conflicts, legacy estimates and expiry stay uncertain',()=>{
   assert.equal(rows.menu.reason,'menuEstimated');
   assert.equal(rows.stock.reason,'stockPartlyChecked');
 });
+
+test('solo bookings clear only the staffing check, and do not conceal actual conflicts',()=>{
+  const solo={...sample,staff:[],staffingMode:'solo',brief:{}};
+  const rows=from(solo,{...checks,timedSchedule:false});
+  assert.equal(rows.crew.reason,'soloBooking');
+  assert.equal(rows.crew.status,'complete');
+  assert.equal(rows.schedule.reason,'noRunSheet');
+  assert.equal(from({...solo,staff:sample.staff},{...checks,crewConflicts:[{exact:true}]}).crew.status,'blocked');
+});
