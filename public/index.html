@@ -420,7 +420,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #af7535;outline-offset:3p
   html.mobile-menu-open{overflow:hidden}
 }
 
-.pack-sheet{padding:18px 22px 24px;min-width:0;color:var(--ink)}
+.pack-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+.pack-sheet{min-width:0;min-height:0;padding:18px 22px 24px;overflow:auto;overscroll-behavior:contain;
+  scroll-padding-block:14px;color:var(--ink)}
 .pack-title{border-bottom:1px solid var(--line);padding-bottom:10px}
 .pack-title h2,.pack-list strong,.pack-list small{overflow-wrap:anywhere}
 .pack-title h2{margin:4px 0}
@@ -435,6 +437,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #af7535;outline-offset:3p
 .pack-warning{color:var(--red)}
 .pack-review{padding:8px 0}
 .pack-review ul{margin:3px 0}
+.pack-dialog .brief-toolbar{flex:none}
 .pack-dialog .brief-toolbar-label{display:block}
 .pack-dialog .brief-actions{width:auto;flex:0 0 auto}
 .pack-dialog .brief-actions button{min-height:44px}
@@ -454,17 +457,21 @@ button:focus-visible,a:focus-visible{outline:2px solid #af7535;outline-offset:3p
 .packing-controls input{width:5.25rem;min-height:44px;font-size:1rem}
 .packing-controls .ghost[data-full=true]{background:#e8eee4}
 .packing-form fieldset{margin:0;padding:0;border:0;min-inline-size:0}
-.packing-footer{margin-top:9px}
-.packing-footer button{min-height:44px}
-.packing-feedback{margin:6px 0 0;color:#204d3d;overflow-wrap:anywhere}
-.packing-feedback[data-error=true]{color:var(--red)}
+.packing-save-bar{position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px clamp(14px,3vw,22px);padding-bottom:max(10px,env(safe-area-inset-bottom));background:#fffdf7;
+  border-top:1px solid var(--agenda-line);box-shadow:0 -4px 14px #253c2f12}
+.packing-save-bar[hidden]{display:none}
+.packing-save-bar button{min-height:44px;max-width:60%;margin-inline-start:auto;white-space:normal}
+.packing-save-bar:has(.packing-feedback[data-error=true]){flex-wrap:wrap}
+.packing-feedback{margin:0;min-width:0;color:#204d3d;font-size:.875rem;overflow-wrap:anywhere}
+.packing-feedback[data-error=true]{flex-basis:100%;color:var(--red)}
 .packing-feedback:empty,.pack-list .packing-print-count{display:none}
 .booking-flags .packing-total{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;background:#edf2e8;font-size:.79rem}
 @media(max-width:720px){.pack-sheet{padding:14px 14px 22px}.pack-list li{gap:5px}}
 @media print{
-  .pack-dialog[open]{margin:0;max-width:none}
+  .pack-dialog[open]{display:block;margin:0;max-width:none;overflow:visible}
   #overlay:has(.pack-dialog[open]) #eventAgenda{display:none!important}
-  .pack-sheet{padding:0;color:#171a18}
+  .pack-sheet{padding:0;overflow:visible;color:#171a18}
   .pack-title,.pack-list li,.pack-review{break-inside:avoid}
   .pack-section h3{break-after:avoid}
   .pack-note,.pack-warning{color:#222}
@@ -1686,14 +1693,16 @@ function packingSheetMarkup(event,workspace,lang,writable=false) {
           <form class="packing-form" id="packingProgressForm" oninput="previewPackingCounts(this)" onsubmit="event.preventDefault();savePackingCounts(this)">
             <fieldset aria-labelledby="packing-equipment-title">
               <ul class="pack-list">${gear.map(row=>packingGearRow(row,lang,writable,qty)).join('')}</ul>
-              ${writable?`<div class="packing-footer no-print"><button class="secondary" type="submit" disabled>${words('Save packing progress','Inpakstatus opslaan')}</button></div>`:''}
             </fieldset>
-            <p class="packing-feedback no-print" role="status" tabindex="-1"></p>
           </form>`:
           `<p>${words('No equipment booked.','Geen materiaal geboekt.')}</p>`}
       </section>
       <p class="pack-note">${words('Snapshot of saved plans and current stock. This sheet does not deduct stock.','Momentopname van opgeslagen planning en huidige voorraad. Deze lijst schrijft geen voorraad af.')}</p>
     </div>
+    ${gear.length&&writable?`<footer class="packing-save-bar no-print" id="packingSaveBar" hidden>
+      <p class="packing-feedback" role="status" tabindex="-1"></p>
+      <button class="secondary" type="submit" form="packingProgressForm" disabled>${words('Save packing progress','Inpakstatus opslaan')}</button>
+    </footer>`:''}
   </dialog>`;
 }
 function packingInputs(form) {
@@ -1719,8 +1728,12 @@ function previewPackingCounts(form) {
   const {packed,quantity}=equipmentPlanning.packingTotals(lines);
   $('packingProgressText').textContent=packingCountText(packed,quantity,lang);
   $('packingProgressMeter').value=packed;
-  form.querySelector('button[type=submit]').disabled=!packingHasEdits(inputs);
-  form.querySelector('.packing-feedback').textContent='';
+  const bar=$('packingSaveBar'),dirty=packingHasEdits(inputs);
+  const status=bar.querySelector('.packing-feedback');
+  bar.hidden=!dirty;
+  bar.querySelector('button').disabled=!dirty;
+  status.removeAttribute('data-error');
+  status.textContent=dirty?reviewText('Unsaved packing changes','Niet-opgeslagen inpakstatus'):'';
 }
 function togglePackingLine(button) {
   const input=button.closest('li').querySelector('input');
@@ -1730,7 +1743,8 @@ function togglePackingLine(button) {
 async function savePackingCounts(form) {
   const inputs=packingInputs(form);
   if(!packingHasEdits(inputs)||!form.reportValidity())return;
-  const feedback=form.querySelector('.packing-feedback');
+  const bar=$('packingSaveBar'),save=bar.querySelector('button');
+  const feedback=bar.querySelector('.packing-feedback');
   function report(message,error=false) {
     feedback.textContent=message==='Workspace changed on another device. Reload before saving.'
       ? reviewText(message,'De werkruimte is gewijzigd op een ander apparaat. Vernieuw de pagina voordat je opslaat.')
@@ -1752,6 +1766,7 @@ async function savePackingCounts(form) {
   }
   const fieldset=form.querySelector('fieldset');
   fieldset.disabled=true;
+  save.disabled=true;
   form.setAttribute('aria-busy','true');
   report(reviewText('Saving packing progress…','Inpakstatus wordt opgeslagen…'));
   if(await commit(next,reviewText('Packing progress saved.','Inpakstatus opgeslagen.'),report)){
@@ -1761,7 +1776,7 @@ async function savePackingCounts(form) {
       if(label.dataset.savedPacking===event.id)label.textContent=packingCountText(packed,quantity);
     }
   }
-  form.querySelector('button[type=submit]').disabled=!packingHasEdits(inputs);
+  save.disabled=!packingHasEdits(inputs);
   form.removeAttribute('aria-busy');
   fieldset.disabled=false;
   feedback.focus({preventScroll:true});
