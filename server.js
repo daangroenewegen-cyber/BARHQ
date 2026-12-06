@@ -31,6 +31,8 @@ function validateEquipmentReservations(workspace, previous) {
       check(row && str(row.equipmentId,100) && /^[a-zA-Z0-9_-]+$/.test(row.equipmentId) &&
         !ids.has(row.equipmentId) && Number.isInteger(row.quantity) && finite(row.quantity,1) &&
         str(row.name,300) && row.name.trim() && str(row.location),'Invalid equipment reservation.');
+      check(row.packed === undefined || (Number.isInteger(row.packed) && row.packed >= 0 && row.packed <= row.quantity),
+        'Packed quantity must be a whole number between zero and the reserved quantity.');
       ids.add(row.equipmentId);
     }
   }

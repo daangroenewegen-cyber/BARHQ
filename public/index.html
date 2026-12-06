@@ -420,7 +420,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #af7535;outline-offset:3p
   html.mobile-menu-open{overflow:hidden}
 }
 
-.pack-sheet{padding:18px 22px 24px;min-width:0;color:var(--ink)}
+.pack-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+.pack-sheet{min-width:0;min-height:0;padding:18px 22px 24px;overflow:auto;overscroll-behavior:contain;
+  scroll-padding-block:14px;color:var(--ink)}
 .pack-title{border-bottom:1px solid var(--line);padding-bottom:10px}
 .pack-title h2,.pack-list strong,.pack-list small{overflow-wrap:anywhere}
 .pack-title h2{margin:4px 0}
@@ -435,14 +437,47 @@ button:focus-visible,a:focus-visible{outline:2px solid #af7535;outline-offset:3p
 .pack-warning{color:var(--red)}
 .pack-review{padding:8px 0}
 .pack-review ul{margin:3px 0}
+.pack-dialog .brief-toolbar{flex:none}
+.pack-dialog .brief-toolbar-label{display:block}
+.pack-dialog .brief-actions{width:auto;flex:0 0 auto}
+.pack-dialog .brief-actions button{min-height:44px}
+.pack-dialog [data-packing-close]{min-width:44px;font-size:1.35rem;line-height:1}
+.packing-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.packing-entry .ghost,.packing-jump,.packing-controls .ghost{min-height:44px;background:#fffdf7;border:1px solid #c9c7b9;color:#204d3d}
+.packing-entry .ghost:hover,.packing-jump:hover,.packing-controls .ghost:hover{background:#e8eee4;filter:none}
+.packing-jump{margin-top:10px}
+.packing-total{color:#204d3d;font-weight:750;font-size:.875rem;font-variant-numeric:tabular-nums}
+.packing-meter{display:grid;gap:6px;margin:9px 0 4px;padding:10px 12px;background:#edf2e8;border:1px solid #d5dfd1;border-radius:10px}
+.packing-meter progress{display:block;width:100%;height:8px;accent-color:#315c46}
+.pack-list .packing-gear{padding:9px 0}
+.packing-gear .pack-box{display:grid;place-items:center;font-size:10px;line-height:1;color:#204d3d}
+.packing-gear[data-full=true] .pack-box{background:#e3eddf;border-color:#446c52}
+.packing-controls{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px}
+.packing-controls label{display:flex;align-items:center;gap:7px;font-size:.875rem}
+.packing-controls input{width:5.25rem;min-height:44px;font-size:1rem}
+.packing-controls .ghost[data-full=true]{background:#e8eee4}
+.packing-form fieldset{margin:0;padding:0;border:0;min-inline-size:0}
+.packing-save-bar{position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px clamp(14px,3vw,22px);padding-bottom:max(10px,env(safe-area-inset-bottom));background:#fffdf7;
+  border-top:1px solid var(--agenda-line);box-shadow:0 -4px 14px #253c2f12}
+.packing-save-bar[hidden]{display:none}
+.packing-save-bar button{min-height:44px;max-width:60%;margin-inline-start:auto;white-space:normal}
+.packing-save-bar:has(.packing-feedback[data-error=true]){flex-wrap:wrap}
+.packing-feedback{margin:0;min-width:0;color:#204d3d;font-size:.875rem;overflow-wrap:anywhere}
+.packing-feedback[data-error=true]{flex-basis:100%;color:var(--red)}
+.packing-feedback:empty,.pack-list .packing-print-count{display:none}
+.booking-flags .packing-total{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;background:#edf2e8;font-size:.79rem}
 @media(max-width:720px){.pack-sheet{padding:14px 14px 22px}.pack-list li{gap:5px}}
 @media print{
-  .pack-dialog[open]{margin:0;max-width:none}
-  .pack-sheet{padding:0;color:#171a18}
+  .pack-dialog[open]{display:block;margin:0;max-width:none;overflow:visible}
+  #overlay:has(.pack-dialog[open]) #eventAgenda{display:none!important}
+  .pack-sheet{padding:0;overflow:visible;color:#171a18}
   .pack-title,.pack-list li,.pack-review{break-inside:avoid}
   .pack-section h3{break-after:avoid}
   .pack-note,.pack-warning{color:#222}
   .pack-dialog .brief-toolbar{display:none!important}
+  .pack-list .packing-print-count{display:block}
+  .packing-meter{background:white;border:0;padding:0}
 }
 
 
@@ -768,8 +803,42 @@ const fresh=(name='',country='NL',language='en')=>({profile:{name,country,langua
 let db=fresh(), account=null, mode='loading',page='dashboard',editId=null,search='',authTab='signup',busy=false,toastTimer,version=0,localKey='barhq-demo-v2';const profile=()=>db.profile||fresh().profile;const money=(n,c=profile().currency)=>{try{return new Intl.NumberFormat(profile().language||'en',{style:'currency',currency:c||'EUR'}).format(num(n))}catch{return `${c} ${num(n).toFixed(2)}`}};const navName=k=>k==='stock'?(profile().language==='nl'?'Voorraad':'Stock'):k==='team'?'Team':TRANSLATIONS[profile().language]?.[NAV.findIndex(x=>x[0]===k)]||NAV.find(x=>x[0]===k)?.[1]||k;const daysLeft=()=>Math.max(0,Math.ceil((account.trialEnd-Date.now())/86400000));const active=()=>account?.status==='test-active';const canWrite=()=>mode==='demo'||active()||daysLeft()>0;const limit=k=>mode==='demo'||active()?Infinity:LIMITS[k]??Infinity;const canAdd=k=>canWrite()&&db[k].length<limit(k);const showLimit=k=>!canWrite()?'Trial ended. Your records are read-only.':db[k].length>=limit(k)?`Trial limit reached (${limit(k)} ${k}).`:'';
 function toast(s,error=false){clearTimeout(toastTimer);$('messages').innerHTML=`<div class="toast ${error?'error':''}" role="status">${E(ui(s))}</div>`;toastTimer=setTimeout(()=>$('messages').innerHTML='',4500)}
 async function api(url,method='GET',body){let res=await fetch(url,{method,headers:{'Content-Type':'application/json'},credentials:'same-origin',body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});let out=await res.json();if(!res.ok)throw Error(out.error||'Request failed');return out}
-function demoSave(){try{localStorage.setItem(localKey,JSON.stringify({db,account,version,sampleVersion:appliedDemoSampleVersion}))}catch{toast('Browser storage unavailable. Export a backup before leaving.',true)}}
-async function commit(next,msg='Saved'){if(busy)return false;if(!canWrite()){toast('Trial ended. Your data is read-only.',true);return false}busy=true;try{if(mode==='server'){let r=await api('/api/workspace','PUT',{db:next,version});db=r.db;version=r.version;account=r.account}else{db=next;version++;demoSave()}toast(msg);return true}catch(e){toast(e.message,true);return false}finally{busy=false}}
+function demoSave(report=toast) {
+  try {
+    localStorage.setItem(localKey,JSON.stringify({db,account,version,sampleVersion:appliedDemoSampleVersion}));
+    return true;
+  } catch {
+    report('Browser storage unavailable. Export a backup before leaving.',true);
+    return false;
+  }
+}
+async function commit(next,msg='Saved',report=toast) {
+  if (busy) return false;
+  if (!canWrite()) {
+    report('Trial ended. Your data is read-only.',true);
+    return false;
+  }
+  busy=true;
+  try {
+    if (mode==='server') {
+      const saved=await api('/api/workspace','PUT',{db:next,version});
+      db=saved.db;
+      version=saved.version;
+      account=saved.account;
+    } else {
+      db=next;
+      version++;
+      if (!demoSave(report)) return true;
+    }
+    report(msg);
+    return true;
+  } catch (error) {
+    report(error.message,true);
+    return false;
+  } finally {
+    busy=false;
+  }
+}
 let recipeFormOpen=false,stockFormOpen=false,stockReceiptId='';
 const clone=()=>JSON.parse(JSON.stringify(db));function go(p){stockReceiptId='';captureActiveDraft();eventCopyDraftKey='';if(p!=='invoices')invoicePrefill=null;eventFormOpen=false;recipeFormOpen=false;stockFormOpen=false;page=p;editId=null;search='';render();window.scrollTo(0,0)}function edit(k,i){stockReceiptId='';captureActiveDraft();eventCopyDraftKey='';page=k;editId=i;eventFormOpen=k==='events';recipeFormOpen=k==='recipes';stockFormOpen=k==='stock';if(!['recipes','stock'].includes(k))search='';render();document.getElementById('editor')?.scrollIntoView({block:'start',behavior:'smooth'})}function cancelEdit(){stockReceiptId='';if(page==='events'){captureActiveDraft();if(readDraft(eventDraftId())&&!confirm(reviewText('Discard this event draft?','Dit evenementconcept weggooien?')))return;clearDraft(eventDraftId());eventCopyDraftKey='';}editId=null;eventFormOpen=false;recipeFormOpen=false;stockFormOpen=false;render();if(page==='events')document.querySelector('.events-calendar button')?.focus();if(page==='recipes')document.querySelector('.recipe-new')?.focus();if(page==='stock')document.querySelector('.stock-new')?.focus()}function find(k){return db[k].find(r=>r.id===editId)||{}}
 const categoryFilters={stock:'',recipes:''};
@@ -1425,6 +1494,10 @@ function agendaEquipment(event) {
   return `<section class="brief-panel" id="agenda-equipment">
     <h3>${ui('Equipment packing list')}</h3>
     <p class="agenda-muted">${E(agendaDateRange(window.from,window.until))}</p>
+    <div class="packing-entry">
+      ${savedPackingTotal(event)}
+      <button type="button" class="ghost small no-print" data-event-packing="${E(event.id)}" onclick="showPackingSheet(this.dataset.eventPacking,true)">${E(reviewText('Open packing list','Paklijst openen'))}</button>
+    </div>
     <ul class="brief-equipment">${lines.map(line=>{
       const item=db.equipment.find(gear=>gear.id===line.equipmentId);
       const location=item?.location??line.location;
@@ -1517,7 +1590,42 @@ function agendaMarkup(event) {
   </dialog>`;
 }
 // EVENT WORK SHEET · START
-function packingSheetMarkup(event,workspace,lang) {
+function packingCountText(packed,quantity,lang=profile().language) {
+  const numbers=new Intl.NumberFormat(lang||'en');
+  return lang==='nl'?`${numbers.format(packed)} van ${numbers.format(quantity)} ingepakt`:
+    `${numbers.format(packed)} of ${numbers.format(quantity)} packed`;
+}
+function savedPackingTotal(event) {
+  const {packed,quantity}=equipmentPlanning.packingTotals(event.equipment);
+  return `<span class="packing-total" data-saved-packing="${E(event.id)}">${E(packingCountText(packed,quantity))}</span>`;
+}
+function packingQuickLabel(full,lang) {
+  if (full) return lang==='nl'?'Aantal wissen':'Clear count';
+  return lang==='nl'?'Alles ingepakt':'Pack all';
+}
+function packingGearRow(row,lang,writable,qty) {
+  const packed=row.packed??0;
+  const full=packed===row.quantity;
+  const nameId='packing-name-'+E(row.equipmentId);
+  const action=E(packingQuickLabel(full,lang));
+  const amount=lang==='nl'?'Ingepakt':'Packed';
+  const short=lang==='nl'?'Tekort':'Short by';
+  return `<li class="packing-gear" data-full="${full}">
+    <span class="pack-box" aria-hidden="true">${full?'✓':''}</span>
+    <div><strong id="${nameId}">${E(row.name)}</strong>
+      ${row.location?`<small>${E(row.location)}</small>`:''}
+      ${row.shortage>0?`<small class="pack-warning">${short}: ${qty(row.shortage)}</small>`:''}
+      <small class="packing-line-count ${writable?'packing-print-count':''}">${E(packingCountText(packed,row.quantity,lang))}</small>
+    </div>
+    <b class="pack-quantity">${qty(row.quantity)}×</b>
+    ${writable?`<div class="packing-controls no-print">
+      <label>${amount}<input name="packed" type="number" inputmode="numeric" min="0" max="${row.quantity}" step="1" required
+        data-equipment-id="${E(row.equipmentId)}" aria-describedby="${nameId}" value="${packed}"></label>
+      <button type="button" class="ghost small" data-full="${full}" aria-describedby="${nameId}" onclick="togglePackingLine(this)">${action}</button>
+    </div>`:''}
+  </li>`;
+}
+function packingSheetMarkup(event,workspace,lang,writable=false) {
   const local=(en,nl)=>lang==='nl'?nl:en;
   const words=(en,nl)=>E(local(en,nl));
   const number=new Intl.NumberFormat(lang||'en',{maximumFractionDigits:3});
@@ -1529,10 +1637,12 @@ function packingSheetMarkup(event,workspace,lang) {
   const gear=(event.equipment||[]).map(line=>{
     const availability=equipmentPlanning.availability(workspace,line.equipmentId,window,event.id);
     return {
+      equipmentId:line.equipmentId,packed:line.packed,
       name:availability.item?.name||line.name,location:availability.item?.location||line.location,
       quantity:line.quantity,shortage:Math.max(0,line.quantity-availability.free)
     };
   });
+  const {packed,quantity}=equipmentPlanning.packingTotals(gear);
   const button='<button type="button" class="secondary small" onclick="window.print()">'+words('Print / Save PDF','Afdrukken / PDF opslaan')+'</button>';
   const labels={
     unlinked:words('Check manually: not linked to stock','Controleer zelf: niet gekoppeld aan voorraad'),
@@ -1546,13 +1656,14 @@ function packingSheetMarkup(event,workspace,lang) {
   const dateRange=(from,to)=>E(dateFmt(from))+(to&&to!==from?' – '+E(dateFmt(to)):'');
   const lineHtml=(name,right,notes='')=>`<li><span class="pack-box" aria-hidden="true"></span><div><strong>${E(name)}</strong>${notes}</div><b class="pack-quantity">${right}</b></li>`;
   const shortages=prep.items.filter(row=>row.shortage>0).length+gear.filter(row=>row.shortage>0).length;
-  return `<dialog class="agenda-dialog pack-dialog" id="packingSheetDialog" aria-labelledby="packing-sheet-title">
+  return `<dialog class="agenda-dialog pack-dialog" id="packingSheetDialog" data-event-id="${E(event.id)}" aria-labelledby="packing-sheet-title">
     <div class="brief-toolbar no-print"><span class="brief-toolbar-label">${title}</span>
       <div class="brief-actions">${button}<button type="button" class="ghost small" data-packing-close autofocus aria-label="${words('Close packing sheet','Paklijst sluiten')}">×</button></div>
     </div>
     <div class="pack-sheet">
       <header class="pack-title"><p class="eyebrow">${title}</p><h2 id="packing-sheet-title">${E(event.name)}</h2>
-      <p>${dateRange(event.date,event.brief?.endDate)}${event.location?' · '+E(event.location):''}${event.guests?' · '+qty(event.guests)+' '+words('guests','gasten'):''}</p></header>
+      <p>${dateRange(event.date,event.brief?.endDate)}${event.location?' · '+E(event.location):''}${event.guests?' · '+qty(event.guests)+' '+words('guests','gasten'):''}</p>
+      ${gear.length?`<button class="ghost small packing-jump no-print" type="button" onclick="jumpToPackingEquipment()">${words('Go to equipment','Naar materiaal')}</button>`:''}</header>
       ${shortages?'<p class="pack-warning"><strong>'+qty(shortages)+' '+words('ingredient or equipment lines short','regels met voorraad- of materiaaltekort')+'</strong></p>':''}
       <section class="pack-section">
         <h3>${words('Planned servings','Geplande porties')}</h3>
@@ -1573,25 +1684,130 @@ function packingSheetMarkup(event,workspace,lang) {
           <ul>${prep.issues.map(issue=>'<li>'+(labels[issue.kind]||words('Check manually','Controleer zelf'))+': '+E(issue.name)+(issue.ingredient?' · '+E(issue.ingredient):'')+'</li>').join('')}</ul></div>`:''}
       </section>
       <section class="pack-section">
-        <h3>${words('Equipment to pack','Materiaal inpakken')}</h3>
+        <h3 id="packing-equipment-title" tabindex="-1">${words('Equipment to pack','Materiaal inpakken')}</h3>
         ${gear.length?`<p class="pack-note">${words('Reservation window','Reserveringsperiode')}: ${dateRange(window.from,window.until)}</p>
-          <ul class="pack-list">${gear.map(row=>lineHtml(row.name,qty(row.quantity)+'×',
-          (row.location?'<small>'+E(row.location)+'</small>':'')+(row.shortage>0?'<small class="pack-warning">'+words('Short by','Tekort')+': '+qty(row.shortage)+'</small>':''))).join('')}</ul>`:
+          <div class="packing-meter">
+            <span class="packing-total" id="packingProgressText" role="status">${E(packingCountText(packed,quantity,lang))}</span>
+            <progress class="no-print" id="packingProgressMeter" aria-label="${words('Equipment packed','Ingepakt materiaal')}" value="${packed}" max="${quantity}"></progress>
+          </div>
+          <form class="packing-form" id="packingProgressForm" oninput="previewPackingCounts(this)" onsubmit="event.preventDefault();savePackingCounts(this)">
+            <fieldset aria-labelledby="packing-equipment-title">
+              <ul class="pack-list">${gear.map(row=>packingGearRow(row,lang,writable,qty)).join('')}</ul>
+            </fieldset>
+          </form>`:
           `<p>${words('No equipment booked.','Geen materiaal geboekt.')}</p>`}
       </section>
       <p class="pack-note">${words('Snapshot of saved plans and current stock. This sheet does not deduct stock.','Momentopname van opgeslagen planning en huidige voorraad. Deze lijst schrijft geen voorraad af.')}</p>
     </div>
+    ${gear.length&&writable?`<footer class="packing-save-bar no-print" id="packingSaveBar" hidden>
+      <p class="packing-feedback" role="status" tabindex="-1"></p>
+      <button class="secondary" type="submit" form="packingProgressForm" disabled>${words('Save packing progress','Inpakstatus opslaan')}</button>
+    </footer>`:''}
   </dialog>`;
 }
-function showPackingSheet(eventId) {
+function packingInputs(form) {
+  return [...form.querySelectorAll('input[name=packed]')];
+}
+function packingHasEdits(inputs) {
+  return inputs.some(input=>input.valueAsNumber!==Number(input.defaultValue));
+}
+function previewPackingCounts(form) {
+  const inputs=packingInputs(form);
+  const lang=profile().language;
+  const lines=inputs.map(input=>{
+    const packed=input.validity.valid?input.valueAsNumber:Number(input.defaultValue);
+    const quantity=Number(input.max);
+    const full=packed===quantity;
+    const row=input.closest('li'),button=row.querySelector('button');
+    row.dataset.full=button.dataset.full=String(full);
+    row.querySelector('.pack-box').textContent=full?'✓':'';
+    row.querySelector('.packing-line-count').textContent=packingCountText(packed,quantity,lang);
+    button.textContent=packingQuickLabel(full,lang);
+    return {packed,quantity};
+  });
+  const {packed,quantity}=equipmentPlanning.packingTotals(lines);
+  $('packingProgressText').textContent=packingCountText(packed,quantity,lang);
+  $('packingProgressMeter').value=packed;
+  const bar=$('packingSaveBar'),dirty=packingHasEdits(inputs);
+  const status=bar.querySelector('.packing-feedback');
+  bar.hidden=!dirty;
+  bar.querySelector('button').disabled=!dirty;
+  status.removeAttribute('data-error');
+  status.textContent=dirty?reviewText('Unsaved packing changes','Niet-opgeslagen inpakstatus'):'';
+}
+function togglePackingLine(button) {
+  const input=button.closest('li').querySelector('input');
+  input.value=input.valueAsNumber===Number(input.max)?'0':input.max;
+  previewPackingCounts(button.form);
+}
+async function savePackingCounts(form) {
+  const inputs=packingInputs(form);
+  if(!packingHasEdits(inputs)||!form.reportValidity())return;
+  const bar=$('packingSaveBar'),save=bar.querySelector('button');
+  const feedback=bar.querySelector('.packing-feedback');
+  function report(message,error=false) {
+    feedback.textContent=message==='Workspace changed on another device. Reload before saving.'
+      ? reviewText(message,'De werkruimte is gewijzigd op een ander apparaat. Vernieuw de pagina voordat je opslaat.')
+      : ui(message);
+    feedback.dataset.error=String(error);
+  }
+  if(busy){
+    report(reviewText('Another change is saving. Try again shortly.','Er wordt al een wijziging opgeslagen. Probeer het zo opnieuw.'),true);
+    return;
+  }
+  const next=clone();
+  const event=next.events.find(item=>item.id===form.closest('dialog').dataset.eventId);
+  if(!event)return;
+  const counts=new Map(inputs.map(input=>[input.dataset.equipmentId,input.valueAsNumber]));
+  for(const line of event.equipment){
+    const packed=counts.get(line.equipmentId);
+    if(packed)line.packed=packed;
+    else delete line.packed;
+  }
+  const fieldset=form.querySelector('fieldset');
+  fieldset.disabled=true;
+  save.disabled=true;
+  form.setAttribute('aria-busy','true');
+  report(reviewText('Saving packing progress…','Inpakstatus wordt opgeslagen…'));
+  if(await commit(next,reviewText('Packing progress saved.','Inpakstatus opgeslagen.'),report)){
+    for(const input of inputs)input.defaultValue=String(input.valueAsNumber);
+    const {packed,quantity}=equipmentPlanning.packingTotals(event.equipment);
+    for(const label of document.querySelectorAll('[data-saved-packing]')){
+      if(label.dataset.savedPacking===event.id)label.textContent=packingCountText(packed,quantity);
+    }
+  }
+  save.disabled=!packingHasEdits(inputs);
+  form.removeAttribute('aria-busy');
+  fieldset.disabled=false;
+  feedback.focus({preventScroll:true});
+}
+function canClosePackingSheet(dialog) {
+  const form=dialog.querySelector('#packingProgressForm');
+  if(!form)return true;
+  if(form.hasAttribute('aria-busy'))return false;
+  return !packingHasEdits(packingInputs(form))||confirm(reviewText(
+    'Close the packing sheet and discard unsaved packing changes?',
+    'Paklijst sluiten en de niet-opgeslagen inpakstatus wissen?'));
+}
+function jumpToPackingEquipment() {
+  const heading=$('packing-equipment-title');
+  heading?.scrollIntoView({block:'start'});
+  heading?.focus({preventScroll:true});
+}
+function showPackingSheet(eventId,focusEquipment=false) {
   const event=db.events.find(record=>record.id===eventId);
   if(!event)return;
   const opener=document.activeElement;
-  $('overlay').innerHTML=packingSheetMarkup(event,db,profile().language);
+  const markup=packingSheetMarkup(event,db,profile().language,canWrite());
+  const agenda=$('eventAgenda');
+  if(agenda?.open&&agenda.dataset.eventId===eventId)$('overlay').insertAdjacentHTML('beforeend',markup);
+  else $('overlay').innerHTML=markup;
   const dialog=$('packingSheetDialog');
-  dialog.querySelector('[data-packing-close]').addEventListener('click',()=>dialog.close());
+  dialog.querySelector('[data-packing-close]').addEventListener('click',()=>{if(canClosePackingSheet(dialog))dialog.close();});
+  dialog.addEventListener('cancel',action=>{if(!canClosePackingSheet(dialog))action.preventDefault();});
   dialog.addEventListener('close',()=>{dialog.remove();if(opener?.isConnected)opener.focus();});
   dialog.showModal();
+  if(focusEquipment)jumpToPackingEquipment();
 }
 // EVENT WORK SHEET · END
 
@@ -2271,7 +2487,7 @@ function eventCalendarCard(event) {
       ${eventDateTile(event)}<span class="booking-name"><strong>${E(title)}</strong><small>${E(date)}</small></span>
     </button>
     <p class="booking-facts"><span>${E(city)}</span><span>${E(event.guests)} ${E(guestLabel)}</span>${client?`<span>${E(client)}</span>`:''}</p>
-    <div class="booking-flags"><span class="readiness-score" data-state="${state}">${E(eventReadinessLabel(counts))}</span>${gearBookingBadge(event)}${event.closeout?`<span class="pill">${E(reviewText('Closed out','Afgerond'))}</span>`:''}</div>
+    <div class="booking-flags"><span class="readiness-score" data-state="${state}">${E(eventReadinessLabel(counts))}</span>${gearBookingBadge(event)}${event.equipment?.length?savedPackingTotal(event):''}${event.closeout?`<span class="pill">${E(reviewText('Closed out','Afgerond'))}</span>`:''}</div>
     <div class="booking-primary-actions">
       <button type="button" class="small calendar-agenda" data-event-agenda="${E(event.id)}" onclick="viewEventBrief(this.dataset.eventAgenda)">${E(ui('Agenda'))}</button>
       <button type="button" class="small calendar-checklist" data-readiness-event="${E(event.id)}" onclick="viewEventReadiness(this.dataset.readinessEvent)">${E(reviewText('Event checklist','Evenementchecklist'))}</button>
@@ -2508,6 +2724,7 @@ function events() {
 function eventFinancials(revenue,other,staff,guests,drinks){let labor=staff.reduce((a,t)=>a+t.hours*t.rate,0),total=other+labor,profit=revenue-total;return {labor,total,profit,margin:revenue>0?100*profit/revenue:null,perGuest:guests>0?total/guests:null,perDrink:guests*drinks>0?total/(guests*drinks):null}}
 function eventCalc(){let el=$('eventEstimate'),f=$('editor')?.querySelector('form');if(!el||!f)return;let v=formData(f),staff=readStaff(f),q=eventFinancials(num(v.revenue),num(v.otherCosts),staff,num(v.guests),num(v.drinks));el.innerHTML=`<small>${ui("EVENT PROFITABILITY · EXCL. TAX")}</small><h2 style="margin:8px 0;color:${q.profit<0?'#d65b5b':'inherit'}">${money(q.profit)}</h2><p>${ui("Contribution before overhead and owner pay")}</p><div class="line"></div>${[['Net revenue',money(num(v.revenue))],['Staff costs',money(q.labor)],['Other costs',money(num(v.otherCosts))],['Total costs',money(q.total)],['Contribution margin',q.margin===null?'—':q.margin.toFixed(1)+'%'],['Cost per guest',q.perGuest===null?'—':money(q.perGuest)],['Cost per planned drink',q.perDrink===null?'—':money(q.perDrink)],['Planned drinks',Math.ceil(num(v.guests)*num(v.drinks))]].map(([k,val])=>`<div class="row spread"><span>${ui(k)}</span><b>${val}</b></div>`).join('')}` }function saveEvent(f){let r=formData(f),old=find('events');try{r.menu=eventMenuRead(f,old.menu||[])}catch(e){return toast(e.message,true)}try{r.equipment=readEventEquipment(f,old.equipment)}catch(e){return reportGearProblem(f,e.message)}r.brief={};for(let [k] of briefFields){r.brief[k]=r['brief_'+k]||'';delete r['brief_'+k]}r.brief.reserve=num(r.brief_reserve);delete r.brief_reserve;delete r.menuRecipe;delete r.menuPlanned;delete r.gearId;delete r.gearQuantity;
   if(!gearDatesValid(r))return reportGearProblem(f,reviewText('Pickup and return must cover the event dates.','Ophalen en retourneren moeten de evenementdagen omvatten.'));
+  if(old.id)equipmentPlanning.carryPackingProgress(old,r);
   const conflict=equipmentPlanning.reservationConflict(old.id?old:null,{...r,id:old.id},db);
   if(conflict){
     const picker=[...f.querySelectorAll('#equipmentBooking [name=gearId]')].find(input=>input.value===conflict.line.equipmentId);
