@@ -17,7 +17,7 @@
     const count=Math.max(0,size>0?number(stock.closed)*size+number(stock.remaining):number(stock.quantity));
     return count*stockUnit(stock.unit)[1];
   }
-  function isActive(event,day){return typeof event.date==='string'&&(event.brief?.endDate||event.date)>=day}
+  function isActive(event,day){return !event.closeout&&typeof event.date==='string'&&(event.brief?.endDate||event.date)>=day}
   function usable(storage,events,day,eventId=''){
     const [unit]=stockUnit(storage.unit);
     let reserved=0,own=0,incompatible=0;
@@ -59,7 +59,7 @@
         const item=stock.get(row.stockId),oldRow=old.get(row.stockId);
         const compatible=Boolean(item&&stockUnit(item.unit)[0]===row.unit);
         const sameOrReduced=Boolean(oldRow&&oldRow.unit===row.unit&&row.quantity<=oldRow.quantity+epsilon);
-        if(!active&&!sameOrReduced)return {kind:'past',stockId:row.stockId};
+        if(!active&&!sameOrReduced)return {kind:event.closeout?'closed':'past',stockId:row.stockId};
         if(!compatible&&!sameOrReduced)return {kind:'incompatible',stockId:row.stockId};
         if(!active||!compatible)continue;
         const priorActive=prior&&isActive(prior,day);

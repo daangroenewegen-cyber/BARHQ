@@ -2432,15 +2432,20 @@ function prepReservationsMarkup(event,holds,amount,day){
   const previous=event.stockReservations||[];
   const byId=new Map(previous.map(row=>[row.stockId,row]));
   const active=stockReservations.isActive(event,day);
+  const closed=Boolean(event.closeout);
   const current=new Set(holds.keys());
   const stale=previous.filter(row=>!current.has(row.stockId)||holds.get(row.stockId)?.availability.unit!==row.unit);
   if(!previous.length&&(!active||!holds.size))return '';
   const writable=canWrite();
   const formId=E(event.id);
+  const note=closed
+    ? text('Stock reservations released at closeout.','Voorraadreserveringen vrijgegeven bij afronding.')
+    : active
+      ? text('Stock stays reserved until you release it, close out this event, or the event ends.','Voorraad blijft gereserveerd tot je die vrijgeeft, het evenement afrondt of het evenement eindigt.')
+      : text('This event has ended. Its stock reservations are inactive.','Dit evenement is afgelopen. De voorraadreserveringen zijn niet meer actief.');
   return `<details class="prep-hold-editor"><summary>${text('Stock reservations','Voorraadreserveringen')}${previous.length?' · '+E(previous.length):''}</summary>
-    <p class="muted">${text('Hold stock for this event until you release it or the event ends. This does not change physical stock.','Houd voorraad vrij voor dit event tot je die vrijgeeft of het event voorbij is. Dit wijzigt de fysieke voorraad niet.')}</p>
-    ${!active?`<p class="muted">${text('This event is over. Any holds shown here are no longer active.','Dit event is voorbij. Eventuele reserveringen zijn niet meer actief.')}</p>`:''}
-    ${stale.length?`<p class="prep-short">${text('Existing holds with removed stock or a different unit (not counted):','Bestaande reserveringen op verwijderd materiaal of met afwijkende eenheid (niet meegeteld):')} ${stale.map(row=>E(db.stock.find(item=>item.id===row.stockId)?.name||row.stockId)+' · '+amount(row.quantity,row.unit)).join(', ')}</p>`:''}
+    <p class="muted">${note}</p>
+    ${!closed&&stale.length?`<p class="prep-short">${text('Existing holds with removed stock or a different unit (not counted):','Bestaande reserveringen op verwijderd materiaal of met afwijkende eenheid (niet meegeteld):')} ${stale.map(row=>E(db.stock.find(item=>item.id===row.stockId)?.name||row.stockId)+' · '+amount(row.quantity,row.unit)).join(', ')}</p>`:''}
     ${active&&holds.size?`<form data-stock-event="${formId}" onsubmit="event.preventDefault();savePrepReservations(this)">
       ${[...holds.values()].filter(({item,availability})=>!byId.has(item.id)||byId.get(item.id).unit===availability.unit).map(({row,item,availability})=>{
         const old=byId.get(item.id)?.quantity||0;
@@ -2451,11 +2456,12 @@ function prepReservationsMarkup(event,holds,amount,day){
       ${writable?`<button class="secondary small" type="submit">${text('Save stock reservation','Voorraadreservering opslaan')}</button>`:''}
       <p class="prep-hold-error" aria-live="polite"></p>
     </form>`:''}
-    ${previous.length&&writable?`<p><button class="ghost small" type="button" data-stock-event="${formId}" onclick="releasePrepReservations(this)">${text('Release all reservations','Alle reserveringen vrijgeven')}</button></p>`:''}
+    ${!closed&&previous.length&&writable?`<p><button class="ghost small" type="button" data-stock-event="${formId}" onclick="releasePrepReservations(this)">${text('Release all reservations','Alle reserveringen vrijgeven')}</button></p>`:''}
   </details>`;
 }
 function stockHoldError(issue){
   if(issue.kind==='overbooked')return reviewText('Not enough reservable stock: ','Onvoldoende vrije voorraad: ')+issue.name;
+  if(issue.kind==='closed')return reviewText('Reserve stock before closing out the event.','Reserveer voorraad voordat je het evenement afrondt.');
   if(issue.kind==='past')return reviewText('New reservations cannot be placed on past events.','Op voorbije events kun je geen nieuwe reserveringen plaatsen.');
   if(issue.kind==='incompatible')return reviewText('The stock item or unit has changed. Check the reservation.','Het voorraadartikel of de eenheid is gewijzigd. Controleer de reservering.');
   return reviewText('Check the reservation quantities.','Controleer de reserveringshoeveelheden.');
