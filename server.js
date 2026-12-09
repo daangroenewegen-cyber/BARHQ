@@ -58,7 +58,9 @@ for(let x of d.events){if(x.brief!==undefined){let b=x.brief;check(b&&typeof b==
     }
   }
   const issue=stockHoldRules.validate(d,old,stockHoldRules.referenceDay());
-  if(issue)throw fail(issue.kind==='overbooked'?409:400,issue.kind==='overbooked'?'Insufficient stock for reservation: '+issue.name:'Invalid stock reservation.');
+  if(issue?.kind==='overbooked')throw fail(409,'Insufficient stock for reservation: '+issue.name);
+  if(issue?.kind==='closed')throw fail(400,'Reserve stock before closing out the event.');
+  if(issue)throw fail(400,'Invalid stock reservation.');
 }let oldMap=new Map(old.invoices.map(x=>[x.id,x])),newMap=new Map(d.invoices.map(x=>[x.id,x]));for(let [i,x] of oldMap){let y=newMap.get(i);check(y&&JSON.stringify({...x,status:''})===JSON.stringify({...y,status:''}),'Issued invoices cannot be removed or changed.')}let added=d.invoices.filter(x=>!oldMap.has(x.id));check(added.length<=1&&d.sequence===old.sequence+added.length,'Invalid invoice sequence.');if(added.length)check(added[0].number===`INV-${String(old.sequence).padStart(4,'0')}`,'Invalid invoice number.');if(added.length){
   const invoice=added[0];
   check(validInvoiceEventLink(invoice,d.events,d.clients),'Invalid invoice event, invoice type or event client.');
