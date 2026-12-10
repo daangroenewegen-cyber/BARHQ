@@ -16,7 +16,7 @@ const run = promisify(execFile);
 const signIn = { email: 'recovery@example.test', password: 'example-password-1234' };
 const registration = { ...signIn, name: 'Recovery account', plan: 'professional', country: 'NL', language: 'en' };
 
-async function withBarHQ(dataDir, verify) {
+async function withBarHQ(dataDir, verify, { enableTestPlans = false } = {}) {
   const listener = createServer().listen(0, '127.0.0.1');
   await once(listener, 'listening');
   const { port } = listener.address();
@@ -24,7 +24,7 @@ async function withBarHQ(dataDir, verify) {
   await once(listener, 'close');
   const child = spawn(process.execPath, ['server.js'], {
     cwd: root,
-    env: { ...process.env, HOST: '127.0.0.1', PORT: String(port), DATA_DIR: dataDir, ENABLE_TEST_PLANS: '0' },
+    env: { ...process.env, HOST: '127.0.0.1', PORT: String(port), DATA_DIR: dataDir, ENABLE_TEST_PLANS: enableTestPlans ? '1' : '0' },
     stdio: ['ignore', 'pipe', 'pipe']
   });
   const closed = once(child, 'close');
@@ -131,6 +131,58 @@ test('recover a Settings export through the CLI and resume issuing invoices afte
   }
 });
 
+test('recover issued invoices above trial limits and keep the recovery account on its trial', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'barhq-large-export-'));
+  const template = path.join(dir, 'template');
+  const recovered = path.join(dir, 'recovered');
+  const exportFile = path.join(dir, 'workspace.json');
+  try {
+    const workspace = await withBarHQ(path.join(dir, 'source'), async call => {
+      const source = await call('register', 'POST', { ...registration, email: 'archive@example.test', name: 'Archived business' });
+      assert.equal(source.status, 201);
+      let saved = await call('test-plan', 'POST', { plan: 'agency' }, source.cookie);
+      assert.equal(saved.account.status, 'test-active');
+      const client = { name: 'Example client', address: 'Example street 2' };
+      const seller = { ...saved.db.profile, address: 'Example street 1' };
+      for (let count = 1; count <= 4; count++) {
+        const db = saved.db;
+        db.invoices.unshift({
+          id: `example-${count}`, number: `INV-000${count}`, issue: '2026-12-01', due: '2026-12-15', service: '2026-12-01', currency: 'EUR',
+          client, seller, lines: [{ description: 'Bartending', quantity: 1, rate: 30, tax: 21 }], status: 'Unpaid', reference: '', taxNote: '', notes: ''
+        });
+        db.sequence++;
+        saved = await call('workspace', 'PUT', { db, version: saved.version }, source.cookie);
+        assert.equal(saved.status, 200, saved.error);
+      }
+      return saved.db;
+    }, { enableTestPlans: true });
+
+    const account = await withBarHQ(template, call => call('register', 'POST', registration));
+    assert.equal(account.status, 201);
+    assert.equal(account.account.status, 'trial');
+    await fs.mkdir(recovered);
+    await fs.writeFile(exportFile, exported(workspace));
+    await restoreWorkspace(exportFile, path.join(template, 'barhq.sqlite'), path.join(recovered, 'barhq.sqlite'));
+
+    await withBarHQ(recovered, async call => {
+      const login = await call('login', 'POST', signIn);
+      assert.equal(login.status, 200);
+      assert.deepEqual(login.account, account.account);
+      assert.deepEqual(login.db, workspace);
+      assert.equal(login.db.sequence, 5);
+      const changed = { ...login.db, profile: { ...login.db.profile, name: 'Edited profile' } };
+      const save = await call('workspace', 'PUT', { db: changed, version: login.version }, login.cookie);
+      assert.equal(save.status, 403);
+      assert.match(save.error, /Trial limit reached: 3 invoices/);
+      const session = await call('session', 'GET', undefined, login.cookie);
+      assert.deepEqual(session.db, workspace);
+      assert.equal(session.version, login.version);
+    });
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('refuse invalid exports and templates without publishing a database copy', async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'barhq-invalid-export-'));
   const template = path.join(dir, 'template');
@@ -147,9 +199,8 @@ test('refuse invalid exports and templates without publishing a database copy', 
     assert.equal(account.status, 201);
     await restore('{', /not valid JSON/);
     await restore(exported({ ...account.db, sequence: Number.MAX_SAFE_INTEGER + 2 }), /Invalid next invoice number/);
-    const client = { name: 'Example', address: '', contact: '', email: '', vatId: '', notes: '', rate: 30 };
-    const clients = Array.from({ length: 6 }, (_, index) => ({ ...client, id: `c${index}` }));
-    await restore(exported({ ...account.db, clients }), /Trial limit reached/);
+    const invalidClient = { id: 'invalid', name: 'Example', address: '', contact: '', email: '', vatId: '', notes: '', rate: -1 };
+    await restore(exported({ ...account.db, clients: [invalidClient] }), /Invalid workspace record/);
 
     await withBarHQ(template, async call => {
       const edited = await call('workspace', 'PUT', { db: account.db, version: account.version }, account.cookie);

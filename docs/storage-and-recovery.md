@@ -28,4 +28,4 @@ The tool verifies SQLite integrity and foreign keys, writes with mode 0600, and 
 
 3. Start BarHQ with `HOST=127.0.0.1 DATA_DIR=/private/rehearsal npm start`. Sign in with the recovery account. Check representative bookings and their linked records, stock quantities, issued invoices, and the next invoice number. Restart and confirm those records are still there.
 
-The copy uses the template account's credentials, plan, and trial dates. The command validates the export against that account's workspace limits. For a larger workspace, use an eligible recovery account or a full SQLite backup. Keep the source export and the template. The recovered data is as recent as the export, and any crew briefing links need to be created again.
+The copy uses the template account's credentials, plan, and trial dates. You can review and re-export the recovered records, including issued invoices above the recovery account's trial limits. Saving changes still requires a workspace within that account's limits. Keep the source export and the template. The recovered data is as recent as the export, and any crew briefing links need to be created again.
