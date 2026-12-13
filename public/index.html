@@ -334,6 +334,27 @@ button:focus-visible,a:focus-visible{outline:2px solid #af7535;outline-offset:3p
 .recipe-workspace .recipe-scroll {max-height:none;overflow:visible}
 .recipe-toolbar {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .recipe-toolbar .search {flex:1 1 11rem;min-width:0}
+.ingredient-links-dialog {width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 24px)}
+.ingredient-links-dialog[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.ingredient-links-dialog h2 {margin:0;font-size:clamp(1.2rem,4vw,1.65rem);overflow-wrap:anywhere}
+.ingredient-links-dialog .ingredient-link-close {min-width:44px;min-height:44px;flex:0 0 auto;font-size:1.35rem;line-height:1}
+.ingredient-link-scroll {overflow:auto;overscroll-behavior:contain;padding:clamp(12px,3vw,24px);min-width:0}
+.ingredient-link-scroll>p:first-child {margin:0 0 14px}
+.ingredient-link-tools {display:flex;align-items:end;gap:8px 12px;flex-wrap:wrap;margin-bottom:12px}
+.ingredient-link-tools label {flex:1 1 12rem;min-width:0}
+.ingredient-link-tools button,.ingredient-link-pagination button,.recipe-link-review {min-height:44px}
+.ingredient-link-rows {display:grid;gap:6px;list-style:none;padding:0;margin:0}
+.ingredient-link-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:6px 12px;background:#fffdf7;border:1px solid var(--agenda-line);border-radius:8px;padding:8px 12px;overflow-wrap:anywhere}
+.ingredient-link-row select {min-width:0;min-height:44px}
+.ingredient-link-pagination {display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin-top:12px}
+.ingredient-link-tools[hidden],.ingredient-link-pagination[hidden],.ingredient-link-footer[hidden] {display:none}
+.ingredient-link-footer {padding:10px clamp(12px,3vw,24px);padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--agenda-line);background:#fbf9f2;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ingredient-link-footer p {margin:0;overflow-wrap:anywhere}
+.ingredient-link-error {width:100%;color:var(--red);font-weight:650}
+.ingredient-link-error:empty {display:none}
+@media(max-width:480px){.ingredient-link-row {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.ingredient-links-dialog {width:100%;max-height:calc(100dvh - 12px)}}
+@media(max-width:380px){.ingredient-link-save {width:100%}}
 .brief-groups {display:grid;gap:8px;min-width:0}
 .brief-group {border:1px solid var(--line);border-radius:8px;min-width:0}
 .brief-group>summary {cursor:pointer;padding:12px;min-height:44px;font-weight:650;overflow-wrap:anywhere}
@@ -668,6 +689,7 @@ button,input,textarea,select{font-family:inherit}
 <script src="crew-briefing.js"></script>
 <script src="event-calendar-export.js"></script>
 <script src="event-readiness.js"></script>
+<script src="ingredient-links.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), num=x=>Number(x)||0, round=x=>Math.round((x+Number.EPSILON)*100)/100, today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}, plusDays=(s,n)=>{let d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}, id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), dateFmt=s=>s?new Date(s+'T12:00:00').toLocaleDateString(profile().language||'en',{day:'numeric',month:'short',year:'numeric'}):'—';
@@ -680,8 +702,42 @@ const fresh=(name='',country='NL',language='en')=>({profile:{name,country,langua
 let db=fresh(), account=null, mode='loading',page='dashboard',editId=null,search='',authTab='signup',busy=false,toastTimer,version=0,localKey='barhq-demo-v2';const profile=()=>db.profile||fresh().profile;const money=(n,c=profile().currency)=>{try{return new Intl.NumberFormat(profile().language||'en',{style:'currency',currency:c||'EUR'}).format(num(n))}catch{return `${c} ${num(n).toFixed(2)}`}};const navName=k=>k==='stock'?(profile().language==='nl'?'Voorraad':'Stock'):k==='team'?'Team':TRANSLATIONS[profile().language]?.[NAV.findIndex(x=>x[0]===k)]||NAV.find(x=>x[0]===k)?.[1]||k;const daysLeft=()=>Math.max(0,Math.ceil((account.trialEnd-Date.now())/86400000));const active=()=>account?.status==='test-active';const canWrite=()=>mode==='demo'||active()||daysLeft()>0;const limit=k=>mode==='demo'||active()?Infinity:LIMITS[k]??Infinity;const canAdd=k=>canWrite()&&db[k].length<limit(k);const showLimit=k=>!canWrite()?'Trial ended. Your records are read-only.':db[k].length>=limit(k)?`Trial limit reached (${limit(k)} ${k}).`:'';
 function toast(s,error=false){clearTimeout(toastTimer);$('messages').innerHTML=`<div class="toast ${error?'error':''}" role="status">${E(ui(s))}</div>`;toastTimer=setTimeout(()=>$('messages').innerHTML='',4500)}
 async function api(url,method='GET',body){let res=await fetch(url,{method,headers:{'Content-Type':'application/json'},credentials:'same-origin',body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});let out=await res.json();if(!res.ok)throw Error(out.error||'Request failed');return out}
-function demoSave(){try{localStorage.setItem(localKey,JSON.stringify({db,account,version,sampleVersion:appliedDemoSampleVersion}))}catch{toast('Browser storage unavailable. Export a backup before leaving.',true)}}
-async function commit(next,msg='Saved'){if(busy)return false;if(!canWrite()){toast('Trial ended. Your data is read-only.',true);return false}busy=true;try{if(mode==='server'){let r=await api('/api/workspace','PUT',{db:next,version});db=r.db;version=r.version;account=r.account}else{db=next;version++;demoSave()}toast(msg);return true}catch(e){toast(e.message,true);return false}finally{busy=false}}
+function demoSave(report=toast) {
+  try {
+    localStorage.setItem(localKey,JSON.stringify({db,account,version,sampleVersion:appliedDemoSampleVersion}));
+    return true;
+  } catch {
+    report('Browser storage unavailable. Export a backup before leaving.',true);
+    return false;
+  }
+}
+async function commit(next,msg='Saved',report=toast) {
+  if (busy) return false;
+  if (!canWrite()) {
+    report('Trial ended. Your data is read-only.',true);
+    return false;
+  }
+  busy=true;
+  try {
+    if (mode==='server') {
+      const saved=await api('/api/workspace','PUT',{db:next,version});
+      db=saved.db;
+      version=saved.version;
+      account=saved.account;
+    } else {
+      db=next;
+      version++;
+      if (!demoSave(report)) return true;
+    }
+    report(msg);
+    return true;
+  } catch (error) {
+    report(error.message,true);
+    return false;
+  } finally {
+    busy=false;
+  }
+}
 let recipeFormOpen=false,stockFormOpen=false;
 const clone=()=>JSON.parse(JSON.stringify(db));function go(p){captureActiveDraft();eventCopyDraftKey='';if(p!=='invoices')invoicePrefill=null;eventFormOpen=false;recipeFormOpen=false;stockFormOpen=false;page=p;editId=null;search='';render();window.scrollTo(0,0)}function edit(k,i){captureActiveDraft();eventCopyDraftKey='';page=k;editId=i;eventFormOpen=k==='events';recipeFormOpen=k==='recipes';stockFormOpen=k==='stock';if(!['recipes','stock'].includes(k))search='';render();document.getElementById('editor')?.scrollIntoView({block:'start',behavior:'smooth'})}function cancelEdit(){if(page==='events'){captureActiveDraft();if(readDraft(eventDraftId())&&!confirm(reviewText('Discard this event draft?','Dit evenementconcept weggooien?')))return;clearDraft(eventDraftId());eventCopyDraftKey='';}editId=null;eventFormOpen=false;recipeFormOpen=false;stockFormOpen=false;render();if(page==='events')document.querySelector('.events-calendar button')?.focus();if(page==='recipes')document.querySelector('.recipe-new')?.focus();if(page==='stock')document.querySelector('.stock-new')?.focus()}function find(k){return db[k].find(r=>r.id===editId)||{}}
 const categoryFilters={stock:'',recipes:''};
@@ -733,6 +789,23 @@ const NL_UI={"Workspace totals":"Werkruimtetotalen","Local demo · Saved in this
 Object.assign(NL_UI,{'New recipe':'Nieuw recept','Project & contacts':'Project en contacten','Crew & arrival':'Crew en aankomst','Transport & bar setup':'Vervoer en baropstelling','Invoicing & follow-up':'Facturatie en opvolging','Run sheet & service':'Draaiboek en service'});
 Object.assign(NL_UI,{'Shift date':'Dienstdatum','Day not assigned':'Geen dag gekozen'});
 Object.assign(NL_UI,{'Open menu':'Menu openen','Close menu':'Menu sluiten','Mobile navigation':'Mobiele navigatie','The menu and its button appear on the same side.':'Het menu en de knop staan aan dezelfde kant.','Menu side':'Kant van het menu','Right':'Rechts','Left':'Links','Save menu preference':'Menuvoorkeur opslaan','Menu preference saved':'Menuvoorkeur opgeslagen'});
+Object.assign(NL_UI,{
+  'Link ingredients to stock':'Ingrediënten aan voorraad koppelen',
+  'Use stock links to see recipe costs and event shortages.':'Bekijk kostprijzen en voorraadtekorten per evenement.',
+  'Add stock to start linking ingredients.':'Voeg voorraad toe om ingrediënten te koppelen.',
+  'Open stock':'Voorraad openen',
+  'Find an ingredient':'Ingrediënt zoeken',
+  'Select exact matches':'Exacte overeenkomsten selecteren',
+  'Exact match':'Exacte overeenkomst',
+  'Choose stock item':'Kies een voorraadartikel',
+  'Stock item for':'Voorraadartikel voor',
+  'No stock item with a compatible unit.':'Geen voorraadartikel met een passende eenheid.',
+  'No matching ingredients.':'Geen bijpassende ingrediënten.',
+  'All ingredients have a source.':'Alle ingrediënten hebben een bron.',
+  'Previous':'Vorige', 'Next':'Volgende', 'Close':'Sluiten', 'Save links':'Koppelingen opslaan',
+  'Ingredient links saved':'Ingrediënten gekoppeld',
+  'Workspace changed on another device. Reload before saving.':'De werkruimte is op een ander apparaat gewijzigd. Herlaad voordat je opslaat.'
+});
 function ui(s){return profile().language==='nl'?(NL_UI[s]??s):s}
 function uiLabel(s){if(profile().language!=='nl')return s;return NL_UI[s]??s.replace(/^Agreed hourly rate /,'Afgesproken uurtarief ').replace(/^Replacement cost per item /,'Vervangingskosten per item ').replace(/^Target annual personal income /,'Gewenst jaarlijks persoonlijk inkomen ')}
 const field=(name,label,value='',type='text',extra='')=>`<label>${E(uiLabel(label))}<input name="${name}" type="${type}" value="${E(value)}" ${extra}></label>`,area=(name,label,value='')=>`<label class="wide">${E(uiLabel(label))}<textarea name="${name}">${E(value)}</textarea></label>`,opts=(values,current)=>values.map(([k,v])=>`<option value="${E(k)}" ${String(current)===String(k)?'selected':''}>${E(v)}</option>`).join(''),select=(name,label,values,current,extra='')=>`<label>${E(uiLabel(label))}<select name="${name}" ${extra}>${opts(values.map(([k,v])=>[k,k===v||["","standard","exempt","reverse","tall","square","round","wine","bitters"].includes(k)?ui(v):v]),current)}</select></label>`,countryOptions=()=>Object.entries(COUNTRIES).map(([k,v])=>[k,v[0]]),langOptions=()=>Object.entries(LANG),formData=f=>Object.fromEntries(new FormData(f)),btn=(s,fn,cls='secondary')=>`<button type="button" class="${cls}" onclick="${fn}">${E(ui(s))}</button>`,empty=s=>`<div class="empty">${E(ui(s))}</div>`,notice=s=>s?`<div class="notice">${E(ui(s))}</div>`:'',searchBox=()=>`<input class="search" type="search" placeholder="${E(ui('Search records'))}" aria-label="${E(ui('Search records'))}" value="${E(search)}" oninput="setSearch(this.value)">`,actions=(k,r)=>`<div class="row">${btn('Edit',`edit('${k}','${r.id}')`,'ghost small')}${btn('Delete',`remove('${k}','${r.id}')`,'danger small')}</div>`,editor=(k,body,save)=>`<section class="card" id="editor"><div class="sectionhead"><h2>${E(ui((editId?'Edit':'Add')+' '+{clients:'client',recipes:'recipe',equipment:'equipment',events:'event',stock:'stock item',team:'team member'}[k]))}</h2><div class="row">${k==='events'&&editId?btn('Agenda',`viewEventBrief('${editId}')`,'ghost small'):''}${editId||k==='events'||k==='recipes'||k==='stock'?btn('Cancel','cancelEdit()','ghost small'):''}</div></div>${notice(editId?(!canWrite()?'Trial ended.':''):showLimit(k))}<form class="formgrid" onsubmit="event.preventDefault();${save}(this)">${body}<div class="wide ${k==='events'?'event-save-bar':''}">${k==='events'&&editId&&canWrite()?btn('Delete event',`remove('events','${editId}')`,'ghost small event-delete'):''}<button ${(!canWrite()||(!editId&&!canAdd(k)))?'disabled':''}>${ui(editId?'Save changes':k==='events'?'Save event':'Save record')}</button></div></form></section>`,recordsPanel=(k,title,toolbar='')=>`<section class="card ${['stock','recipes'].includes(k)?'catalog-panel':''}"><div class="sectionhead"><div>${['stock','recipes'].includes(k)?`<small class="catalog-eyebrow">${E(k==='stock'?reviewText('THE STOCKROOM','DE VOORRAADKAMER'):reviewText('THE RECIPE INDEX','HET RECEPTENARCHIEF'))}</small>`:''}<h2>${E(ui(title))}</h2><p>${db[k].length}${Number.isFinite(limit(k))?` / ${limit(k)}`:''} ${profile().language==='nl'?'items':'records'}</p></div>${toolbar||searchBox()}</div>${categoryButtons(k)}<div class="records ${k==='recipes'?'recipe-scroll':''}" id="recordlist" ${k==='recipes'?'tabindex="0" role="region" aria-label="'+E(ui(title))+'"':''}>${listFor(k)}</div>${k==='recipes'?recipeImportPanel():''}</section>`;
@@ -1060,9 +1133,149 @@ function newRecipe(){
   $('editor')?.scrollIntoView({block:'start'});
   $('editor')?.querySelector('[name=name]')?.focus({preventScroll:true});
 }
+const ingredientUnitFamily=unit=>unitFactor(unit)?.[0];
+
+function reviewIngredientLinks(){
+  if(!canWrite()||busy||$('ingredientLinksDialog'))return;
+  const groups=ingredientLinks.plan(db,ingredientUnitFamily);
+  const suggestions=groups.filter(group=>group.suggested);
+  const selection=new Map();
+  const pageSize=12;
+  const number=new Intl.NumberFormat(profile().language||'en');
+  const text=message=>E(ui(message));
+  const opener=document.activeElement;
+  let pageIndex=0, saving=false;
+
+  $('overlay').insertAdjacentHTML('beforeend',`<dialog class="agenda-dialog ingredient-links-dialog" id="ingredientLinksDialog" aria-labelledby="ingredientLinksTitle">
+    <header class="brief-toolbar"><h2 id="ingredientLinksTitle">${text('Link ingredients to stock')}</h2>
+      <button type="button" class="ghost ingredient-link-close" aria-label="${text('Close')}" autofocus>×</button></header>
+    <div class="ingredient-link-scroll">
+      <p class="muted">${text(groups.length?(db.stock.length?'Use stock links to see recipe costs and event shortages.':'Add stock to start linking ingredients.'):'All ingredients have a source.')}</p>
+      ${groups.length&&!db.stock.length?`<button type="button" class="secondary ingredient-link-stock">${text('Open stock')}</button>`:''}
+      <div class="ingredient-link-tools" ${groups.length&&db.stock.length?'':'hidden'}>
+        <label>${text('Find an ingredient')}<input type="search" class="ingredient-link-search"></label>
+        ${suggestions.length?`<button type="button" class="secondary small ingredient-link-suggest">${text('Select exact matches')} (${number.format(suggestions.length)})</button>`:''}
+      </div>
+      <ul class="ingredient-link-rows" tabindex="-1"></ul>
+      <p class="ingredient-link-empty muted" hidden>${text('No matching ingredients.')}</p>
+      <div class="ingredient-link-pagination" hidden>
+        <button type="button" class="ghost small ingredient-link-prev">${text('Previous')}</button>
+        <span class="ingredient-link-range" aria-live="polite"></span>
+        <button type="button" class="ghost small ingredient-link-next">${text('Next')}</button>
+      </div>
+    </div>
+    <footer class="ingredient-link-footer" ${groups.length&&db.stock.length?'':'hidden'}>
+      <p class="ingredient-link-error" role="alert"></p>
+      <p class="ingredient-link-count muted" aria-live="polite"></p>
+      <button type="button" class="ingredient-link-save" disabled>${text('Save links')}</button>
+    </footer>
+  </dialog>`);
+
+  const dialog=$('ingredientLinksDialog');
+  const within=className=>dialog.querySelector('.ingredient-link-'+className);
+  const search=within('search'), rows=within('rows'), close=within('close'), save=within('save');
+  const previous=within('prev'), next=within('next'), error=within('error');
+  const scroll=within('scroll');
+
+  function updateCount(){
+    const count=groups.reduce((total,group)=>total+(selection.has(group.key)?group.count:0),0);
+    const label=count===1?reviewText('ingredient line selected','ingrediëntregel geselecteerd'):reviewText('ingredient lines selected','ingrediëntregels geselecteerd');
+    within('count').textContent=number.format(count)+' '+label;
+    save.disabled=saving||!count;
+  }
+
+  function updateRows(){
+    if(!groups.length||!db.stock.length)return;
+    const query=ingredientLinks.nameKey(search.value);
+    const found=groups.filter(group=>ingredientLinks.nameKey(group.name).includes(query));
+    const start=pageIndex*pageSize;
+    const end=Math.min(start+pageSize,found.length);
+    const formatStock=stock=>[stock.name,stock.unitSize>0?number.format(stock.unitSize)+' '+stock.unit:stock.unit,stock.location].filter(Boolean).join(' · ');
+    rows.innerHTML=found.slice(start,end).map(group=>{
+      const units=[...group.units].join(', ');
+      const uses=number.format(group.recipeIds.size)+' '+reviewText(group.recipeIds.size===1?'recipe':'recipes',group.recipeIds.size===1?'recept':'recepten');
+      const choices=[];
+      for(const stock of group.choices){
+        const label=formatStock(stock);
+        if(stock.id===group.suggested)choices.unshift([stock.id,label+' · '+ui('Exact match')]);
+        else choices.push([stock.id,label]);
+      }
+      return `<li class="ingredient-link-row">
+        <div><strong>${E(group.name)}</strong><br><small class="muted">${E(uses)} · ${E(units)}</small></div>
+        ${choices.length?`<select data-key="${E(group.key)}" aria-label="${text('Stock item for')} ${E(group.name)} (${E(units)})">${opts([['',ui('Choose stock item')],...choices],selection.get(group.key)||'')}</select>`:`<small class="muted">${text('No stock item with a compatible unit.')}</small>`}
+      </li>`;
+    }).join('');
+    within('empty').hidden=found.length>0;
+    within('pagination').hidden=found.length<=pageSize;
+    within('range').textContent=`${number.format(start+1)}–${number.format(end)} ${reviewText('of','van')} ${number.format(found.length)}`;
+    previous.disabled=pageIndex===0;
+    next.disabled=end>=found.length;
+  }
+
+  function changePage(delta){
+    pageIndex+=delta;
+    updateRows();
+    scroll.scrollTop=0;
+    (rows.querySelector('select')||rows).focus({preventScroll:true});
+  }
+
+  search.addEventListener('input',()=>{pageIndex=0;updateRows()});
+  previous.addEventListener('click',()=>changePage(-1));
+  next.addEventListener('click',()=>changePage(1));
+  rows.addEventListener('change',event=>{
+    const {value,dataset:{key}}=event.target;
+    if(value)selection.set(key,value);
+    else selection.delete(key);
+    error.textContent='';
+    updateCount();
+  });
+  within('suggest')?.addEventListener('click',()=>{
+    for(const group of suggestions)if(!selection.has(group.key))selection.set(group.key,group.suggested);
+    error.textContent='';
+    updateRows();
+    updateCount();
+  });
+  within('stock')?.addEventListener('click',()=>{dialog.close();go('stock');$('editor')?.querySelector('[name=name]')?.focus()});
+  close.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('cancel',event=>{if(saving)event.preventDefault()});
+  dialog.addEventListener('close',()=>{
+    dialog.remove();
+    if(opener?.isConnected)opener.focus();
+    else if(page==='recipes')(document.querySelector('.recipe-link-review')||document.querySelector('.recipe-new'))?.focus();
+  });
+  save.addEventListener('click',async()=>{
+    if(saving||busy)return;
+    const result=ingredientLinks.apply(db,selection,ingredientUnitFamily);
+    if(!result.count)return;
+    saving=true;
+    error.textContent='';
+    close.disabled=true;
+    scroll.inert=true;
+    updateCount();
+    const report=(message,isError=false)=>{
+      if(isError&&mode==='server')error.textContent=ui(message);
+      else toast(message,isError);
+    };
+    if(await commit({...db,recipes:result.recipes},'Ingredient links saved',report)){
+      dialog.close();
+      render();
+    }else{
+      saving=false;
+      close.disabled=false;
+      scroll.inert=false;
+      updateCount();
+      save.focus();
+    }
+  });
+  updateRows();
+  updateCount();
+  dialog.showModal();
+}
+
 function recipes(){
   const active=recipeFormOpen||Boolean(editId);
-  const toolbar=`<div class="recipe-toolbar">${searchBox()}${btn('New recipe','newRecipe()','small recipe-new')}</div>`;
+  const canLink=!active&&canWrite()&&db.recipes.some(recipe=>recipe.ingredients.some(ingredient=>!ingredient.link));
+  const toolbar=`<div class="recipe-toolbar">${searchBox()}${btn('New recipe','newRecipe()','small recipe-new')}${canLink?btn('Link ingredients to stock','reviewIngredientLinks()','ghost small recipe-link-review'):''}</div>`;
   const collection=recordsPanel('recipes','Recipe collection',toolbar);
   let r=find('recipes');
   return `<div class="recipe-workspace ${active?'is-editing':''}">${active?editor('recipes',field('name','Recipe / preparation name',r.name,'text','required')+choiceField('category','Category / type',['Cocktail','Mocktail','Syrup','Infusion','Cordial','Shrub','Purée','Juice','Garnish','Foam','Other preparation'],r.category||'Cocktail')+choiceField('glass','Glassware',['Coupe','Highball','Lowball','Rocks','Copa','Wine glass','Martini','Collins','Shot','Flute','Tumbler'],r.glass)+choiceField('ice','Ice / presentation',['Cubed','Crushed','No ice','Large ice cube','Cubed for shaking only'],r.ice||'')+field('servings','Base recipe servings',r.servings??1,'number','min="1" step="1" required')+`<div class="wide"><h3>${ui("Ingredients")}</h3><datalist id="ingredientSuggestions">${[...new Set([...db.stock.map(x=>x.name),...db.recipes.flatMap(x=>x.ingredients.map(i=>i.name))])].sort().map(v=>`<option value="${E(v)}"></option>`).join('')}</datalist><div class="ingredients" id="ingredientRows">${(r.ingredients?.length?r.ingredients:[{}]).map(ingredientRow).join('')}</div><p>${btn('+ Add ingredient',"$('ingredientRows').insertAdjacentHTML('beforeend',ingredientRow())",'ghost small')}</p></div>`+choiceField('method','Preparation method',['Build','Shake','Shaken','Stir','Stirred','Muddle','Churn','Blend','Build + churn','Build / layer'],r.method,true)+suggestedField('garnish','Garnish',r.garnish,['Lime wheel','Lemon wheel','Orange zest','Mint sprig','Grapefruit wedge','Coffee beans',...db.recipes.map(x=>x.garnish)])+area('notes','Notes',r.notes)+field('prepYield','Production yield',r.preparation?.yield??0,'number','min="0" step="any"')+choiceField('prepUnit','Yield unit',['ml','l','g','kg','piece'],r.preparation?.unit||'ml')+suggestedField('prepShelf','Shelf life',r.preparation?.shelfLife,db.recipes.map(x=>x.preparation?.shelfLife))+choiceField('prepStorage','Storage instructions',['Refrigerated','Frozen','Cool and dry','Room temperature'],r.preparation?.storage,true)+field('prepCost','Legacy manual preparation cost (not used for linked costing)',r.preparation?.cost??0,'number','min="0" step="any"'),'saveRecipe'):''}${collection}</div>`}function saveRecipe(f){let r=formData(f);let rows=[...f.querySelectorAll('.ingredient')];r.ingredients=rows.map(x=>({name:x.querySelector('[name=ingName]').value.trim(),qty:num(x.querySelector('[name=ingQty]').value),unit:x.querySelector('[name=ingUnit]').value,link:x.querySelector('[name=ingLink]').value}));delete r.ingName;delete r.ingQty;delete r.ingUnit;delete r.ingLink;r.servings=num(r.servings);r.preparation={yield:num(r.prepYield),unit:r.prepUnit,shelfLife:r.prepShelf,storage:r.prepStorage,cost:num(r.prepCost)};for(let k of ['prepYield','prepUnit','prepShelf','prepStorage','prepCost'])delete r[k];upsert('recipes',r)}
