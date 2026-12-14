@@ -202,6 +202,7 @@
   .agenda-dialog[open]{position:static;inset:auto;margin:0;width:100%;max-height:none;overflow:visible;border:0;border-radius:0;box-shadow:none;background:white}
   .agenda-dialog::backdrop{display:none;background:transparent}
   .agenda-dialog .no-print{display:none!important}
+  body:has(#eventPrepDialog[open]) #eventAgenda{display:none!important}
   .brief-cover{background:white;color:#193e31;border-bottom:2px solid #916b37;padding:0 0 14px;break-inside:avoid}
   .brief-cover h2{font-size:34pt;margin-block:8px 12px}
   .brief-cover .brief-brand,.brief-cover .brief-facts dt{color:#42574b}
@@ -356,6 +357,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #af7535;outline-offset:3p
 .event-prep-dialog .prep-row>small{flex-basis:100%}
 .event-prep-dialog .prep-short{color:#8f2f28;font-weight:650}
 .event-prep-dialog .prep-issues{border-left:3px solid #af7656;padding-left:14px}
+.event-prep-dialog .prep-controls{display:flex;flex-wrap:wrap;align-items:end;gap:8px 14px;margin:12px 0 16px}
+.event-prep-dialog .prep-controls label{width:min(100%,13rem)}
+.event-prep-dialog .prep-controls button{min-height:44px}
 @media (max-width:720px){.event-prep-dialog{width:100%}}
 
 @media(max-width:680px){
@@ -1178,7 +1182,11 @@ async function togglePaid(i){let n=clone(),r=n.invoices.find(x=>x.id===i);if(!r)
 function viewInvoice(i){let r=db.invoices.find(x=>x.id===i);if(!r)return;let t=invoiceTotals(r),s=r.seller,c=r.client,m=x=>money(x,r.currency);$('overlay').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Invoice preview"><div class="modalbox"><div class="row spread" style="margin-bottom:14px"><button onclick="window.print()">${ui("Print / Save PDF")}</button>${btn('Close',"$('overlay').innerHTML=''",'ghost')}</div><div class="invoicepaper">${mode==='demo'?'<p style="color:#96382e;font-weight:bold;margin-bottom:12px">DEMO INVOICE · NOT FOR ISSUE</p>':''}<div class="row spread"><div>${logoMarkup(s.logo)}<div class="eyebrow">${ui("INVOICE")}</div><h1>${E(r.number)}</h1><p>${E(s.name)}</p></div><div style="text-align:right"><p>Issued: ${E(r.issue)}</p><p>Due: ${E(r.due)}</p><p>Service: ${E(r.service)}</p></div></div><div class="line"></div><div class="grid"><div><small>${ui("FROM")}</small><h3>${E(s.name)}</h3><address>${E(s.address)}</address><p>${E(s.email)}</p><p>${s.registration?'Registration: '+E(s.registration):''}</p><p>${s.vatId?'VAT ID: '+E(s.vatId):''}</p></div><div><small>${ui("BILL TO")}</small><h3>${E(c.name)}</h3><address>${E(c.address)}</address><p>${E(c.email)}</p><p>${c.vatId?'VAT ID: '+E(c.vatId):''}</p></div></div>${r.reference?`<p style="margin-top:16px">Reference: ${E(r.reference)}</p>`:''}<div class="tablewrap" style="margin-top:20px"><table><thead><tr><th>${ui("Description")}</th><th>${ui("Qty")}</th><th>${ui("Rate")}</th><th>${ui("Tax")}</th><th>${ui("Net")}</th></tr></thead><tbody>${r.lines.map(l=>`<tr><td>${E(l.description)}</td><td>${l.quantity}</td><td>${m(l.rate)}</td><td>${l.tax}%</td><td>${m(lineTotals(l).net)}</td></tr>`).join('')}</tbody></table></div><div class="totalbox"><div class="row spread"><span>${ui("Subtotal")}</span><b>${m(t.net)}</b></div>${Object.entries(r.lines.reduce((a,l)=>{a[l.tax]=round((a[l.tax]||0)+lineTotals(l).tax);return a},{})).map(([rate,tax])=>`<div class="row spread"><span>Tax ${E(rate)}%</span><b>${m(tax)}</b></div>`).join('')}<div class="line"></div><div class="row spread"><span>${ui("Amount due")}</span><strong>${m(t.gross)}</strong></div></div><p style="white-space:pre-wrap;margin-top:18px">${E(r.taxNote)}</p><p style="white-space:pre-wrap">${E(r.notes)}</p>${s.iban?`<p>Bank / IBAN: ${E(s.iban)}</p>`:''}<p>Please quote invoice ${E(r.number)} with your payment.</p></div></div></div>`}
 let bulkSelection='';function openBulk(i){bulkSelection=i;go('bulk')}function bulk(){return `<div class="grid"><section class="card"><div class="sectionhead"><div><h2>${ui("Batch builder")}</h2><p>${ui("Scale a recipe for your next service.")}</p></div></div><form class="formgrid" id="bulkForm" oninput="bulkCalc()" onchange="bulkCalc()" onsubmit="event.preventDefault();bulkCalc()">${select('recipe','Recipe',[['','Select recipe'],...db.recipes.map(x=>[x.id,x.name])],bulkSelection||db.recipes[0]?.id||'','onchange="bulkSelection=this.value"')}${field('servings','Target servings',100,'number','min="1" max="100000" step="1"')}${field('waste','Extra / wastage allowance %',5,'number','min="0" max="100" step="any"')}${field('dilution','Added water % of liquid mix',0,'number','min="0" max="100" step="any"')}${field('bottle','Bottle / container capacity (ml)',750,'number','min="1" step="any"')}<div class="wide"><p class="hint">Dilution is added to the total liquid volume, including mixers in the recipe. Set 0% for sparkling drinks and drinks diluted during service. Mass, dashes and garnish are not included in liquid volume.</p></div></form></section><section class="card"><div class="sectionhead"><h2>${ui("Prep sheet")}</h2>${btn('Copy list','copyPrep()','ghost small')}</div><div id="bulkResult"></div></section></div>`}
 const liquid={ml:1,cl:10,l:1000,'fl oz':29.5735295625},mass={g:1,kg:1000,oz:28.349523125,lb:453.59237};let prepText='';function bulkCalc(){let f=$('bulkForm');if(!f)return;let v=formData(f),r=db.recipes.find(x=>x.id===v.recipe);if(!r){$('bulkResult').innerHTML=empty('Save or select a recipe to begin.');prepText='';return}if(!f.checkValidity()||num(v.servings)<=0||num(v.bottle)<=0){$('bulkResult').innerHTML=notice('Enter valid positive servings and bottle capacity.');prepText='';return}let factor=num(v.servings)/r.servings*(1+num(v.waste)/100),volume=0;let items=r.ingredients.map(x=>{let qty=x.qty*factor,unit=x.unit;if(liquid[unit]){let ml=qty*liquid[unit];volume+=ml;qty=ml>=1000?ml/1000:ml;unit=ml>=1000?'L':'ml'}else if(mass[unit]){let g=qty*mass[unit];qty=g>=1000?g/1000:g;unit=g>=1000?'kg':'g'}else if(unit==='piece')qty=Math.ceil(qty);return {name:x.name,qty:round(qty),unit}});let water=volume*num(v.dilution)/100,total=volume+water;if(water)items.push({name:'Added dilution water',qty:round(water>=1000?water/1000:water),unit:water>=1000?'L':'ml'});let bottles=Math.ceil(total/num(v.bottle));prepText=`${r.name} — ${v.servings} servings\n${items.map(x=>`${x.name}: ${x.qty} ${x.unit}`).join('\n')}\nTotal liquid: ${round(total/1000)} L\nContainers: ${bottles} × ${v.bottle} ml`;let fmt=x=>new Intl.NumberFormat(profile().language,{maximumFractionDigits:2}).format(x);$('bulkResult').innerHTML=`<div class="eyebrow">${E(r.name)} · ${v.servings} servings</div><div class="tablewrap"><table><thead><tr><th>${ui("Ingredient")}</th><th>${ui("Required quantity")}</th></tr></thead><tbody>${items.map(x=>`<tr><td>${E(x.name)}</td><td><b>${fmt(x.qty)} ${E(x.unit)}</b></td></tr>`).join('')}</tbody></table></div><div class="totalbox" style="margin-top:14px"><small>${ui("Total liquid volume")}</small><br><strong>${fmt(total/1000)} L</strong><p>${bottles} × ${E(v.bottle)} ml containers (rounded up)</p></div><p class="hint">${ui("Check bottle fill level and actual yield. Add carbonated mixers at service if appropriate.")}</p>`}
-async function copyPrep(){if(!prepText)return;try{await navigator.clipboard.writeText(prepText);toast('Prep list copied')}catch{prompt('Copy your prep sheet:',prepText)}}
+async function copyPrep(text=prepText){
+  if(!text)return;
+  try{await navigator.clipboard.writeText(text);toast(reviewText('Prep list copied','Voorbereidingslijst gekopieerd'))}
+  catch{prompt(reviewText('Copy your prep sheet','Kopieer je voorbereidingslijst'),text)}
+}
 function rate(){return `<div class="grid"><section class="card"><div class="sectionhead"><div><h2>${ui("What should you charge?")}</h2><p>${ui("Calculate a sustainable freelance hourly rate.")}</p></div></div><form class="formgrid" id="rateForm" oninput="rateCalc()" onchange="rateCalc()" onsubmit="event.preventDefault();rateCalc()">${field('income',`Target annual personal income (${profile().currency})`,36000,'number','min="0" step="100"')}${field('costs','Annual business expenses',6000,'number','min="0" step="100"')}${field('reserve','Income tax / reserve %',30,'number','min="0" max="95" step="1"')}${field('weeks','Working weeks per year',46,'number','min="1" max="52" step="1"')}${field('hours','Working hours per week',25,'number','min="1" max="168" step="0.5"')}${field('billable','Billable percentage',70,'number','min="1" max="100" step="1"')}${field('margin','Profit / buffer % of revenue',10,'number','min="0" max="95" step="1"')}<div class="wide"><p class="hint">A planning estimate, not tax advice. Personal income is grossed up using the reserve percentage; business expenses are added, and the margin is reserved from revenue. VAT is excluded.</p></div></form></section><section class="card"><h2>${ui("Your recommended rate")}</h2><div id="rateResult" style="margin-top:15px"></div></section></div>`}
 let recommendedRate=0;function rateCalc(){let f=$('rateForm');if(!f)return;if(!f.checkValidity()){$('rateResult').innerHTML=notice('Enter valid positive working time and percentages.');return}let v=formData(f),bill=num(v.weeks)*num(v.hours)*num(v.billable)/100,required=(num(v.income)/(1-num(v.reserve)/100)+num(v.costs))/(1-num(v.margin)/100);recommendedRate=Math.ceil(required/bill*100)/100;$('rateResult').innerHTML=`<div class="totalbox"><small>${ui("Minimum target hourly rate, excluding VAT")}</small><br><strong>${money(recommendedRate)}/h</strong></div><div class="line"></div><div class="row spread"><span>${ui("Annual billable hours")}</span><b>${round(bill)}</b></div><div class="row spread"><span>${ui("Required annual revenue")}</span><b>${money(required)}</b></div><div class="row spread"><span>${ui("Current default rate")}</span><b>${money(profile().rate)}/h</b></div><div class="line"></div>${btn('Use as my default rate','saveRate()','')}`}
 async function saveRate(){let n=clone();n.profile.rate=recommendedRate;if(await commit(n,'Default rate updated'))render()}
@@ -1204,8 +1212,8 @@ function eventBriefFields(r){
   return `<details class="wide event-section"><summary><strong>${ui("Project briefing & logistics")}</strong></summary><div class="event-section-content brief-groups">${briefingGroups.map(([key,title,from,to])=>`<details class="brief-group" data-brief-group="${key}"><summary>${E(ui(title))}</summary><div class="formgrid">${briefFields.slice(from,to).map(renderField).join('')}${key==='service'?reserve:''}</div></details>`).join('')}</div></details>`;
 }
 
-function menuRow(x={}){return `<div class="menuline formgrid" style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px">${select('menuRecipe','Recipe',[['','Choose recipe'],...db.recipes.map(r=>[r.id,r.name]),...(x.recipeId&&!db.recipes.some(r=>r.id===x.recipeId)?[[x.recipeId,x.name+' (removed)']]:[])],x.recipeId||'','required')}${field('menuPlanned','Planned serves',x.planned??0,'number','min="0" max="1000000" step="1" required')}<div class="wide row"><small>Served: ${x.served??0}</small><button type="button" class="ghost small" onclick="this.closest('.menuline').remove()">${ui("Remove")}</button></div></div>`}
-function eventMenuFields(r){return `<div class="wide brandpanel"><p class="hint">${ui("Set a serving target for each recipe on the menu.")}</p><div id="menuRows">${(r.menu||[]).map(menuRow).join('')}</div>${btn('+ Add menu recipe',"$('menuRows').insertAdjacentHTML('beforeend',menuRow())",'ghost small')}</div>`}
+function menuRow(x={}){return `<div class="menuline formgrid" style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px">${select('menuRecipe','Recipe',[['','Choose recipe'],...db.recipes.map(r=>[r.id,r.name]),...(x.recipeId&&!db.recipes.some(r=>r.id===x.recipeId)?[[x.recipeId,x.name+' (removed)']]:[])],x.recipeId||'','required')}${field('menuPlanned','Planned serves',x.planned??0,'number','min="0" max="1000000" step="1" required')}<div class="wide row"><small>Served: ${x.served??0}</small><button type="button" class="ghost small" onclick="this.closest('.menuline').remove();eventCalc()">${ui("Remove")}</button></div></div>`}
+function eventMenuFields(r){return `<div class="wide brandpanel"><p class="hint">${ui("Set a serving target for each recipe on the menu.")}</p><div id="menuRows" oninput="eventCalc()" onchange="eventCalc()">${(r.menu||[]).map(menuRow).join('')}</div>${btn('+ Add menu recipe',"$('menuRows').insertAdjacentHTML('beforeend',menuRow())",'ghost small')}</div>`}
 function eventMenuRead(f,old){let rows=[...f.querySelectorAll('.menuline')],seen=new Set();return rows.map(row=>{let recipeId=row.querySelector('[name=menuRecipe]').value,planned=Number(row.querySelector('[name=menuPlanned]').value),prev=old.find(x=>x.recipeId===recipeId),recipe=db.recipes.find(x=>x.id===recipeId);if(!recipeId||seen.has(recipeId)||(!recipe&&!prev)||!Number.isInteger(planned)||planned<0||planned>1000000)throw Error('Select unique recipes with valid serve counts.');seen.add(recipeId);return {recipeId,name:recipe?.name||prev.name,planned,served:prev?.served||0}})}
 function menuTotals(menu){return menu.reduce((a,x)=>({planned:a.planned+x.planned,served:a.served+x.served}),{planned:0,served:0})}
 function adjustServe(menu,recipeId,delta){let r=menu.find(x=>x.recipeId===recipeId);if(!r||![-1,1].includes(delta)||r.served+delta<0||r.served+delta>1000000)return false;r.served+=delta;return true}
@@ -1292,6 +1300,7 @@ function agendaMenu(event) {
       ${menu.length?`<p class="brief-service-total"><strong id="agenda-served-total" aria-live="polite">${total.served}</strong> / ${total.planned} ${ui('served')}</p>`:''}
     </div>
     ${event.brief?.reserve?`<p class="agenda-muted">${event.brief.reserve} ${ui('reserve serves (approval required)')}</p>`:''}
+    ${(menu.length||featured)?`<p class="no-print">${btn(reviewText('Prep event menu','Eventmenu voorbereiden'),`eventPrep('${event.id}')`,'ghost small')}</p>`:''}
     <div class="brief-recipes">${rows.map(row=>{
       const recipe=db.recipes.find(item=>item.id===row.recipeId);
       const hasCount=row.planned!==undefined;
@@ -2346,8 +2355,36 @@ function events() {
     ${active?eventEditor(eventCopySeed||find('events')):''}
   </div>`;
 }
-function eventFinancials(revenue,other,staff,guests,drinks){let labor=staff.reduce((a,t)=>a+t.hours*t.rate,0),total=other+labor,profit=revenue-total;return {labor,total,profit,margin:revenue>0?100*profit/revenue:null,perGuest:guests>0?total/guests:null,perDrink:guests*drinks>0?total/(guests*drinks):null}}
-function eventCalc(){let el=$('eventEstimate'),f=$('editor')?.querySelector('form');if(!el||!f)return;let v=formData(f),staff=readStaff(f),q=eventFinancials(num(v.revenue),num(v.otherCosts),staff,num(v.guests),num(v.drinks));el.innerHTML=`<small>${ui("EVENT PROFITABILITY · EXCL. TAX")}</small><h2 style="margin:8px 0;color:${q.profit<0?'#d65b5b':'inherit'}">${money(q.profit)}</h2><p>${ui("Contribution before overhead and owner pay")}</p><div class="line"></div>${[['Net revenue',money(num(v.revenue))],['Staff costs',money(q.labor)],['Other costs',money(num(v.otherCosts))],['Total costs',money(q.total)],['Contribution margin',q.margin===null?'—':q.margin.toFixed(1)+'%'],['Cost per guest',q.perGuest===null?'—':money(q.perGuest)],['Cost per planned drink',q.perDrink===null?'—':money(q.perDrink)],['Planned drinks',Math.ceil(num(v.guests)*num(v.drinks))]].map(([k,val])=>`<div class="row spread"><span>${ui(k)}</span><b>${val}</b></div>`).join('')}` }function saveEvent(f){let r=formData(f),old=find('events');try{r.menu=eventMenuRead(f,old.menu||[])}catch(e){return toast(e.message,true)}try{r.equipment=readEventEquipment(f,old.equipment)}catch(e){return reportGearProblem(f,e.message)}r.brief={};for(let [k] of briefFields){r.brief[k]=r['brief_'+k]||'';delete r['brief_'+k]}r.brief.reserve=num(r.brief_reserve);delete r.brief_reserve;delete r.menuRecipe;delete r.menuPlanned;delete r.gearId;delete r.gearQuantity;
+function eventFinancials(revenue,other,staff,guests,planned) {
+  const labor=staff.reduce((sum,member)=>sum+member.hours*member.rate,0);
+  const total=other+labor, profit=revenue-total;
+  return {labor,total,profit,margin:revenue>0?100*profit/revenue:null,
+    perGuest:guests>0?total/guests:null,perDrink:planned>0?total/planned:null};
+}
+function eventCalc() {
+  const el=$('eventEstimate'), form=$('editor')?.querySelector('form');
+  if (!el||!form) return;
+  const values=formData(form);
+  const guests=num(values.guests);
+  const menu=[...form.querySelectorAll('.menuline')]
+    .filter(row=>row.querySelector('[name=menuRecipe]').value)
+    .map(row=>({planned:num(row.querySelector('[name=menuPlanned]').value)}));
+  const planned=eventPreparation.plannedServes({guests,drinks:num(values.drinks),menu});
+  const result=eventFinancials(num(values.revenue),num(values.otherCosts),readStaff(form),guests,planned);
+  const details=[
+    ['Net revenue',money(num(values.revenue))],['Staff costs',money(result.labor)],
+    ['Other costs',money(num(values.otherCosts))],['Total costs',money(result.total)],
+    ['Contribution margin',result.margin===null?'—':result.margin.toFixed(1)+'%'],
+    ['Cost per guest',result.perGuest===null?'—':money(result.perGuest)],
+    ['Cost per planned drink',result.perDrink===null?'—':money(result.perDrink)],
+    ['Planned drinks',new Intl.NumberFormat(profile().language).format(planned)]
+  ];
+  el.innerHTML=`<small>${ui('EVENT PROFITABILITY · EXCL. TAX')}</small>
+    <h2 style="margin:8px 0;color:${result.profit<0?'#d65b5b':'inherit'}">${money(result.profit)}</h2>
+    <p>${ui('Contribution before overhead and owner pay')}</p><div class="line"></div>
+    ${details.map(([label,value])=>`<div class="row spread"><span>${ui(label)}</span><b>${value}</b></div>`).join('')}`;
+}
+function saveEvent(f){let r=formData(f),old=find('events');try{r.menu=eventMenuRead(f,old.menu||[])}catch(e){return toast(e.message,true)}try{r.equipment=readEventEquipment(f,old.equipment)}catch(e){return reportGearProblem(f,e.message)}r.brief={};for(let [k] of briefFields){r.brief[k]=r['brief_'+k]||'';delete r['brief_'+k]}r.brief.reserve=num(r.brief_reserve);delete r.brief_reserve;delete r.menuRecipe;delete r.menuPlanned;delete r.gearId;delete r.gearQuantity;
   if(!gearDatesValid(r))return reportGearProblem(f,reviewText('Pickup and return must cover the event dates.','Ophalen en retourneren moeten de evenementdagen omvatten.'));
   const conflict=equipmentPlanning.reservationConflict(old.id?old:null,{...r,id:old.id},db);
   if(conflict){
@@ -2360,19 +2397,14 @@ function eventCalc(){let el=$('eventEstimate'),f=$('editor')?.querySelector('for
   invoicePrefill={...event,kind};
   go('invoices');
   $('invoiceForm')?.querySelector('[name=reference]')?.focus({preventScroll:true});
-}function eventPrep(eventId){
-  const event=db.events.find(record=>record.id===eventId);
-  if(!event)return;
-  const prep=eventPreparation.createPrep(event,db);
-  const eventHoldDay=stockReservations.referenceDay();
+}
+function eventPrepHolds(event,prep,eventHoldDay){
   const stockById=new Map(db.stock.map(item=>[item.id,item]));
   const holds=new Map();
   for(const row of prep.items){
     const item=stockById.get(row.stockId);
     if(row.status!=='checked'||!item)continue;
     const availability=stockReservations.usable(item,db.events,eventHoldDay,event.id);
-    row.hold=availability;
-    row.shortage=Math.max(0,row.required-availability.availableForEvent);
     holds.set(row.stockId,{row,item,availability});
   }
   for(const reservation of event.stockReservations||[]){
@@ -2380,44 +2412,131 @@ function eventCalc(){let el=$('eventEstimate'),f=$('editor')?.querySelector('for
     const item=stockById.get(reservation.stockId);
     if(item&&stockReservations.stockUnit(item.unit)[0]===reservation.unit)holds.set(item.id,{item,availability:stockReservations.usable(item,db.events,eventHoldDay,event.id)});
   }
-  const title=reviewText('Event prep list','Preplijst evenement');
-  const words=(en,nl)=>E(reviewText(en,nl));
+  return holds;
+}
+function eventPrepDetails(event,prep,holds){
+  const words=reviewText;
   const number=new Intl.NumberFormat(profile().language||'en',{maximumFractionDigits:3});
-  const amount=(value,unit)=>E(value>0&&value<0.001?'< '+number.format(0.001):number.format(value))+' '+E(unit);
-  const opener=document.activeElement;
-  const unchecked={
-    unlinked:words('Not linked to stock.','Niet aan voorraad gekoppeld.'),
-    missingLink:words('Linked item is no longer available.','Het gekoppelde item bestaat niet meer.'),
-    preparation:words('Linked preparation: make or check this amount separately.','Gekoppelde bereiding: maak of controleer dit apart.'),
-    unitMismatch:words('Stock unit cannot be compared.','Voorraadeenheid is niet om te rekenen.')
-  };
-  const labels={
+  const format=value=>value>0&&value<.001?'< '+number.format(.001):number.format(value);
+  const items=prep.items.map(row=>{
+    const large=row.required>=1000&&(row.unit==='ml'||row.unit==='g');
+    const unit=large?(row.unit==='ml'?'L':'kg'):row.unit;
+    const amount=value=>format(large?value/1000:value)+' '+unit;
+    const need=words('Need','Nodig')+' '+amount(row.required);
+    const notes=[];
+    if(row.status==='checked'){
+      const stock=holds.get(row.stockId)?.availability;
+      const available=stock?.availableForEvent??row.available;
+      const shortage=Math.max(0,row.required-available);
+      const holdAmount=value=>format(value)+' '+row.unit;
+      if(stock){
+        notes.push(
+          {text:words('Physical stock','Fysiek op voorraad')+': '+holdAmount(stock.present)},
+          {text:words('Held for others','Voor andere events gereserveerd')+': '+holdAmount(stock.others)},
+          {text:words('Held for this event','Voor dit event gereserveerd')+': '+holdAmount(stock.own)},
+          {text:words('Available to this event','Beschikbaar voor dit event')+': '+holdAmount(available)}
+        );
+        if(stock.excess>1e-8)notes.push({text:words('Over-reserved by','Te veel gereserveerd')+': '+holdAmount(stock.excess),highlight:true});
+      }else notes.push({text:words('In stock','Op voorraad')+' '+amount(available)});
+      if(shortage>1e-8)notes.push({text:words('Short by','Tekort')+' '+amount(shortage),highlight:true});
+    }else if(row.status==='preparation'&&row.batches){
+      notes.push({text:format(row.batches)+' × '+words('standard batch','standaardbatch')});
+    }else{
+      const status={
+        unlinked:words('Link the ingredient to check its stock.','Koppel het ingrediënt om de voorraad te vergelijken.'),
+        missingLink:words('Linked item unavailable','Gekoppeld item ontbreekt'),
+        preparation:words('Set the production yield in the recipe book.','Stel de opbrengst in bij het recept.'),
+        prepUnitMismatch:words('Check the preparation yield unit.','Controleer de eenheid van de bereidingsopbrengst.'),
+        unitMismatch:words('Check the stock unit.','Controleer de voorraadeenheid.')
+      };
+      notes.push({text:status[row.status]});
+    }
+    if(row.expiry)notes.push({text:words('Check expiry before service','Controleer de houdbaarheid vóór service')+' · '+dateFmt(row.expiry),highlight:true});
+    return {...row,need,notes};
+  });
+  const issueLabels={
     missingRecipe:words('Recipe missing','Recept ontbreekt'),
     invalidRecipe:words('Recipe has no usable yield or ingredients','Recept heeft geen bruikbare opbrengst of ingrediënten'),
     invalidIngredient:words('Ingredient could not be calculated','Ingrediënt kon niet worden berekend')
   };
-  const html=`<dialog class="agenda-dialog event-prep-dialog" id="eventPrepDialog" aria-labelledby="event-prep-title">
-    <header class="brief-toolbar prep-head"><h2 id="event-prep-title">${E(title)}</h2>
-      <button class="ghost small prep-close" type="button" aria-label="${words('Close prep list','Preplijst sluiten')}" onclick="$('eventPrepDialog').close()" autofocus>×</button></header>
+  const issues=prep.issues.map(issue=>[
+    issueLabels[issue.kind],issue.name,issue.ingredient,
+    issue.serves?number.format(issue.serves)+' '+words('servings','porties'):''
+  ].filter(Boolean).join(' · '));
+  const planned=words('Planned servings','Geplande porties');
+  const ingredients=words('Ingredients & stock','Ingrediënten en voorraad');
+  const reserve=prep.reserve?number.format(prep.reserve)+' '+words('reserve servings for separate approval','reserveporties voor apart akkoord'):'';
+  const estimate=prep.isLegacy?words('Estimate from guest count and drinks per guest.','Schatting op basis van gasten en drankjes per gast.'):'';
+  const heading=`${planned} · ${number.format(prep.planned.reduce((sum,row)=>sum+row.serves,0))}`;
+  return {
+    summary:`
+      ${estimate?`<p class="hint">${E(estimate)}</p>`:''}
+      <h4>${E(heading)}</h4>
+      ${prep.planned.length?`<ul class="prep-list">${prep.planned.map(row=>`<li class="prep-row"><strong>${E(row.name)}</strong><span>${E(number.format(row.serves))}</span></li>`).join('')}</ul>`:`<p>${E(words('No recipes planned yet.','Er zijn nog geen recepten gepland.'))}</p>`}
+      ${reserve?`<p class="muted">${E(reserve)}</p>`:''}`,
+    html:`
+      ${items.length?`<ul class="prep-list">${items.map(row=>`<li class="prep-row">
+        <strong>${E(row.name)}</strong><span>${E(row.need)}</span>
+        ${row.notes.length?`<small>${row.notes.map(note=>`<span class="${note.highlight?'prep-short':''}">${E(note.text)}</span>`).join(' · ')}</small>`:''}
+      </li>`).join('')}</ul>`:`<p>${E(words('No ingredients to prepare yet.','Er zijn nog geen ingrediënten om voor te bereiden.'))}</p>`}
+      ${issues.length?`<div class="prep-issues"><strong>${E(words('Check before using this list','Controleer vóór gebruik'))}</strong><ul>${issues.map(issue=>`<li>${E(issue)}</li>`).join('')}</ul></div>`:''}`,
+    copy:items.length?[
+      `${event.name} · ${dateFmt(event.date)}`,heading,estimate,
+      ...prep.planned.map(row=>`${row.name} · ${number.format(row.serves)}`),reserve,
+      prep.allowance?`${words('Extra allowance','Extra marge')} · ${number.format(prep.allowance)}%`:'',
+      ingredients,
+      ...items.map(row=>[row.name,row.need,...row.notes.map(note=>note.text)].join(' · ')),
+      ...issues
+    ].filter(Boolean).join('\n'):''
+  };
+}
+function eventPrep(eventId,allowance=0){
+  const event=db.events.find(record=>record.id===eventId);
+  if(!event||$('eventPrepDialog')?.open)return;
+  const words=(en,nl)=>E(reviewText(en,nl));
+  const opener=document.activeElement;
+  const day=stockReservations.referenceDay();
+  const plan=eventPreparation.createPrep(event,db);
+  const holds=eventPrepHolds(event,plan,day);
+  const number=new Intl.NumberFormat(profile().language||'en',{maximumFractionDigits:3});
+  const amount=(value,unit)=>E(value>0&&value<0.001?'< '+number.format(0.001):number.format(value))+' '+E(unit);
+  const renderDetails=extra=>eventPrepDetails(event,extra?eventPreparation.createPrep(event,db,extra):plan,holds);
+  let details=renderDetails(allowance);
+  const markup=`<dialog class="agenda-dialog event-prep-dialog" id="eventPrepDialog" aria-labelledby="event-prep-title">
+    <header class="brief-toolbar prep-head"><h2 id="event-prep-title">${words('Event prep list','Preplijst evenement')}</h2>
+      <button class="ghost small prep-close no-print" type="button" aria-label="${words('Close prep list','Preplijst sluiten')}" onclick="$('eventPrepDialog').close()" autofocus>×</button></header>
     <div class="prep-body">
       <h3>${E(event.name)}</h3>
       <p class="muted">${words('Based on planned servings. Reserving does not deduct stock.','Op basis van geplande porties. Reserveren schrijft geen voorraad af.')}</p>
-      ${prep.isLegacy?'<p>'+words('Estimate from guest count and drinks per guest; only the featured recipe is included.','Schatting op basis van gasten en drankjes per gast; alleen het hoofdrecept is meegenomen.')+'</p>':''}
-      <h4>${words('Planned servings','Geplande porties')}</h4>
-      ${prep.planned.length?`<ul class="prep-list">${prep.planned.map(row=>`<li class="prep-row"><strong>${E(row.name)}</strong><span>${E(number.format(row.serves))}</span></li>`).join('')}</ul>`:`<p>${words('No recipes planned yet.','Er zijn nog geen recepten gepland.')}</p>`}
-      ${prep.reserve?`<p class="muted">${E(number.format(prep.reserve))} ${words('reserve servings are separate, not included in the ingredient list.','reserveporties staan apart en zijn niet meegeteld in de ingrediëntenlijst.')}</p>`:''}
+      <div class="prep-controls no-print">
+        <label>${words('Extra allowance (%)','Extra marge (%)')}<input id="prep-allowance" type="number" min="0" max="100" step="any" value="${E(allowance)}"></label>
+        <button id="copy-event-prep" type="button" class="ghost small" ${details.copy?'':'disabled'}>${words('Copy prep list','Kopieer voorbereidingslijst')}</button>
+      </div>
+      ${details.summary}
       <h4>${words('Ingredients & stock','Ingrediënten en voorraad')}</h4>
-      ${prepReservationsMarkup(event,holds,amount,eventHoldDay)}
-      ${prep.items.length?`<ul class="prep-list">${prep.items.map(row=>`<li class="prep-row">
-        <strong>${E(row.name)}</strong><span>${words('Need','Nodig')}: ${amount(row.required,row.unit)}</span>
-        ${row.hold?`<small>${words('Physical stock','Fysiek op voorraad')}: ${amount(row.hold.present,row.unit)} · ${words('Held for others','Voor andere events gereserveerd')}: ${amount(row.hold.others,row.unit)} · ${words('Held for this event','Voor dit event gereserveerd')}: ${amount(row.hold.own,row.unit)} · ${words('Available to this event','Beschikbaar voor dit event')}: ${amount(row.hold.availableForEvent,row.unit)}${row.shortage>1e-8?` · <span class="prep-short">${words('Short by','Tekort')}: ${amount(row.shortage,row.unit)}</span>`:''}${row.hold.excess>1e-8?` · <span class="prep-short">${words('Over-reserved by','Te veel gereserveerd')}: ${amount(row.hold.excess,row.unit)}</span>`:''}</small>`:`<small>${unchecked[row.status]}</small>`}
-        ${row.expiry?`<small class="prep-short">${words('Check expiry before service','Controleer de houdbaarheid vóór service')}: ${E(dateFmt(row.expiry))}</small>`:''}
-      </li>`).join('')}</ul>`:`<p>${words('No ingredients to prepare yet.','Er zijn nog geen ingrediënten om voor te bereiden.')}</p>`}
-      ${prep.issues.length?`<div class="prep-issues"><strong>${words('Check before using this list','Controleer vóór gebruik')}</strong><ul>${prep.issues.map(issue=>`<li>${labels[issue.kind]}: ${E(issue.name)}${issue.ingredient?' · '+E(issue.ingredient):''}${issue.serves?' · '+E(number.format(issue.serves))+' '+words('servings','porties'):''}</li>`).join('')}</ul></div>`:''}
+      ${prepReservationsMarkup(event,holds,amount,day)}
+      <div id="event-prep-results">${details.html}</div>
     </div></dialog>`;
-  $('overlay').innerHTML=html;
+  if($('eventAgenda')?.open)$('overlay').insertAdjacentHTML('beforeend',markup);
+  else $('overlay').innerHTML=markup;
   const dialog=$('eventPrepDialog');
-  dialog.addEventListener('close',()=>{dialog.remove();if(opener?.isConnected)opener.focus();});
+  dialog.addEventListener('input',({target})=>{
+    if(target.id!=='prep-allowance')return;
+    if(target.validity.valid){
+      details=renderDetails(num(target.value));
+    }else{
+      details={html:notice(reviewText('Enter an extra allowance between 0 and 100%.','Vul een extra marge in tussen 0 en 100%.')),copy:''};
+    }
+    $('event-prep-results').innerHTML=details.html;
+    $('copy-event-prep').disabled=!details.copy;
+  });
+  dialog.addEventListener('click',({target})=>{
+    if(target.id==='copy-event-prep')copyPrep(details.copy);
+  });
+  dialog.addEventListener('close',()=>{
+    dialog.remove();
+    if(opener?.isConnected&&!$('eventPrepDialog')?.open)opener.focus();
+  });
   dialog.showModal();
 }
 function stockHoldSummary(item){
@@ -2462,6 +2581,7 @@ function stockHoldError(issue){
 }
 async function setPrepReservations(eventId,rows,message,feedback){
   if(!canWrite()||busy)return;
+  const dialog=$('eventPrepDialog');
   const next=clone(),record=next.events.find(item=>item.id===eventId);
   if(!record)return;
   record.stockReservations=rows;
@@ -2471,10 +2591,12 @@ async function setPrepReservations(eventId,rows,message,feedback){
     else toast(stockHoldError(issue),true);
     return;
   }
-  if(await commit(next,message)){
-    const open=$('eventPrepDialog');
-    if(open?.open)open.close();
-    eventPrep(eventId);
+  if(await commit(next,message)&&dialog?.open&&$('eventPrepDialog')===dialog){
+    const allowance=$('prep-allowance');
+    const extra=allowance?.validity.valid?num(allowance.value):0;
+    dialog.close();
+    dialog.remove();
+    eventPrep(eventId,extra);
     document.querySelector('#eventPrepDialog .prep-hold-editor')?.setAttribute('open','');
   }
 }
