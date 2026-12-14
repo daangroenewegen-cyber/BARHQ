@@ -1,6 +1,10 @@
 const assert=require('node:assert/strict');
 const test=require('node:test');
+const fs=require('node:fs');
+const path=require('node:path');
 const {createPrep,plannedServes}=require('../public/event-prep');
+const html=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
+const js=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>',html.indexOf('<script>'))).replace('boot();','');
 const make=(id,name,servings,ingredients)=>({id,name,servings,ingredients});
 const ing=(name,qty,unit,link)=>({name,qty,unit,link});
 test('Canal House planned serves override featured and scale by batch size',()=>{
@@ -76,17 +80,15 @@ test('event costing uses planned menu serves, including zero, and rounds the leg
   assert.equal(plannedServes({...event,menu:[{planned:0}]}),0);
 });
 test('event button and dialog use the Canal House mixed menu even without a featured recipe',()=>{
-  const fs=require('node:fs'),path=require('node:path');
-  const html=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
-  const js=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>',html.indexOf('<script>'))).replace('boot();','');
-  const result=new Function('eventPreparation','equipmentPlanning','eventInvoices','document',js+`
+  const overlay={innerHTML:''};
+  const result=new Function('eventPreparation','equipmentPlanning','eventInvoices','stockReservations','eventReadiness','bookingReview','document',js+`
     let app=fresh(); addDemoExamples(app,'2026-12-03'); db=app; mode='demo';
     let event=db.events.find(e=>e.name==='Canal House Launch');
     event.recipe='';
     const cards=eventCalendarCards([event]);
     eventPrep(event.id);
     return cards;
-  `)({createPrep},require('../public/equipment-planning.js'),require('../public/event-invoices.js'),{
+  `)({createPrep},require('../public/equipment-planning.js'),require('../public/event-invoices.js'),require('../public/stock-reservations.js'),require('../public/event-readiness.js'),require('../public/booking-review.js'),{
     activeElement:null,
     getElementById(id){return id==='overlay'?overlay:{addEventListener(){},showModal(){}};}
   });
@@ -96,4 +98,45 @@ test('event button and dialog use the Canal House mixed menu even without a feat
   assert.doesNotMatch(overlay.innerHTML,/The Green Saint<\/strong><span>160<\/span>/);
   assert.match(overlay.innerHTML,/reserve servings for separate approval/);
 });
-const overlay={innerHTML:''};
+test('changing allowance uses stock available to this booking and keeps the reservation form in place',()=>{
+  const date='2026-12-03';
+  const hold=quantity=>[{stockId:'gin',unit:'ml',quantity}];
+  const data={
+    stock:[{id:'gin',name:'Gin',unit:'ml',quantity:600}],
+    recipes:[make('drink','House drink',1,[ing('Gin',50,'ml','stock:gin')])],
+    events:[
+      {id:'target',name:'Target booking',date,menu:[{recipeId:'drink',planned:10}],stockReservations:hold(50)},
+      {id:'other',name:'Another booking',date,stockReservations:hold(180)}
+    ]
+  };
+  const before=structuredClone(data);
+  const listeners={};
+  const overlay={innerHTML:''};
+  const results={innerHTML:''};
+  const copy={id:'copy-event-prep',disabled:false};
+  const elements={
+    overlay,messages:{innerHTML:''},'event-prep-results':results,'copy-event-prep':copy,
+    eventPrepDialog:{addEventListener(name,fn){listeners[name]=fn;},showModal(){}}
+  };
+  const copied=[];
+  new Function('eventPreparation','stockReservations','document','navigator','setTimeout','data',js+`
+    db={...fresh(),...data}; mode='demo'; eventPrep('target');
+  `)({createPrep},{...require('../public/stock-reservations'),referenceDay:()=>date},
+    {getElementById:id=>elements[id]}, {clipboard:{writeText:text=>copied.push(text)}},()=>0,data);
+  const initial=overlay.innerHTML;
+  assert.match(initial,/Held for this event: 50 ml/);
+  assert.match(initial,/Available to this event: 420 ml/);
+  assert.match(initial,/Short by 80 ml/);
+  assert.match(initial,/value="50" data-stock-id="gin"/);
+  listeners.input({target:{id:'prep-allowance',value:'10',validity:{valid:true}}});
+  assert.match(results.innerHTML,/Need 550 ml/);
+  assert.match(results.innerHTML,/Short by 130 ml/);
+  listeners.click({target:copy});
+  assert.match(copied[0],/Extra allowance · 10%/);
+  assert.match(copied[0],/Held for others: 180 ml.*Available to this event: 420 ml.*Short by 130 ml/);
+  listeners.input({target:{id:'prep-allowance',value:'101',validity:{valid:false}}});
+  assert.equal(copy.disabled,true);
+  assert.match(results.innerHTML,/between 0 and 100%/);
+  assert.equal(overlay.innerHTML,initial);
+  assert.deepEqual(data,before);
+});

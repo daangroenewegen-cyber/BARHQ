@@ -50,7 +50,7 @@
         const key=JSON.stringify([link||'name:'+ingredient.name.normalize('NFKC').trim().toLowerCase(),unit]);
         let row=rows.get(key);
         if(!row){
-          row={name:source?.name||ingredient.name,unit,required:0, available:null,shortage:null, status:link?'missingLink':'unlinked'};
+          row={name:source?.name||ingredient.name,stockId:kind==='stock'?sourceId:undefined,unit,required:0, available:null,shortage:null, status:link?'missingLink':'unlinked'};
           if(source&&kind==='prep'){
             row.status='preparation';
             const {yield:output,unit:outputUnit}=source.preparation||{};
