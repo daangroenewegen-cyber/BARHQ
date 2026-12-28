@@ -6,14 +6,16 @@ const gin={id:'gin',name:'Gin',unit:'l',unitSize:.7,closed:2,remaining:.1};
 const row=(quantity,unit='ml',stockId='gin')=>({stockId,unit,quantity});
 const event=(id,quantity,start='2026-12-05',endDate='')=>({id,date:start,brief:{endDate},stockReservations:quantity?[row(quantity)]:[]});
 const db=(events=[],stock=[gin])=>({events,stock});
-test('aggregates future and ongoing holds, excluding past and retaining the own share',()=>{
+test('aggregates future and ongoing holds, excluding past and closed events',()=>{
   const past=event('past',700,'2026-12-01','2026-12-02');
   const ongoing=event('ongoing',150,'2026-12-01','2026-12-03');
   const own=event('own',400),later=event('later',600);
+  const closed={...event('closed',300,'2026-12-01','2026-12-05'),closeout:{version:1,at:date+'T12:00:00.000Z',crew:[],stock:[]}};
   assert.equal(physical(gin),1500);
   assert.equal(isActive(past,date),false);
   assert.equal(isActive(ongoing,date),true);
-  assert.deepEqual(usable(gin,[past,ongoing,own,later],date,'own'),{
+  assert.equal(isActive(closed,date),false);
+  assert.deepEqual(usable(gin,[past,ongoing,own,later,closed],date,'own'),{
     stockId:'gin',unit:'ml',present:1500,reserved:1150,own:400,others:750,incompatible:0,
     available:350,availableForEvent:750,excess:0
   });
@@ -50,7 +52,7 @@ test('past events cannot place new holds and rescheduling re-checks availability
   const other=event('other',500);
   assert.equal(validate(db([event('reopened',1200),other]),db([old,other]),date).kind,'overbooked');
 });
-test('prep and stock UI distinguish physical, reserved and free stock',()=>{
+test('prep and stock show available quantities and the release at closeout',()=>{
   const fs=require('node:fs'),path=require('node:path');
   const html=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
   const js=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>',html.indexOf('<script>'))).replace('boot();','');
@@ -62,16 +64,22 @@ test('prep and stock UI distinguish physical, reserved and free stock',()=>{
     target.stockReservations=[{stockId:gin.id,unit:'ml',quantity:50}];
     db.events.push({id:'another',date:'2026-12-10',name:'Another event',stockReservations:[{stockId:gin.id,unit:'ml',quantity:25}]});
     eventPrep(target.id);
-    return stockHoldSummary(gin);
+    const open={summary:stockHoldSummary(gin),prep:$('overlay').innerHTML};
+    target.closeout={version:1,at:'2026-12-03T12:00:00.000Z',crew:[],stock:[]};
+    eventPrep(target.id);
+    return {open,closed:{summary:stockHoldSummary(gin),prep:$('overlay').innerHTML}};
   `)(require('../public/event-prep'),{...require('../public/stock-reservations'),referenceDay:()=>date},{
     activeElement:null,
     getElementById(id){return id==='overlay'?overlay:{addEventListener(){},showModal(){}};}
   });
-  assert.match(output,/Physical.*Reserved.*75 ml.*Available/);
-  assert.match(overlay.innerHTML,/Held for others: 25 ml/);
-  assert.match(overlay.innerHTML,/Held for this event: 50 ml/);
-  assert.match(overlay.innerHTML,/value="50" data-stock-id="sample-gin"/);
-  assert.match(overlay.innerHTML,/Release all reservations/);
+  assert.match(output.open.summary,/Physical.*Reserved.*75 ml.*Available/);
+  assert.match(output.open.prep,/Held for others: 25 ml/);
+  assert.match(output.open.prep,/Held for this event: 50 ml/);
+  assert.match(output.open.prep,/value="50" data-stock-id="sample-gin"/);
+  assert.match(output.open.prep,/Release all reservations/);
+  assert.match(output.closed.summary,/Physical.*Reserved.*25 ml.*Available/);
+  assert.match(output.closed.prep,/Stock reservations released at closeout/);
+  assert.doesNotMatch(output.closed.prep,/name="stockHold"|Release all reservations/);
 });
 test('account API rejects overbooking and preserves stock and reservations across normal edits',async t=>{
   const {spawn}=require('node:child_process'),{createServer}=require('node:net');

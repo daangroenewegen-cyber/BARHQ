@@ -63,7 +63,7 @@ test('invalid measurement, duplicate item and insufficient loose stock fail prev
   assert.throws(()=>build(event,stock,[],[measured[0],measured[0]],true,at),/invalid_stock/);
   assert.throws(()=>build(event,stock,[],[{stockId:'loose',taken:41,returned:0}],true,at),/insufficient_stock/);
 });
-test('a stale HTTP closeout retry cannot apply its deduction again',async()=>{
+test('account closeout releases held stock and a stale retry cannot deduct twice',async()=>{
   const {spawn}=require('node:child_process'),{once}=require('node:events');
   const net=require('node:net'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
   const listener=net.createServer().listen(0,'127.0.0.1');
@@ -71,7 +71,7 @@ test('a stale HTTP closeout retry cannot apply its deduction again',async()=>{
   const port=listener.address().port;
   await new Promise(resolve=>listener.close(resolve));
   const folder=await fs.mkdtemp(path.join(os.tmpdir(),'barhq-closeout-api-'));
-  const child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,PORT:String(port),DATA_DIR:folder,ENABLE_TEST_PLANS:'0'},stdio:['ignore','pipe','pipe']});
+  const child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,HOST:'127.0.0.1',PORT:String(port),DATA_DIR:folder,ENABLE_TEST_PLANS:'0'},stdio:['ignore','pipe','pipe']});
   let cookie='';
   try{
     await new Promise((resolve,reject)=>{
@@ -92,10 +92,15 @@ test('a stale HTTP closeout retry cannot apply its deduction again',async()=>{
     assert.equal(registration.code,201);
     const db=registration.db;
     db.stock.push({...makeStock()[0],category:'Fruit & vegetables',cost:0,minimum:0,supplier:'',location:'',notes:'',expiry:''});
-    db.events.push({id:'launch',name:'Example Launch',date:'2026-12-01',guests:40,drinks:2,hours:4,client:'',recipe:'',location:'',notes:''});
+    const now=new Date();
+    const date=now.toISOString().slice(0,10);
+    const endDate=new Date(+now+86400000).toISOString().slice(0,10);
+    const booking=(id,quantity)=>({id,name:id,date,brief:{endDate},guests:40,drinks:2,hours:4,client:'',recipe:'',location:'',notes:'',
+      stockReservations:[{stockId:'loose',unit:'piece',quantity}]});
+    db.events.push(booking('Launch',20),booking('Reception',20));
     const plan=await request('/api/workspace','PUT',{db,version:registration.version});
     assert.equal(plan.code,200,plan.error);
-    const record=build(plan.db.events[0],plan.db.stock,[],[measured[0]],true,at);
+    const record=build(plan.db.events[0],plan.db.stock,[],[measured[0]],true,now.toISOString());
     plan.db.events[0].closeout=record;
     plan.db.stock=apply(plan.db.stock,record);
     const finalized=await request('/api/workspace','PUT',{db:plan.db,version:plan.version});
@@ -105,6 +110,21 @@ test('a stale HTTP closeout retry cannot apply its deduction again',async()=>{
     assert.equal(retry.code,409);
     const current=await request('/api/session','GET');
     assert.equal(current.db.stock[0].quantity,34);
+    assert.deepEqual(current.db.events[0].stockReservations,booking('Launch',20).stockReservations);
+
+    current.db.events.push(booking('Tasting',15));
+    const overbooked=await request('/api/workspace','PUT',{db:current.db,version:current.version});
+    assert.equal(overbooked.code,409);
+    current.db.events[2]=booking('Tasting',14);
+    const booked=await request('/api/workspace','PUT',{db:current.db,version:current.version});
+    assert.equal(booked.code,200,booked.error);
+    assert.equal(booked.db.stock[0].quantity,34);
+    assert.deepEqual(booked.db.events[0].closeout,record);
+
+    booked.db.events[0].stockReservations[0].quantity=21;
+    const closed=await request('/api/workspace','PUT',{db:booked.db,version:booked.version});
+    assert.equal(closed.code,400);
+    assert.match(closed.error,/Reserve stock before closing out the event/);
   }finally{
     await new Promise(resolve=>{
       if(child.exitCode!==null||child.signalCode!==null){resolve();return}

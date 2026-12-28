@@ -5,6 +5,13 @@ test('Account isolation, login, persistence, trial limits, expiry and test plan'
   const servedScript=await fetch(base+'/booking-review.js');
   assert.equal(servedScript.status,200);
   assert.match(await servedScript.text(),/crewPlanKey/);
+  const ingredientLinkScript=await fetch(base+'/ingredient-links.js');
+  assert.equal(ingredientLinkScript.status,200);
+  assert.match(await ingredientLinkScript.text(),/ingredientLinks/);
+  const touchIcon=await fetch(base+'/apple-touch-icon.png');
+  assert.equal(touchIcon.status,200);
+  assert.equal(touchIcon.headers.get('content-type'),'image/png');
+  assert.deepEqual(Buffer.from(await touchIcon.arrayBuffer()),fs.readFileSync(path.join(__dirname,'apple-touch-icon.png')));
   const overnight=structuredClone(paid.db);
   const first=overnight.events[0];
   const next={...first,id:'night-crew-test',name:'Following morning',date:'2026-12-11',
