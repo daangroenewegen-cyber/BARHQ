@@ -5,6 +5,13 @@ test('Account isolation, login, persistence, trial limits, expiry and test plan'
   const servedScript=await fetch(base+'/booking-review.js');
   assert.equal(servedScript.status,200);
   assert.match(await servedScript.text(),/crewPlanKey/);
+  const ingredientLinkScript=await fetch(base+'/ingredient-links.js');
+  assert.equal(ingredientLinkScript.status,200);
+  assert.match(await ingredientLinkScript.text(),/ingredientLinks/);
+  const touchIcon=await fetch(base+'/apple-touch-icon.png');
+  assert.equal(touchIcon.status,200);
+  assert.equal(touchIcon.headers.get('content-type'),'image/png');
+  assert.deepEqual(Buffer.from(await touchIcon.arrayBuffer()),fs.readFileSync(path.join(__dirname,'apple-touch-icon.png')));
   const overnight=structuredClone(paid.db);
   const first=overnight.events[0];
   const next={...first,id:'night-crew-test',name:'Following morning',date:'2026-12-11',
@@ -29,6 +36,20 @@ test('Account isolation, login, persistence, trial limits, expiry and test plan'
   let booked=await call('/api/workspace','PUT',{db:plan,version:paid.version},a.cookie);
   assert.equal(booked.status,200,booked.error);
   assert.equal(booked.db.events[0].equipment[0].equipmentId,'mobile-bar');
+  assert.equal(booked.db.events[0].equipment[0].packed,undefined);
+  const packing=structuredClone(booked.db);
+  for(const invalid of [-1,2,0.5,'1',null]){
+    packing.events[0].equipment[0].packed=invalid;
+    const result=await call('/api/workspace','PUT',{db:packing,version:booked.version},a.cookie);
+    assert.equal(result.status,400);
+    assert.match(result.error,/Packed quantity/);
+  }
+  packing.events[0].equipment[0].packed=1;
+  booked=await call('/api/workspace','PUT',{db:packing,version:booked.version},a.cookie);
+  assert.equal(booked.status,200,booked.error);
+  const reloaded=(await call('/api/session','GET',undefined,a.cookie)).db;
+  assert.equal(reloaded.events[0].equipment[0].packed,1);
+  assert.equal(reloaded.equipment[0].quantity,1);
   const overlap=structuredClone(booked.db);
   overlap.events.push({...overlap.events[0],id:'event2',name:'Next event',date:'2026-12-11',equipmentFrom:'',equipmentUntil:''});
   let conflict=await call('/api/workspace','PUT',{db:overlap,version:booked.version},a.cookie);
@@ -58,7 +79,7 @@ test('Visual stocktake validates and preserves closed stock',()=>{let html=fs.re
 test('Recipe collection import skips existing names and validates quantities',()=>{let html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8'),code=html.slice(html.indexOf('function recipeKey('),html.indexOf('async function importRecipeFile(')),{prepareRecipeImport}=new Function(code+'return {prepareRecipeImport}')();let r={name:'Gin & Tonic',category:'Cocktail',glass:'Copa',method:'Build',garnish:'',notes:'',ice:'Cubed',servings:1,ingredients:[{name:'Gin',qty:50,unit:'ml'}]},data={format:'barhq-recipes-v1',recipes:[r,{...r,name:'Paloma'},{...r,name:'PALOMA'}]};let x=prepareRecipeImport(data,[{name:'Gin Tonic'}]);assert.equal(x.added.length,1);assert.equal(x.skipped,2);assert.equal(x.added[0].name,'Paloma');assert.throws(()=>prepareRecipeImport({...data,recipes:[{...r,ingredients:[{name:'Gin',qty:-1,unit:'ml'}]}]},[]))});
 test('Event menu counts are bounded and planned quantities stay unchanged',()=>{let html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8'),code=html.slice(html.indexOf('function menuTotals('),html.indexOf('async function countServe(')),{menuTotals,adjustServe}=new Function(code+'return {menuTotals,adjustServe}')();let m=[{recipeId:'a',planned:200,served:0},{recipeId:'b',planned:150,served:0}];assert.equal(adjustServe(m,'a',-1),false);assert.equal(adjustServe(m,'a',1),true);assert.deepEqual(menuTotals(m),{planned:350,served:1});assert.equal(adjustServe(m,'b',2),false);assert.equal(adjustServe(m,'a',-1),true);assert.equal(m[0].planned,200)});
 
-test('Dutch labels, preserved custom choices, collapsible stock and scrollable recipes render',()=>{let html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8'),js=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>',html.indexOf('<script>'))).replace('boot();','');let r=new Function('equipmentPlanning','stockReservations',js+`db=fresh();db.profile.language='nl';account={trialEnd:Date.now()+86400000,plan:'professional',status:'trial'};db.stock=[{id:'sample',name:'Vodka',category:'Spirits',unit:'ml',unitSize:750,closed:1,open:2,remaining:650,bottleAmounts:[150,500],cost:20,minimum:0}];let calendar=events();eventFormOpen=true;let views={clients:clients(),events:events(),recipes:recipes(),stock:stock()};editId='sample';let editorStock=stock(),custom=choiceField('glass','Glassware',['Coupe'],'Custom glass');db.profile.language='en';return {views,calendar,editorStock,custom,english:clients()}`)(require('./public/equipment-planning.js'),require('./public/stock-reservations.js'));assert.match(r.views.clients,/Bedrijfsnaam \/ klantnaam/);assert.match(r.calendar,/Nieuw evenement/);assert.doesNotMatch(r.calendar,/name="brief_environment"/);assert.match(r.views.events,/Binnen \/ buiten/);assert.match(r.views.recipes,/recipe-scroll/);assert.match(r.views.stock,/class="stock-details"/);assert.match(r.editorStock,/id="bclip-editor-0"/);assert.match(r.custom,/value="Custom glass"/);assert.match(r.english,/Company \/ client name/);assert.ok(Object.values(r.views).every(v=>!v.includes('${ui(')))});
+test('Dutch labels, preserved custom choices, collapsible stock and scrollable recipes render',()=>{let html=fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8'),js=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>',html.indexOf('<script>'))).replace('boot();','');let r=new Function('equipmentPlanning','stockReservations','stockCases','stockEntries',js+`db=fresh();db.profile.language='nl';account={trialEnd:Date.now()+86400000,plan:'professional',status:'trial'};db.stock=[{id:'sample',name:'Vodka',category:'Spirits',unit:'ml',unitSize:750,closed:1,open:2,remaining:650,bottleAmounts:[150,500],cost:20,minimum:0}];let calendar=events();eventFormOpen=true;let views={clients:clients(),events:events(),recipes:recipes(),stock:stock()};editId='sample';let editorStock=stock(),custom=choiceField('glass','Glassware',['Coupe'],'Custom glass');db.profile.language='en';return {views,calendar,editorStock,custom,english:clients()}`)(require('./public/equipment-planning.js'),require('./public/stock-reservations.js'),require('./public/stock-cases.js'),require('./public/stock-entries.js'));assert.match(r.views.clients,/Bedrijfsnaam \/ klantnaam/);assert.match(r.calendar,/Nieuw evenement/);assert.doesNotMatch(r.calendar,/name="brief_environment"/);assert.match(r.views.events,/Binnen \/ buiten/);assert.match(r.views.recipes,/recipe-scroll/);assert.match(r.views.stock,/class="stock-details"/);assert.match(r.editorStock,/id="bclip-editor-0"/);assert.match(r.custom,/value="Custom glass"/);assert.match(r.english,/Company \/ client name/);assert.ok(Object.values(r.views).every(v=>!v.includes('${ui(')))});
 
 test('Equipment availability checks overlapping dates at peak demand',()=>{
   const {availability,reservationConflict}=require('./public/equipment-planning.js');
@@ -75,6 +96,29 @@ test('Equipment availability checks overlapping dates at peak demand',()=>{
   second.equipmentFrom=first.date;
   assert.equal(availability(db,'glass',span).free,0);
   assert.equal(reservationConflict(null,{id:'three',date:'2026-12-10',equipment:[line]},db).free,8);
+});
+
+test('Packing progress follows retained gear and resets when event or equipment dates change',()=>{
+  const {carryPackingProgress,packingTotals}=require('./public/equipment-planning.js');
+  const previous={date:'2026-12-10',equipmentFrom:'2026-12-09',equipmentUntil:'2026-12-11',equipment:[
+    {equipmentId:'glass',quantity:24,packed:16}, {equipmentId:'bar',quantity:1,packed:1}
+  ]};
+  const revised=()=>({...previous,equipment:[{equipmentId:'glass',quantity:12},{equipmentId:'spoons',quantity:6}]});
+  const smaller=revised();
+  carryPackingProgress(previous,smaller);
+  assert.deepEqual(smaller.equipment.map(line=>line.packed),[12,undefined]);
+  assert.deepEqual(packingTotals(smaller.equipment),{packed:12,quantity:18});
+
+  const larger=revised();
+  larger.equipment[0].quantity=32;
+  carryPackingProgress(previous,larger);
+  assert.equal(larger.equipment[0].packed,16);
+
+  for(const change of [{date:'2026-12-11'},{brief:{endDate:'2026-12-11'}},{equipmentFrom:'2026-12-10'}]){
+    const rescheduled={...revised(),...change};
+    carryPackingProgress(previous,rescheduled);
+    assert.deepEqual(packingTotals(rescheduled.equipment),{packed:0,quantity:18});
+  }
 });
 
 test('Event agenda keeps untimed notes and recognizes dated and overnight slots',()=>{

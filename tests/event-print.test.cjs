@@ -48,3 +48,15 @@ test('equipment-only events can print without recipes and legacy recipe estimate
   assert.doesNotMatch(only,/Estimate from guest count/);
   assert.match(render({...base,menu:[]},workspace,'en'),/Estimate from guest count.*?featured recipe only/);
 });
+test('packing sheet shows saved partial counts and offers bounded edits only when writable',()=>{
+  const event={...base,equipment:[{...base.equipment[0],packed:1}]};
+  const readonly=render(event,workspace,'en');
+  assert.match(readonly,/1 of 2 packed/);
+  assert.match(readonly,/id="packingProgressMeter"[^>]+value="1" max="2"/);
+  assert.doesNotMatch(readonly,/name="packed"|id="packingSaveBar"/);
+  const editable=render(event,workspace,'nl',true);
+  assert.match(editable,/1 van 2 ingepakt/);
+  assert.match(editable,/name="packed"[^>]+min="0" max="2"[^>]+value="1"/);
+  assert.match(editable,/<\/form>[\s\S]*<footer class="packing-save-bar no-print" id="packingSaveBar" hidden>/);
+  assert.match(editable,/<button[^>]+type="submit" form="packingProgressForm" disabled>Inpakstatus opslaan<\/button>/);
+});
